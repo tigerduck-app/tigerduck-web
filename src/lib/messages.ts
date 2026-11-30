@@ -114,6 +114,7 @@ interface PrivacyMessages {
     pushAnalyticsScope: string;
     pushAnalyticsPush: string;
     pushAnalyticsBulletins: string;
+    pushAnalyticsCourseAnnouncements: string;
     pushAppleDevicesTitle: string;
     pushAnalyticsSchedule: string;
     pushAnalyticsLiveActivity: string;
@@ -510,6 +511,8 @@ const zh: Messages = {
         '若你啟用即時動態，每個正在顯示的即時動態還會向伺服器註冊一組鎖定畫面更新 Token 與它的內容，讓伺服器能更新或結束你鎖定畫面上的倒數。被新 Token 取代、過期或被 Apple 回報失效的 Token 便不再使用，結束倒數的排程紀錄同樣保留 1 年後刪除。',
       pushAnalyticsBulletins:
         '公告：App 會顯示臺科大的公告。若你訂閱特定主題，你的訂閱條件（單位、標籤與篩選設定）會依裝置儲存在我們伺服器上你的帳號之下，用於推送符合條件的公告；伺服器也會記下哪些公告符合條件並推送給你，這些紀錄隨公告在一年後刪除。我們不會收集你閱讀了哪些公告。這些條件會與你的帳號資料一併移除。',
+      pushAnalyticsCourseAnnouncements:
+        '課程公告：伺服器會讀取你修讀課程在 Moodle 上的公告，找出停課、調課與考試異動，讓修這門課的同學在課表上看到。公告內容在學期結束 1 年後刪除，只留下異動本身。',
       pushAnalyticsWear:
         'Android Wear OS：Wear OS 手錶 App 會從你的手機同步課表，並直接連線圖書館 API 產生入館 QR Code。它不會在我們的伺服器額外儲存任何個人資料。',
       pushAnalyticsDiagnostics:
@@ -991,6 +994,8 @@ const en: Messages = {
         'If you enable Live Activities, each running Live Activity also registers a Lock Screen update token and its content with the server, so it can update or end the countdown on your Lock Screen. A token that is replaced, expires, or that Apple reports as invalid is no longer used, and the job that ends the countdown is likewise deleted after 1 year.',
       pushAnalyticsBulletins:
         'Announcements: the app shows NTUST bulletins. If you subscribe to specific topics, your subscription rules (organizations, tags, and filters) are stored per device on our server under your account so we can send you matching announcements; the server also records which announcements matched and were pushed to you, and those records are deleted with the announcement after a year. We do not collect which announcements you read. The rules are removed together with your account data.',
+      pushAnalyticsCourseAnnouncements:
+        'Course announcements: the server reads the announcements of your courses on Moodle to find cancelled, moved and exam changes, so everyone in the course sees them in the timetable. Their text is deleted 1 year after the term ends; only the changes are kept.',
       pushAnalyticsWear:
         'Android Wear OS: the companion watch app mirrors your timetable from your phone and contacts the library API directly to generate your entry QR code. It does not store any additional personal data on our server.',
       pushAnalyticsDiagnostics:

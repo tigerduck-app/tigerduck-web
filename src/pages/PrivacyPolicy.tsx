@@ -116,6 +116,7 @@ export function PrivacyPolicy() {
       <p key="pushScope">{richText(messages.bodies.pushAnalyticsScope)}</p>
       <p key="pushPush">{richText(messages.bodies.pushAnalyticsPush)}</p>
       <p key="pushBulletins">{richText(messages.bodies.pushAnalyticsBulletins)}</p>
+      <p key="pushCourseAnnouncements">{richText(messages.bodies.pushAnalyticsCourseAnnouncements)}</p>
       <div key="pushApple" className="td-policy-block">
         <h3 className="td-policy-subhead">{messages.bodies.pushAppleDevicesTitle}</h3>
         <p key="pushSchedule">{richText(messages.bodies.pushAnalyticsSchedule)}</p>
