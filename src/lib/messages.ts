@@ -114,6 +114,7 @@ interface PrivacyMessages {
     pushAnalyticsScope: string;
     pushAnalyticsPush: string;
     pushAnalyticsBulletins: string;
+    pushAnalyticsCourseAnnouncements: string;
     pushAppleDevicesTitle: string;
     pushAnalyticsSchedule: string;
     pushAnalyticsLiveActivity: string;
@@ -491,7 +492,7 @@ const zh: Messages = {
         { body: '選課系統 → 當前學期課表' },
       ],
       storage:
-        '你的校務系統密碼、SSO 工作階段、圖書館帳號、校園信箱的密碼與信件，以及歷年成績**只儲存在你自己的裝置上**，密碼與憑證放在安全儲存區；校園信箱由裝置直接連線學校的郵件伺服器，不經過我們的伺服器。TigerSync（第 01 節）與推播（第 07 節）涵蓋的資料會為你的帳號保存在我們的伺服器，絕不會被販售或彙整成其他用途的個人檔案，並依「刪除帳號」頁面所述的方式刪除。伺服器每天製作一份加密備份存放在 Cloudflare R2，保留 30 天，因此刪除的資料最晚 30 天後也會從備份中消失。伺服器日誌會記錄每個請求的 IP 位址、時間與網址路徑，以及運作與錯誤紀錄，保留 30 天，只用於安全與除錯。',
+        '你的校務系統密碼、SSO 工作階段、圖書館帳號、校園信箱的密碼與信件，以及歷年成績**只儲存在你自己的裝置上**，密碼與憑證放在安全儲存區；校園信箱由裝置直接連線學校的郵件伺服器，不經過我們的伺服器。TigerSync（第 01 節）與推播（第 07 節）涵蓋的資料會為你的帳號保存在我們的伺服器，絕不會被販售或彙整成其他用途的個人檔案，並依「刪除帳號」頁面所述的方式刪除。伺服器每天製作三次加密備份，存放在我們管理的異地主機與 Cloudflare R2，最長保留 3 年，因此刪除的資料最晚 3 年後也會從備份中消失；從備份還原時，我們會先重新刪除已刪除的帳號，這些資料不會回到服務中。伺服器日誌會記錄每個請求的 IP 位址、時間與網址路徑，以及運作與錯誤紀錄，保留 1 年，只用於安全與除錯。',
       external:
         'App 內可能連結至外部網站（NTUST 官網、Moodle 等）。這些網站有自己的隱私政策，TigerDuck 對其內容不負任何責任。',
       thirdParty:
@@ -505,11 +506,13 @@ const zh: Messages = {
         'App Store 與 Google Play 版本在你完成初次設定後——**不論是否登入**——就會向我們的伺服器（**api.tigerduck.app**）與平台推播服務（Apple 裝置為 Apple APNs、Android 為 Google FCM）註冊你的裝置。註冊內容包含：平台推播 Token、裝置識別碼（Apple 裝置為存在 Keychain 的隨機 UUID；Android 為由 Android ID 衍生的識別碼；兩者重新安裝後都不變）、裝置類型（手機／平板／Mac），以及你對「伺服器推播」的拒收設定。登入後，該裝置紀錄會與你的帳號連結，並加上 App 與作業系統版本、裝置型號、介面語言（用來以你的語言發送通知）、這台裝置的 TigerSync 開關，以及最近一次連線與登入的時間。我們不會傳送任何公告內容或其他個人資料。你可以隨時在「設定 → TigerSync」拒收伺服器發送的額外通知。',
       pushAppleDevicesTitle: 'Apple 裝置',
       pushAnalyticsSchedule:
-        '上課與作業到期的提醒，由伺服器依你透過 TigerSync 同步的課表與作業（第 01 節）排程。為了在 App 沒有開啟時啟動即時動態（Live Activities），在你開啟即時動態與「同步課程資訊」時，Apple 裝置上的 App 每次更新資料都會把未來 48 小時內的課表（課程名稱、教室、老師、上下課時間）與作業（標題、截止時間）傳送到我們的伺服器。**每次上傳都會覆蓋前一次的內容。**關閉即時動態或「同步課程資訊」後，App 上傳的清單就會是空的，伺服器上尚未送出的部分便會取消。所有已送出或取消的通知紀錄會在 7 天後刪除，絕不會被彙整成個人檔案。',
+        '上課與作業到期的提醒，由伺服器依你透過 TigerSync 同步的課表與作業（第 01 節）排程。為了在 App 沒有開啟時啟動即時動態（Live Activities），在你開啟即時動態與「同步課程資訊」時，Apple 裝置上的 App 每次更新資料都會把未來 48 小時內的課表（課程名稱、教室、老師、上下課時間）與作業（標題、截止時間）傳送到我們的伺服器。**每次上傳都會覆蓋前一次的內容。**關閉即時動態或「同步課程資訊」後，App 上傳的清單就會是空的，伺服器上尚未送出的部分便會取消。所有已送出或取消的通知紀錄會保留 1 年，只用於排查通知問題，之後刪除。',
       pushAnalyticsLiveActivity:
-        '若你啟用即時動態，每個正在顯示的即時動態還會向伺服器註冊一組鎖定畫面更新 Token 與它的內容，讓伺服器能更新或結束你鎖定畫面上的倒數。被新 Token 取代、過期或被 Apple 回報失效的 Token 便不再使用，結束倒數的排程紀錄同樣在 7 天後刪除。',
+        '若你啟用即時動態，每個正在顯示的即時動態還會向伺服器註冊一組鎖定畫面更新 Token 與它的內容，讓伺服器能更新或結束你鎖定畫面上的倒數。被新 Token 取代、過期或被 Apple 回報失效的 Token 便不再使用，結束倒數的排程紀錄同樣保留 1 年後刪除。',
       pushAnalyticsBulletins:
         '公告：App 會顯示臺科大的公告。若你訂閱特定主題，你的訂閱條件（單位、標籤與篩選設定）會依裝置儲存在我們伺服器上你的帳號之下，用於推送符合條件的公告；伺服器也會記下哪些公告符合條件並推送給你，這些紀錄隨公告在一年後刪除。我們不會收集你閱讀了哪些公告。這些條件會與你的帳號資料一併移除。',
+      pushAnalyticsCourseAnnouncements:
+        '課程公告：伺服器會讀取你修讀課程在 Moodle 上的公告，找出停課、調課與考試異動，讓修這門課的同學在課表上看到。公告內容在學期結束 1 年後刪除，只留下異動本身。',
       pushAnalyticsWear:
         'Android Wear OS：Wear OS 手錶 App 會從你的手機同步課表，並直接連線圖書館 API 產生入館 QR Code。它不會在我們的伺服器額外儲存任何個人資料。',
       pushAnalyticsDiagnostics:
@@ -564,11 +567,11 @@ const zh: Messages = {
     s4Scope:
       '本節適用於 App Store 與 Google Play 版本。**F-Droid 版本不會註冊推播，也不會上傳同步資料**；但若你在連得上後端時登入，同樣會建立帳號紀錄（學號、姓名、加密的 Moodle Token 與裝置紀錄），因此第 02 節的來信要求亦適用。',
     s4Push:
-      'TigerDuck 後端（**api.tigerduck.app**）可能為你的帳號持有：學號、姓名、加密的 Moodle Token、每台裝置一筆紀錄（推播與即時動態 Token、裝置識別碼、裝置類型與型號、App 與作業系統版本、介面語言、通知偏好、最近一次連線與登入的時間）、跨裝置同步的資料（課表、手動新增或隱藏的課程、自訂顏色與名稱、作業與其標記、假日提醒例外、提醒設定，以及 30 天的變更紀錄）、同步活動紀錄、公告訂閱條件與推送紀錄，以及（Apple 裝置）用於排程通知的近 48 小時課表／作業。',
+      'TigerDuck 後端（**api.tigerduck.app**）可能為你的帳號持有：學號、姓名、加密的 Moodle Token、每台裝置一筆紀錄（推播與即時動態 Token、裝置識別碼、裝置類型與型號、App 與作業系統版本、介面語言、通知偏好、最近一次連線與登入的時間）、每台裝置每天使用的 App 版本（保留 1 年）、跨裝置同步的資料（課表、手動新增或隱藏的課程、自訂顏色與名稱、作業與其標記、假日提醒例外、提醒設定，以及 30 天的變更紀錄）、同步活動紀錄（保留 1 年）、公告訂閱條件與推送紀錄，以及（Apple 裝置）用於排程通知的近 48 小時課表／作業。',
     s4SignOut:
       '**登出只會處理登出的那一台裝置**：後端會將該裝置標記為已刪除、撤銷其登入階段，並讓其推播 Token 失效；你最後一台裝置也登出後，後端會刪除加密的 Moodle Token。未登出就直接解除安裝，則要等推播服務回報 Token 失效後才會停止推播。**這兩種情況都不會刪除同步資料，也不會刪除帳號紀錄（學號與姓名）**——這些資料會一直保留在後端，直到你來信要求刪除為止。',
     s4Request:
-      '要完整刪除，請寄信到 {EMAIL}，說明你的學號並要求刪除全部資料，並註明是否需要我們提供刪除紀錄（我們刪除了哪些資料、哪些裝置）。我們會盡快處理；伺服器的加密備份保留 30 天，刪除的資料最晚 30 天後也會從備份中消失。',
+      '要完整刪除，請寄信到 {EMAIL}，說明你的學號並要求刪除全部資料，並註明是否需要我們提供刪除紀錄（我們刪除了哪些資料、哪些裝置）。我們會盡快處理；伺服器的加密備份最長保留 3 年，刪除的資料最晚 3 年後也會從備份中消失；從備份還原時，我們會先重新刪除已刪除的帳號。',
     s4Analytics:
       '**Google Play 版本的 Firebase Analytics** 只在你於設定中開啟後才會運作；使用情境資料由 Google 依其隱私政策處理，我們不留副本，關閉該設定或移除 App 即停止收集。**App Store 與 F-Droid 版本**不含任何分析或當機回報 SDK。',
     contactTitle: '聯絡我們',
@@ -971,7 +974,7 @@ const en: Messages = {
         { body: 'Current-semester timetable (from the course-selection system)' },
       ],
       storage:
-        'Your NTUST password, SSO session, library account, school mail password and messages, and grade transcript **live only on your own device**, with passwords and credentials in secure storage; school mail goes straight from your device to the school\'s mail server, never through ours. Data covered by TigerSync (Section 01) and push (Section 07) is kept on our server for your account, is never sold or aggregated into a profile for any other purpose, and is deleted as described on the Delete Account page. The server makes an encrypted backup every day, kept on Cloudflare R2 for 30 days, so deleted data is gone from the backups within 30 days too. Server logs record each request\'s IP address, time and URL path, along with operational and error messages, and are kept for 30 days for security and debugging only.',
+        'Your NTUST password, SSO session, library account, school mail password and messages, and grade transcript **live only on your own device**, with passwords and credentials in secure storage; school mail goes straight from your device to the school\'s mail server, never through ours. Data covered by TigerSync (Section 01) and push (Section 07) is kept on our server for your account, is never sold or aggregated into a profile for any other purpose, and is deleted as described on the Delete Account page. The server makes three encrypted backups a day, kept on an off-site machine we run and on Cloudflare R2 for up to 3 years, so deleted data is gone from the backups within 3 years; when we restore from a backup, we delete removed accounts again first, so their data never returns to the service. Server logs record each request\'s IP address, time and URL path, along with operational and error messages, and are kept for 1 year for security and debugging only.',
       external:
         'The app may link to external sites (NTUST portals, Moodle, etc.). Those sites have their own privacy policies, and TigerDuck takes no responsibility for their content.',
       thirdParty:
@@ -986,11 +989,13 @@ const en: Messages = {
         'The App Store and Google Play builds register your device with our server (**api.tigerduck.app**) and the platform push service (Apple APNs on Apple devices, Google FCM on Android) **as soon as you finish onboarding, whether or not you are signed in**. The registration carries: the platform push token, a device identifier (a random UUID kept in the Keychain on Apple devices; on Android, an identifier derived from the Android ID; both stay the same across reinstalls), your device type (phone / tablet / Mac), and your "server push" opt-out. Once you sign in, the device record is linked to your account and also holds the app and OS version, the device model, the interface language (so notifications arrive in your language), this device\'s TigerSync switches, and when it last connected and signed in. We do not send announcement content or any other personal data. You can opt out of additional server notifications any time in **Settings → TigerSync**.',
       pushAppleDevicesTitle: 'Apple Devices',
       pushAnalyticsSchedule:
-        'Class and homework reminders are scheduled by the server from the timetable and homework you sync through TigerSync (Section 01). To start Live Activities while the app is closed, the app on Apple devices, while Live Activities and Sync course information are on, uploads the next 48 hours of timetable entries (course name, classroom, instructor, start/end time) and homework (title, due time) to our server each time it refreshes its data. **Each upload replaces the previous set.** With Live Activities or Sync course information off, the app uploads an empty list, which cancels whatever the server had not sent yet. Every notification record, sent or cancelled, is deleted after 7 days and is never aggregated into a personal profile.',
+        'Class and homework reminders are scheduled by the server from the timetable and homework you sync through TigerSync (Section 01). To start Live Activities while the app is closed, the app on Apple devices, while Live Activities and Sync course information are on, uploads the next 48 hours of timetable entries (course name, classroom, instructor, start/end time) and homework (title, due time) to our server each time it refreshes its data. **Each upload replaces the previous set.** With Live Activities or Sync course information off, the app uploads an empty list, which cancels whatever the server had not sent yet. Every notification record, sent or cancelled, is kept for 1 year only to look into notification problems, then deleted.',
       pushAnalyticsLiveActivity:
-        'If you enable Live Activities, each running Live Activity also registers a Lock Screen update token and its content with the server, so it can update or end the countdown on your Lock Screen. A token that is replaced, expires, or that Apple reports as invalid is no longer used, and the job that ends the countdown is deleted after 7 days as well.',
+        'If you enable Live Activities, each running Live Activity also registers a Lock Screen update token and its content with the server, so it can update or end the countdown on your Lock Screen. A token that is replaced, expires, or that Apple reports as invalid is no longer used, and the job that ends the countdown is likewise deleted after 1 year.',
       pushAnalyticsBulletins:
         'Announcements: the app shows NTUST bulletins. If you subscribe to specific topics, your subscription rules (organizations, tags, and filters) are stored per device on our server under your account so we can send you matching announcements; the server also records which announcements matched and were pushed to you, and those records are deleted with the announcement after a year. We do not collect which announcements you read. The rules are removed together with your account data.',
+      pushAnalyticsCourseAnnouncements:
+        'Course announcements: the server reads the announcements of your courses on Moodle to find cancelled, moved and exam changes, so everyone in the course sees them in the timetable. Their text is deleted 1 year after the term ends; only the changes are kept.',
       pushAnalyticsWear:
         'Android Wear OS: the companion watch app mirrors your timetable from your phone and contacts the library API directly to generate your entry QR code. It does not store any additional personal data on our server.',
       pushAnalyticsDiagnostics:
@@ -1051,11 +1056,11 @@ const en: Messages = {
     s4Scope:
       'This section applies to the App Store and Google Play builds. **The F-Droid build never registers for push or uploads synced data**, but if you signed in while the backend was reachable it created the same account record (student ID, name, encrypted Moodle token and a device record), so the email request in Section 02 applies to it too.',
     s4Push:
-      'The TigerDuck backend (**api.tigerduck.app**) may hold, for your account: your student ID, your name, an encrypted copy of your Moodle token, one record per device (push and Live Activity tokens, device identifier, device type and model, app and OS version, interface language, notification preferences, and when it last connected and signed in), the data synced across your devices (timetables, hand-added or hidden courses, custom colours and names, homework and your marks, holiday reminder exceptions, reminder settings, and a 30-day change log), a sync activity log, your announcement subscription rules and push records, and (Apple devices) up to 48 hours of timetable and homework entries used to schedule notifications.',
+      'The TigerDuck backend (**api.tigerduck.app**) may hold, for your account: your student ID, your name, an encrypted copy of your Moodle token, one record per device (push and Live Activity tokens, device identifier, device type and model, app and OS version, interface language, notification preferences, and when it last connected and signed in), the app version each device used on each day (kept for 1 year), the data synced across your devices (timetables, hand-added or hidden courses, custom colours and names, homework and your marks, holiday reminder exceptions, reminder settings, and a 30-day change log), a sync activity log (kept for 1 year), your announcement subscription rules and push records, and (Apple devices) up to 48 hours of timetable and homework entries used to schedule notifications.',
     s4SignOut:
       "**Signing out only affects the device you signed out from**: the backend marks that device deleted, revokes its sessions, and invalidates its push token; once your last device has signed out, the backend deletes the encrypted Moodle token. Uninstalling without signing out stops delivery only once the push service reports the token as invalid. **Neither one deletes the synced data, and neither deletes the account record (your student ID and name)** — those stay on the backend until you ask us to remove them.",
     s4Request:
-      'For full deletion, email {EMAIL} with your student ID, ask us to delete all of your data, and say whether you want a record of the deletion (which data and which devices we removed). We will process it as soon as we can; the server\'s encrypted backups are kept for 30 days, so deleted data is gone from them within 30 days too.',
+      'For full deletion, email {EMAIL} with your student ID, ask us to delete all of your data, and say whether you want a record of the deletion (which data and which devices we removed). We will process it as soon as we can; the server\'s encrypted backups are kept for up to 3 years, so deleted data is gone from them within 3 years; when we restore from a backup, we delete removed accounts again first.',
     s4Analytics:
       '**Firebase Analytics on the Google Play build** only runs if you enabled it in Settings; usage data is processed by Google under their privacy policy, we keep no copy, and turning the setting off or removing the app stops collection. **The App Store and F-Droid builds** contain no analytics or crash-reporting SDK.',
     contactTitle: 'Contact us',
