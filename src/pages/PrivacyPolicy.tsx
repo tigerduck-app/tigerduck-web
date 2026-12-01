@@ -148,7 +148,7 @@ export function PrivacyPolicy() {
           </p>
           <div className="td-doc-meta">
             <span>{messages.lastUpdated}</span>
-            <time dateTime="2026-10-29">2026-10-29</time>
+            <time dateTime="2026-12-02">2026-12-02</time>
           </div>
         </div>
       </header>

@@ -516,7 +516,7 @@ const zh: Messages = {
       pushAnalyticsWear:
         'Android Wear OS：Wear OS 手錶 App 會從你的手機同步課表，並直接連線圖書館 API 產生入館 QR Code。它不會在我們的伺服器額外儲存任何個人資料。',
       pushAnalyticsDiagnostics:
-        '**診斷（App Store 版本）**：不含任何分析或當機回報 SDK。App 的錯誤只寫入裝置本機的系統日誌，不會傳送給我們或任何第三方；只有你在系統設定中選擇與 App 開發者分享分析資料時，Apple 才會把當機報告提供給我們。',
+        '**診斷（App Store 版本）**：不含任何分析或當機回報 SDK。App 閃退後，下次開啟時會把 Apple 提供的閃退診斷傳送到我們的伺服器（**api.tigerduck.app**），內容包含例外類型、閃退當下的程式呼叫堆疊、App 與作業系統版本，以及裝置型號。報告不含錯誤訊息，也不含你在 App 中的任何資料。登入時，報告會連結到閃退當下登入的帳號；未登入時則不連結任何帳號。報告保留一年，只供專案維護者除錯，並會隨帳號一併刪除。其他錯誤只寫入裝置本機的系統日誌；你在系統設定中選擇與 App 開發者分享分析資料時，Apple 也會把當機報告提供給我們。',
       pushAndroidDevicesTitle: 'Android 裝置',
       pushAnalyticsFirebase:
         '**Firebase Analytics（Google Play 版本，需自行開啟）**：預設關閉。若你在設定中開啟分析，彙整的使用情境（畫面瀏覽、操作事件等）會傳送至 Google 進行處理；不會傳送學號、姓名或其他可直接辨識你身分的資訊，亦不會用於廣告。',
@@ -999,7 +999,7 @@ const en: Messages = {
       pushAnalyticsWear:
         'Android Wear OS: the companion watch app mirrors your timetable from your phone and contacts the library API directly to generate your entry QR code. It does not store any additional personal data on our server.',
       pushAnalyticsDiagnostics:
-        '**Diagnostics (App Store build):** contains no analytics or crash-reporting SDK. App errors are written only to the system log on your device and are never sent to us or any third party; Apple passes crash reports to us only if you chose to share analytics with app developers in your device settings.',
+        '**Diagnostics (App Store build):** contains no analytics or crash-reporting SDK. After the app crashes, the next launch sends the crash diagnostics Apple provides to our server (**api.tigerduck.app**): the exception type, the app\'s call stack at the crash, the app and OS versions, and the device model. A report holds no error message and none of your data in the app. Signed in, it is linked to the account signed in at the crash; signed out, to no account. Reports are kept for one year, used only by the maintainers for debugging, and deleted with the account. Other errors are written only to the system log on your device; if you chose to share analytics with app developers in your device settings, Apple also passes crash reports to us.',
       pushAndroidDevicesTitle: 'Android Devices',
       pushAnalyticsFirebase:
         '**Firebase Analytics (Google Play build, opt-in):** off by default. If you turn on analytics in Settings, aggregate usage events (screen views, taps, etc.) are sent to Google for processing. It does not send your student ID, name, or any directly identifying data, and is never used for advertising.',
