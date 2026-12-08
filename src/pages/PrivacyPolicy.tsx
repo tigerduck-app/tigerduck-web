@@ -127,6 +127,7 @@ export function PrivacyPolicy() {
         <h3 className="td-policy-subhead">{messages.bodies.pushAndroidDevicesTitle}</h3>
         <p key="pushWear">{richText(messages.bodies.pushAnalyticsWear)}</p>
         <p key="pushFirebase">{richText(messages.bodies.pushAnalyticsFirebase)}</p>
+        <p key="pushDiagnosticsPlay">{richText(messages.bodies.pushAnalyticsDiagnosticsPlay)}</p>
         <p key="pushFdroid">{richText(messages.bodies.pushAnalyticsFdroid)}</p>
       </div>
     </>,
@@ -148,7 +149,7 @@ export function PrivacyPolicy() {
           </p>
           <div className="td-doc-meta">
             <span>{messages.lastUpdated}</span>
-            <time dateTime="2026-12-02">2026-12-02</time>
+            <time dateTime="2026-12-09">2026-12-09</time>
           </div>
         </div>
       </header>
