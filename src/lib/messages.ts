@@ -499,7 +499,7 @@ const zh: Messages = {
       thirdParty:
         '我們**不會販售或出租**你的個人資料給任何人。我們僅在以下功能所需範圍內使用第三方處理者：**Cloudflare**（api.tigerduck.app 的網路代理與防護、本網站與分享頁面的託管，以及加密備份的儲存）、**Apple APNs**（Apple 裝置推播）、**Google FCM**（Google Play Android 推播）、**Firebase Analytics**（Google Play，僅在你同意後啟用）用於彙整使用情境，以及本網站使用的 **Google Analytics**（見第 05 節）。推播通知的內容（例如課程名稱、教室與作業標題）會經由 APNs 或 FCM 送達你的裝置。F-Droid 版本不使用 APNs、FCM 與 Firebase，只會連線臺科大的服務與我們自己的伺服器。我們絕不會將資料用於廣告或行銷。',
       cookies:
-        'App 不使用 Cookies 追蹤你。**Google Play 版本內建 Firebase Analytics SDK**，在你於設定中開啟前不會啟用；App Store 與 F-Droid 版本不含任何分析 SDK。三個版本都不含當機回報 SDK；App Store 與 Google Play 版本會自行回報閃退診斷，內容見「診斷」段落。本網站（tigerduck.app）使用 Google Analytics 統計頁面瀏覽與下載按鈕的點擊，會在你的瀏覽器設定 Cookies，並已關閉廣告個人化；App 內嵌的說明頁面與分享課表的連結不會載入它。',
+        'App 不使用 Cookies 追蹤你。**Google Play 版本內建 Firebase Analytics SDK**，在你於初次設定或設定中開啟前不會啟用；App Store 與 F-Droid 版本不含任何分析 SDK。三個版本都不含當機回報 SDK；App Store 與 Google Play 版本會自行回報閃退診斷，內容見「診斷」段落。本網站（tigerduck.app）使用 Google Analytics 統計頁面瀏覽與下載按鈕的點擊，會在你的瀏覽器設定 Cookies，並已關閉廣告個人化；App 內嵌的說明頁面與分享課表的連結不會載入它。',
       revisions: '我們保留隨時修訂本政策的權利。若有重大變更，會在本頁公告，並同步更新「最後更新日期」。',
       pushAnalyticsScope:
         '以下說明在推播、公告與診斷功能中，有哪些資料會離開你的裝置；實際內容會依你的裝置與安裝來源而有所不同。',
@@ -520,7 +520,7 @@ const zh: Messages = {
         '**診斷（App Store 版本）**：不含任何分析或當機回報 SDK。App 閃退後，下次開啟時會把 Apple 提供的閃退診斷傳送到我們的伺服器（**api.tigerduck.app**），內容包含例外類型、閃退當下的程式呼叫堆疊、App 與作業系統版本，以及裝置型號。報告不含錯誤訊息，也不含你在 App 中的任何資料。登入時，報告會連結到閃退當下登入的帳號；未登入時則不連結任何帳號。報告保留一年，只供專案維護者除錯，並會隨帳號一併刪除。其他錯誤只寫入裝置本機的系統日誌；你在系統設定中選擇與 App 開發者分享分析資料時，Apple 也會把當機報告提供給我們。',
       pushAndroidDevicesTitle: 'Android 裝置',
       pushAnalyticsFirebase:
-        '**Firebase Analytics（Google Play 版本，需自行開啟）**：預設關閉。若你在設定中開啟分析，彙整的使用情境（畫面瀏覽、操作事件等）會傳送至 Google 進行處理；不會傳送學號、姓名或其他可直接辨識你身分的資訊，亦不會用於廣告。',
+        '**Firebase Analytics（Google Play 版本，需自行開啟）**：預設關閉。若你在初次設定或設定中開啟分析，彙整的使用情境（畫面瀏覽、操作事件等）會傳送至 Google 進行處理；不會傳送學號、姓名或其他可直接辨識你身分的資訊，亦不會用於廣告。',
       pushAnalyticsDiagnosticsPlay:
         '**診斷（Google Play 版本）**：不含任何當機回報 SDK。完成初次設定後，App 閃退或無回應時，下次啟動（包含在背景啟動）會把診斷傳送到我們的伺服器（**api.tigerduck.app**），內容包含例外的類別名稱（原生程式碼閃退時是訊號名稱與代碼，無回應時是「ANR」）、閃退當下的程式呼叫堆疊（原生部分含函式庫檔名、函式名稱、位移與函式庫的建置識別碼）、發生時間、App 與 Android 版本，以及裝置的廠牌與型號。報告不含錯誤訊息，也不含你在 App 中的任何資料。登入時，報告會連結到閃退當下登入的帳號；未登入時則不連結任何帳號。報告保留一年，只供專案維護者除錯，並會隨帳號一併刪除。尚未送出的報告只存在裝置上，最多 20 份、最久一年，登出時全部刪除；登入期間產生的報告不會在登出後以匿名方式送出。更新到此版本之前發生的閃退不會回報。F-Droid 版本不收集也不傳送任何診斷。',
       pushAnalyticsFdroid:
@@ -576,7 +576,7 @@ const zh: Messages = {
     s4Request:
       '要完整刪除，請寄信到 {EMAIL}，說明你的學號並要求刪除全部資料，並註明是否需要我們提供刪除紀錄（我們刪除了哪些資料、哪些裝置）。我們會盡快處理；伺服器的加密備份最長保留 3 年，刪除的資料最晚 3 年後也會從備份中消失；從備份還原時，我們會先重新刪除已刪除的帳號。',
     s4Analytics:
-      '**Google Play 版本的 Firebase Analytics** 只在你於設定中開啟後才會運作；使用情境資料由 Google 依其隱私政策處理，我們不留副本，關閉該設定或移除 App 即停止收集。**App Store 與 F-Droid 版本**不含任何分析 SDK。三個版本都不含當機回報 SDK；App Store 與 Google Play 版本會自行回報閃退診斷，內容見「診斷」段落。',
+      '**Google Play 版本的 Firebase Analytics** 只在你於初次設定或設定中開啟後才會運作；使用情境資料由 Google 依其隱私政策處理，我們不留副本，關閉該設定或移除 App 即停止收集。**App Store 與 F-Droid 版本**不含任何分析 SDK。三個版本都不含當機回報 SDK；App Store 與 Google Play 版本會自行回報閃退診斷，內容見「診斷」段落。',
     contactTitle: '聯絡我們',
     contactPrefix: '其他問題歡迎來信：',
   },
@@ -983,7 +983,7 @@ const en: Messages = {
       thirdParty:
         'We **do not sell or rent** your personal data to anyone. We only use third-party processors as required by specific features: **Cloudflare** (network proxy and protection for api.tigerduck.app, hosting for this website and the share page, and storage for encrypted backups), **Apple APNs** (Apple push), **Google FCM** (Google Play Android push), **Firebase Analytics** (Google Play, only if you opt in) for aggregate usage analytics, and **Google Analytics** on this website (see Section 05). Notification content, such as course names, classrooms and homework titles, reaches your device through APNs or FCM. The F-Droid build uses none of APNs, FCM or Firebase and talks only to NTUST services and our own server. We never use your data for advertising or marketing.',
       cookies:
-        'The app does not use cookies for tracking. **The Google Play build bundles the Firebase Analytics SDK**, which stays off until you enable analytics in Settings; the App Store and F-Droid builds contain no analytics SDK. None of the three builds contains a crash-reporting SDK; the App Store and Google Play builds report crash diagnostics themselves, as the Diagnostics paragraphs say. This website (tigerduck.app) uses Google Analytics to count page views and download-button clicks, which sets cookies in your browser, with ad personalization turned off; pages embedded in the apps and shared class table links do not load it.',
+        'The app does not use cookies for tracking. **The Google Play build bundles the Firebase Analytics SDK**, which stays off until you enable analytics in first-time setup or in Settings; the App Store and F-Droid builds contain no analytics SDK. None of the three builds contains a crash-reporting SDK; the App Store and Google Play builds report crash diagnostics themselves, as the Diagnostics paragraphs say. This website (tigerduck.app) uses Google Analytics to count page views and download-button clicks, which sets cookies in your browser, with ad personalization turned off; pages embedded in the apps and shared class table links do not load it.',
       revisions:
         'We may update this policy at any time. For material changes, we will post a notice on this page and update the "Last updated" date.',
       pushAnalyticsScope:
@@ -1005,7 +1005,7 @@ const en: Messages = {
         '**Diagnostics (App Store build):** contains no analytics or crash-reporting SDK. After the app crashes, the next launch sends the crash diagnostics Apple provides to our server (**api.tigerduck.app**): the exception type, the app\'s call stack at the crash, the app and OS versions, and the device model. A report holds no error message and none of your data in the app. Signed in, it is linked to the account signed in at the crash; signed out, to no account. Reports are kept for one year, used only by the maintainers for debugging, and deleted with the account. Other errors are written only to the system log on your device; if you chose to share analytics with app developers in your device settings, Apple also passes crash reports to us.',
       pushAndroidDevicesTitle: 'Android Devices',
       pushAnalyticsFirebase:
-        '**Firebase Analytics (Google Play build, opt-in):** off by default. If you turn on analytics in Settings, aggregate usage events (screen views, taps, etc.) are sent to Google for processing. It does not send your student ID, name, or any directly identifying data, and is never used for advertising.',
+        '**Firebase Analytics (Google Play build, opt-in):** off by default. If you turn on analytics in first-time setup or in Settings, aggregate usage events (screen views, taps, etc.) are sent to Google for processing. It does not send your student ID, name, or any directly identifying data, and is never used for advertising.',
       pushAnalyticsDiagnosticsPlay:
         '**Diagnostics (Google Play build):** contains no crash-reporting SDK. Once first-time setup is done, after the app crashes or stops responding, the next start (which may be in the background) sends diagnostics to our server (**api.tigerduck.app**): the exception\'s class name (for a crash in native code, the signal\'s name and code; for an unresponsive app, "ANR"), the app\'s call stack at the crash (native frames carry the library\'s file name, the function name, an offset and the library\'s build ID), when it happened, the app and Android versions, and the device\'s make and model. A report holds no error message and none of your data in the app. Signed in, it is linked to the account signed in at the crash; signed out, to no account. Reports are kept for one year, used only by the maintainers for debugging, and deleted with the account. Reports not yet sent stay on your device, at most 20 and for at most one year, and are all deleted when you sign out; a report made while signed in is never sent anonymously after sign-out. Crashes from before the update to this version are not reported. The F-Droid build collects and sends no diagnostics.',
       pushAnalyticsFdroid:
@@ -1067,7 +1067,7 @@ const en: Messages = {
     s4Request:
       'For full deletion, email {EMAIL} with your student ID, ask us to delete all of your data, and say whether you want a record of the deletion (which data and which devices we removed). We will process it as soon as we can; the server\'s encrypted backups are kept for up to 3 years, so deleted data is gone from them within 3 years; when we restore from a backup, we delete removed accounts again first.',
     s4Analytics:
-      '**Firebase Analytics on the Google Play build** only runs if you enabled it in Settings; usage data is processed by Google under their privacy policy, we keep no copy, and turning the setting off or removing the app stops collection. **The App Store and F-Droid builds** contain no analytics SDK. None of the three builds contains a crash-reporting SDK; the App Store and Google Play builds report crash diagnostics themselves, as the Diagnostics paragraphs say.',
+      '**Firebase Analytics on the Google Play build** only runs if you enabled it in first-time setup or in Settings; usage data is processed by Google under their privacy policy, we keep no copy, and turning the setting off or removing the app stops collection. **The App Store and F-Droid builds** contain no analytics SDK. None of the three builds contains a crash-reporting SDK; the App Store and Google Play builds report crash diagnostics themselves, as the Diagnostics paragraphs say.',
     contactTitle: 'Contact us',
     contactPrefix: 'For other questions, email us:',
   },
