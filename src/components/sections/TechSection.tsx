@@ -2,27 +2,20 @@ import { GITHUB_ORG_URL } from '@/lib/constants';
 import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';
 
-type ContributorRole = 'Apple' | 'Android';
+import contributorList from '@/data/contributors.json';
 
 interface Contributor {
-  username: string;
-  roles: ContributorRole[];
+  login: string;
+  roles: string[];
 }
 
-const contributorList: Contributor[] = [
-    { username: 'xinshoutw', roles: ['Apple', 'Android'] },
-    { username: 'SamWang8891', roles: ['Apple', 'Android'] },
-    { username: 'stanleyowen', roles: ['Apple', 'Android'] },
-    { username: 'ader0226', roles: ['Apple'] },
-    { username: 'yijiunchin', roles: ['Apple'] },
-    { username: 'slimuCS', roles: ['Apple'] },
-];
-
-const contributors = contributorList.map((c) => ({
-    name: c.username,
+// Ranked by what each person changed across the organization's repos; written by
+// scripts/sync-contributors.mjs, which .github/workflows/contributors.yaml runs every week.
+const contributors = (contributorList as Contributor[]).map((c) => ({
+    name: c.login,
     role: c.roles.join(' · '),
-    url: `https://github.com/${c.username}`,
-    avatar: `https://github.com/${c.username}.png?size=120`,
+    url: `https://github.com/${c.login}`,
+    avatar: `https://github.com/${c.login}.png?size=120`,
 }));
 
 const ShieldIcon = () => (
