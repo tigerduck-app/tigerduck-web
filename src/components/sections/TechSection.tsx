@@ -23,13 +23,24 @@ const contributors = (contributorList as Contributor[]).map((c) => ({
     avatar: `https://github.com/${c.login}.png?size=120`,
 }));
 
+/**
+ * Crops a Phosphor icon's 256-unit viewBox to a square around what it draws, [x, y, width,
+ * height] as `getBBox()` measures it, so every role icon fills its box the same way: the
+ * Android head no longer sits low and the apple no longer looks small.
+ */
+function fitted(svg: string, [x, y, width, height]: [number, number, number, number]): string {
+  const side = Math.max(width, height);
+  const box = [x + width / 2 - side / 2, y + height / 2 - side / 2, side, side].join(' ');
+  return svg.replace('viewBox="0 0 256 256"', `viewBox="${box}"`);
+}
+
 // One icon per role the sync script names; a role without one is shown as its name.
 const ROLE_ICONS: Record<string, string> = {
-  Apple: appleIcon,
-  Android: androidIcon,
-  Backend: backendIcon,
-  Web: webIcon,
-  Translation: translationIcon,
+  Apple: fitted(appleIcon, [12, 0, 216, 228]),
+  Android: fitted(androidIcon, [12, 36, 232, 168]),
+  Backend: fitted(backendIcon, [28, 36, 200, 184]),
+  Web: fitted(webIcon, [20, 20, 216, 216]),
+  Translation: fitted(translationIcon, [20, 20, 232, 208.3]),
 };
 
 const ShieldIcon = () => (
