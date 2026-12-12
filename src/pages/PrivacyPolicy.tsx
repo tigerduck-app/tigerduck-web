@@ -106,6 +106,8 @@ export function PrivacyPolicy() {
       </ul>
       <p key="account">{richText(messages.bodies.account)}</p>
       <p key="cloudSync">{richText(messages.bodies.cloudSync)}</p>
+      <p key="records">{richText(messages.bodies.records)}</p>
+      <p key="support">{richText(messages.bodies.support)}</p>
     </>,
     <p key="storage">{richText(messages.bodies.storage)}</p>,
     <p key="external">{richText(messages.bodies.external)}</p>,
@@ -131,6 +133,11 @@ export function PrivacyPolicy() {
         <p key="pushFdroid">{richText(messages.bodies.pushAnalyticsFdroid)}</p>
       </div>
     </>,
+    <>
+      {messages.bodies.penPals.map((p, i) => (
+        <p key={i}>{richText(p)}</p>
+      ))}
+    </>,
   ];
 
   return (
@@ -149,7 +156,7 @@ export function PrivacyPolicy() {
           </p>
           <div className="td-doc-meta">
             <span>{messages.lastUpdated}</span>
-            <time dateTime="2026-12-09">2026-12-09</time>
+            <time dateTime="2026-12-13">2026-12-13</time>
           </div>
         </div>
       </header>
