@@ -1,7 +1,6 @@
 import { useId, useState } from 'react';
 import { demo, text, type DemoMail } from '../../lib/demo';
 import { usePhoneLocale } from '../../lib/i18n';
-import { Icon } from '../../ui/Icon';
 import { Page } from '../../ui/Page';
 import { useInSheet } from '../../ui/sheetContext';
 import { GlassButton } from '../../ui/controls';
@@ -53,11 +52,7 @@ export function ComposeSheet({ draft, onSend }: { draft?: ComposeDraft; onSend: 
       title={t('school_mail_compose')}
       titleMode="inline"
       leading={<GlassButton text={t('action_cancel')} label={t('action_cancel')} onClick={() => sheet?.dismiss()} />}
-      trailing={
-        <button type="button" className="td-ph-send" aria-label={t('school_mail_send')} onClick={send}>
-          <Icon name="send" />
-        </button>
-      }
+      trailing={<GlassButton icon="send" prominent label={t('school_mail_send')} onClick={send} />}
     >
       <div className="td-ph-compose">
         <label htmlFor={`${id}-to`}>

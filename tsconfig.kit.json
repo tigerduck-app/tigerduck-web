@@ -1,0 +1,11 @@
+{
+  // The liquid-glass kit, copied verbatim from its registry: checked as strictly as the app,
+  // except for one TypeScript-only syntax (a constructor parameter property) the kit uses.
+  "extends": "./tsconfig.app.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.kit.tsbuildinfo",
+    "erasableSyntaxOnly": false
+  },
+  "include": ["src/components/liquid-glass"],
+  "exclude": []
+}

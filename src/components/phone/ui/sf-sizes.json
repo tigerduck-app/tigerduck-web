@@ -1,0 +1,254 @@
+{
+  "archive" : [
+    75,
+    66
+  ],
+  "back" : [
+    46,
+    63
+  ],
+  "bank" : [
+    81,
+    73
+  ],
+  "books" : [
+    86,
+    76
+  ],
+  "bubble" : [
+    80,
+    71
+  ],
+  "buildings" : [
+    72,
+    87
+  ],
+  "calendar" : [
+    74,
+    64
+  ],
+  "chart" : [
+    89,
+    65
+  ],
+  "chartLine" : [
+    90,
+    66
+  ],
+  "chats" : [
+    100,
+    77
+  ],
+  "check" : [
+    68,
+    62
+  ],
+  "checkCircle" : [
+    72,
+    72
+  ],
+  "chevron" : [
+    46,
+    63
+  ],
+  "chevronDown" : [
+    68,
+    41
+  ],
+  "chevronUpDown" : [
+    58,
+    71
+  ],
+  "classTable" : [
+    89,
+    65
+  ],
+  "close" : [
+    62,
+    58
+  ],
+  "compose" : [
+    75,
+    74
+  ],
+  "copy" : [
+    75,
+    84
+  ],
+  "doc" : [
+    65,
+    73
+  ],
+  "dots" : [
+    66,
+    22
+  ],
+  "dotsCircle" : [
+    72,
+    72
+  ],
+  "download" : [
+    70,
+    70
+  ],
+  "envelope" : [
+    86,
+    61
+  ],
+  "envelopeBadge" : [
+    91,
+    70
+  ],
+  "envelopeOpen" : [
+    86,
+    78
+  ],
+  "external" : [
+    60,
+    56
+  ],
+  "eyeSlash" : [
+    92,
+    72
+  ],
+  "fileDoc" : [
+    65,
+    73
+  ],
+  "fileOther" : [
+    65,
+    73
+  ],
+  "filePdf" : [
+    65,
+    73
+  ],
+  "fileSheet" : [
+    85,
+    64
+  ],
+  "fileSlides" : [
+    88,
+    74
+  ],
+  "fileZip" : [
+    65,
+    78
+  ],
+  "filter" : [
+    71,
+    71
+  ],
+  "filterOn" : [
+    71,
+    71
+  ],
+  "flag" : [
+    68,
+    68
+  ],
+  "folder" : [
+    82,
+    64
+  ],
+  "forward" : [
+    75,
+    64
+  ],
+  "gear" : [
+    73,
+    73
+  ],
+  "graduation" : [
+    94,
+    81
+  ],
+  "hash" : [
+    68,
+    68
+  ],
+  "house" : [
+    85,
+    72
+  ],
+  "link" : [
+    76,
+    76
+  ],
+  "megaphone" : [
+    81,
+    73
+  ],
+  "megaphoneLine" : [
+    81,
+    73
+  ],
+  "minusCircle" : [
+    70,
+    70
+  ],
+  "more" : [
+    70,
+    70
+  ],
+  "paperclip" : [
+    70,
+    77
+  ],
+  "pencil" : [
+    61,
+    58
+  ],
+  "people" : [
+    97,
+    69
+  ],
+  "person" : [
+    70,
+    70
+  ],
+  "pin" : [
+    69,
+    79
+  ],
+  "plus" : [
+    64,
+    59
+  ],
+  "plusCircle" : [
+    70,
+    70
+  ],
+  "qr" : [
+    69,
+    64
+  ],
+  "reply" : [
+    75,
+    64
+  ],
+  "send" : [
+    74,
+    73
+  ],
+  "sparkle" : [
+    67,
+    77
+  ],
+  "swap" : [
+    73,
+    81
+  ],
+  "trash" : [
+    66,
+    76
+  ],
+  "trashFill" : [
+    68,
+    77
+  ],
+  "undo" : [
+    72,
+    67
+  ]
+}

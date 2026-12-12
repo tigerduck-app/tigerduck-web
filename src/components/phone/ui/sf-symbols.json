@@ -1,0 +1,257 @@
+{
+  "pointSize": 60,
+  "icons": {
+    "house": [
+      "house.fill",
+      "regular"
+    ],
+    "classTable": [
+      "calendar.day.timeline.left",
+      "regular"
+    ],
+    "envelope": [
+      "envelope.fill",
+      "regular"
+    ],
+    "books": [
+      "books.vertical.fill",
+      "regular"
+    ],
+    "more": [
+      "ellipsis.circle.fill",
+      "regular"
+    ],
+    "calendar": [
+      "calendar",
+      "regular"
+    ],
+    "megaphone": [
+      "megaphone.fill",
+      "regular"
+    ],
+    "megaphoneLine": [
+      "megaphone",
+      "regular"
+    ],
+    "chart": [
+      "chart.bar.fill",
+      "regular"
+    ],
+    "chartLine": [
+      "chart.bar",
+      "regular"
+    ],
+    "bank": [
+      "building.columns.fill",
+      "regular"
+    ],
+    "buildings": [
+      "building.2.fill",
+      "regular"
+    ],
+    "gear": [
+      "gearshape.fill",
+      "medium"
+    ],
+    "back": [
+      "chevron.left",
+      "semibold"
+    ],
+    "chevron": [
+      "chevron.right",
+      "semibold"
+    ],
+    "chevronDown": [
+      "chevron.down",
+      "semibold"
+    ],
+    "chevronUpDown": [
+      "chevron.up.chevron.down",
+      "semibold"
+    ],
+    "compose": [
+      "square.and.pencil",
+      "medium"
+    ],
+    "trash": [
+      "trash",
+      "regular"
+    ],
+    "trashFill": [
+      "trash.fill",
+      "semibold"
+    ],
+    "flag": [
+      "flag.fill",
+      "regular"
+    ],
+    "envelopeOpen": [
+      "envelope.open",
+      "regular"
+    ],
+    "envelopeBadge": [
+      "envelope.badge",
+      "regular"
+    ],
+    "dots": [
+      "ellipsis",
+      "medium"
+    ],
+    "dotsCircle": [
+      "ellipsis.circle",
+      "semibold"
+    ],
+    "reply": [
+      "arrowshape.turn.up.left",
+      "regular"
+    ],
+    "forward": [
+      "arrowshape.turn.up.right",
+      "regular"
+    ],
+    "paperclip": [
+      "paperclip",
+      "regular"
+    ],
+    "doc": [
+      "doc.text",
+      "regular"
+    ],
+    "folder": [
+      "folder",
+      "regular"
+    ],
+    "people": [
+      "person.2",
+      "regular"
+    ],
+    "chats": [
+      "bubble.left.and.bubble.right",
+      "regular"
+    ],
+    "plus": [
+      "plus",
+      "regular"
+    ],
+    "check": [
+      "checkmark",
+      "semibold"
+    ],
+    "close": [
+      "xmark",
+      "medium"
+    ],
+    "filter": [
+      "line.3.horizontal.decrease.circle",
+      "medium"
+    ],
+    "qr": [
+      "qrcode",
+      "regular"
+    ],
+    "link": [
+      "link",
+      "regular"
+    ],
+    "external": [
+      "arrow.up.right",
+      "semibold"
+    ],
+    "pin": [
+      "pin.fill",
+      "regular"
+    ],
+    "person": [
+      "person.crop.circle.fill",
+      "regular"
+    ],
+    "copy": [
+      "doc.on.doc",
+      "regular"
+    ],
+    "send": [
+      "paperplane.fill",
+      "medium"
+    ],
+    "pencil": [
+      "pencil",
+      "regular"
+    ],
+    "checkCircle": [
+      "checkmark.circle.fill",
+      "semibold"
+    ],
+    "eyeSlash": [
+      "eye.slash.fill",
+      "regular"
+    ],
+    "filePdf": [
+      "doc.richtext.fill",
+      "regular"
+    ],
+    "fileZip": [
+      "doc.zipper",
+      "regular"
+    ],
+    "fileDoc": [
+      "doc.text.fill",
+      "regular"
+    ],
+    "sparkle": [
+      "sparkles",
+      "regular"
+    ],
+    "archive": [
+      "archivebox.fill",
+      "semibold"
+    ],
+    "undo": [
+      "arrow.uturn.backward",
+      "semibold"
+    ],
+    "swap": [
+      "arrow.left.arrow.right",
+      "semibold"
+    ],
+    "bubble": [
+      "bubble.left.fill",
+      "regular"
+    ],
+    "minusCircle": [
+      "minus.circle",
+      "regular"
+    ],
+    "plusCircle": [
+      "plus.circle",
+      "regular"
+    ],
+    "graduation": [
+      "graduationcap.fill",
+      "regular"
+    ],
+    "hash": [
+      "number",
+      "regular"
+    ],
+    "filterOn": [
+      "line.3.horizontal.decrease.circle.fill",
+      "medium"
+    ],
+    "fileSlides": [
+      "play.rectangle.on.rectangle.fill",
+      "regular"
+    ],
+    "fileSheet": [
+      "tablecells.fill",
+      "regular"
+    ],
+    "fileOther": [
+      "doc.fill",
+      "regular"
+    ],
+    "download": [
+      "arrow.down.circle",
+      "regular"
+    ]
+  }
+}

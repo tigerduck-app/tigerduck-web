@@ -46,16 +46,11 @@
   white-space: nowrap;
 }
 .td-ph-wide-btn {
-  width: 100%;
-  height: 50px;
-  border-radius: 25px;
+  width: 100% !important;
+  height: 50px !important;
   background: var(--ph-accent);
-  color: #fff;
-  font-weight: 600;
-  text-align: center;
-}
-.td-ph-wide-btn:active {
-  opacity: 0.8;
+  color: #fff !important;
+  font-size: 17px !important;
 }
 .td-ph-divider {
   border: 0;
@@ -103,7 +98,8 @@
   font-size: 15px;
   font-weight: 600;
   white-space: nowrap;
-  animation: td-ph-toast 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  /* The app's toast comes and goes with its smoothSpring (UI/SharedUI/Toast.swift). */
+  animation: td-ph-toast 450ms var(--ph-ease-smooth);
 }
 @keyframes td-ph-toast {
   from {

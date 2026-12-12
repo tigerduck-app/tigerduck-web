@@ -17,11 +17,13 @@ export function listDate(ms: number, now: number): string {
   return startOfTaipeiDay(ms) === startOfTaipeiDay(now) ? hhmm(ms) : monthDay(ms);
 }
 
-export function fileSize(bytes: number | undefined): string {
+/** A file's size as the app writes it (ByteCountFormatter, `.file`): 284 bytes, 2 KB, 1.6 MB. */
+export function fileSize(bytes: number | undefined, locale: Locale): string {
   if (bytes === undefined) return '';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  if (bytes < 1000) return locale === 'zh' ? `${bytes} 位元組` : `${bytes} ${bytes === 1 ? 'byte' : 'bytes'}`;
+  if (bytes < 999_500) return `${Math.round(bytes / 1000)} KB`;
+  if (bytes < 999_950_000) return `${(bytes / 1e6).toFixed(1)} MB`;
+  return `${(bytes / 1e9).toFixed(2)} GB`;
 }
 
 /** A span such as "2 days, 5 hr", as Apple's abbreviated duration format writes it; two units at most. */

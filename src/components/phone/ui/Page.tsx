@@ -6,6 +6,8 @@ import { animateTo, decay, prefersReducedMotion, rubberBand, spring } from '../l
 import { useNav } from './NavStack';
 import { useInSheet } from './sheetContext';
 import { GlassButton } from './controls';
+import { FloatingGlass } from './glass';
+import { noteMotion } from '../lib/motion';
 import { Motion } from './Motion';
 
 /**
@@ -15,8 +17,9 @@ import { Motion } from './Motion';
  * More opens.
  * `bar`: the same heading and controls kept in the bar, as More's own page.
  * `inline`: a centred title on the bar's row, as the app's sheets and Moodle lists.
+ * `article`: no title in the bar; the page heads its content itself, as a Moodle assignment.
  */
-export type TitleMode = 'large' | 'row' | 'bar' | 'inline';
+export type TitleMode = 'large' | 'row' | 'bar' | 'inline' | 'article';
 
 interface PageProps {
   title: string;
@@ -137,6 +140,8 @@ export function Page({ title, titleMode = 'large', leading, trailing, overlay, o
     }
   );
   useEffect(() => virtual.on('change', (value) => place(value)), [virtual]);
+  // A pull moves the content under the bar as a scroll does.
+  useEffect(() => pull.on('change', noteMotion), [pull]);
 
   // A finger scrolls natively; at the top, a pull down refreshes or moves the sheet.
   useEffect(() => {
@@ -215,7 +220,10 @@ export function Page({ title, titleMode = 'large', leading, trailing, overlay, o
       <div
         ref={scrollerRef}
         className="td-ph-scroller"
-        onScroll={(event) => scrollY.set(event.currentTarget.scrollTop)}
+        onScroll={(event) => {
+          scrollY.set(event.currentTarget.scrollTop);
+          noteMotion();
+        }}
       >
         {onRefresh ? <RefreshSpinner pull={pull} spinning={refreshing} inSheet={inSheet !== null} /> : null}
         <Motion className="td-ph-content" style={{ y: pull }}>
@@ -223,28 +231,30 @@ export function Page({ title, titleMode = 'large', leading, trailing, overlay, o
           {children}
         </Motion>
       </div>
-      <div className="td-ph-bar">
-        <Motion className="td-ph-bar-bg" style={{ opacity: barOpacity }} />
-        {leading}
-        {showsBack ? <GlassButton icon="back" label={t('action_back')} onClick={nav.pop} /> : null}
-        {titleMode === 'bar' ? (
-          <span className="td-ph-bar-heading" role="heading" aria-level={1}>
-            {title}
-          </span>
-        ) : titleMode === 'inline' ? (
-          <span className="td-ph-bar-title" role="heading" aria-level={1}>
-            {title}
-          </span>
-        ) : titleMode === 'large' ? (
-          <Motion as="span" className="td-ph-bar-title" style={{ opacity: inlineOpacity }} aria-hidden="true">
-            {title}
-          </Motion>
-        ) : null}
-        <span className="td-ph-bar-spacer" />
-        {titleMode === 'row' ? null : <span className="td-ph-bar-tools">{trailing}</span>}
-        {showsClose ? <GlassButton icon="close" label={t('action_close')} onClick={inSheet.dismiss} /> : null}
-      </div>
-      {overlay}
+      <FloatingGlass.Provider value={true}>
+        <div className="td-ph-bar">
+          <Motion className="td-ph-bar-bg" style={{ opacity: barOpacity }} />
+          {leading}
+          {showsBack ? <GlassButton icon="back" label={t('action_back')} onClick={nav.pop} /> : null}
+          {titleMode === 'bar' ? (
+            <span className="td-ph-bar-heading" role="heading" aria-level={1}>
+              {title}
+            </span>
+          ) : titleMode === 'inline' ? (
+            <span className="td-ph-bar-title" role="heading" aria-level={1}>
+              {title}
+            </span>
+          ) : titleMode === 'large' ? (
+            <Motion as="span" className="td-ph-bar-title" style={{ opacity: inlineOpacity }} aria-hidden="true">
+              {title}
+            </Motion>
+          ) : null}
+          <span className="td-ph-bar-spacer" />
+          {titleMode === 'row' ? null : <span className="td-ph-bar-tools">{trailing}</span>}
+          {showsClose ? <GlassButton icon="close" label={t('action_close')} onClick={inSheet.dismiss} /> : null}
+        </div>
+        {overlay}
+      </FloatingGlass.Provider>
     </div>
   );
 }

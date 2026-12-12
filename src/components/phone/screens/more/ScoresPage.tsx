@@ -203,6 +203,7 @@ function TrendCard({ terms }: { terms: ScoredTerm[] }) {
         <strong>{t('score_gpa_trend_title')}</strong>
         <div className="td-ph-score-scope">
           <Segmented
+            size="sm"
             label={t('score_gpa_trend_title')}
             value={scope}
             onChange={setScope}

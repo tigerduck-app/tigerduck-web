@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { detectPlatform, type Platform } from '@/lib/detectPlatform';
-import { APP_STORE_URL, GOOGLE_PLAY_URL } from '@/lib/constants';
+import { APP_STORE_LINK, GOOGLE_PLAY_LINK } from '@/lib/constants';
 import { trackEvent } from '@/lib/analytics';
+import { onSweepLinkClick, prefetchLinkSweep, SUNSET, warmLinkSweep } from '@/lib/linkSweep';
 
 type Props = {
   size?: 'md' | 'lg';
@@ -39,6 +40,24 @@ export function PlatformCTA({ size = 'lg', secondary = false, placement = 'unkno
     setPlat(detectPlatform());
   }, []);
 
+  // The hero's and the final call's buttons play the kit's sweep, in its Sunset colours, before
+  // the store opens (lib/linkSweep.ts); elsewhere they are plain links.
+  const sweeps = placement === 'hero' || placement === 'final_cta';
+  const firstLink = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    if (sweeps) warmLinkSweep(firstLink.current);
+  }, [sweeps, plat]);
+  const storeLink = (store: 'ios' | 'apk', first = false) => ({
+    ref: first ? firstLink : undefined,
+    onClick: (event: MouseEvent<HTMLAnchorElement>) => {
+      fireCtaClick(store, placement, plat);
+      if (sweeps) onSweepLinkClick(event, SUNSET);
+    },
+    onPointerEnter: sweeps ? prefetchLinkSweep : undefined,
+    onPointerDown: sweeps ? prefetchLinkSweep : undefined,
+    onFocus: sweeps ? prefetchLinkSweep : undefined,
+  });
+
   const cls = `td-btn td-btn--${size}`;
   const primaryCls = `${cls} ${secondary ? 'td-btn--ghost' : 'td-btn--primary'}`;
   const ghostCls = `${cls} td-btn--ghost`;
@@ -46,9 +65,9 @@ export function PlatformCTA({ size = 'lg', secondary = false, placement = 'unkno
   if (plat === 'ios') {
     return (
       <a
-        href={APP_STORE_URL}
+        href={APP_STORE_LINK}
         className={primaryCls}
-        onClick={() => fireCtaClick('ios', placement, plat)}
+        {...storeLink('ios', true)}
       >
         <AppleIcon />
         <span>App Store</span>
@@ -58,9 +77,9 @@ export function PlatformCTA({ size = 'lg', secondary = false, placement = 'unkno
   if (plat === 'android') {
     return (
       <a
-        href={GOOGLE_PLAY_URL}
+        href={GOOGLE_PLAY_LINK}
         className={primaryCls}
-        onClick={() => fireCtaClick('apk', placement, plat)}
+        {...storeLink('apk', true)}
       >
         <GooglePlayIcon />
         <span>Google Play</span>
@@ -70,17 +89,17 @@ export function PlatformCTA({ size = 'lg', secondary = false, placement = 'unkno
   return (
     <>
       <a
-        href={APP_STORE_URL}
+        href={APP_STORE_LINK}
         className={primaryCls}
-        onClick={() => fireCtaClick('ios', placement, plat)}
+        {...storeLink('ios', true)}
       >
         <AppleIcon />
         <span>App Store</span>
       </a>
       <a
-        href={GOOGLE_PLAY_URL}
+        href={GOOGLE_PLAY_LINK}
         className={ghostCls}
-        onClick={() => fireCtaClick('apk', placement, plat)}
+        {...storeLink('apk')}
       >
         <GooglePlayIcon />
         <span>Google Play</span>

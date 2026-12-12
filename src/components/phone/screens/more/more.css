@@ -126,11 +126,13 @@
 
 /* ---------- Empty classroom ---------- */
 .td-ph-period-chips .td-ph-chip {
-  height: 46px;
-  padding: 0 14px;
+  height: 48px;
+  padding: 0 16px;
+}
+.td-ph-period {
+  display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 0;
+  align-items: center;
   line-height: 1.1;
 }
 .td-ph-period-chips small {
