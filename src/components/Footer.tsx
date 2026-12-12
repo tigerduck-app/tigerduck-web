@@ -10,7 +10,7 @@ import {
   LICENSE_URL,
   SUPPORT_FORM_URL,
 } from '@/lib/constants';
-import { onSweepLinkClick, prefetchLinkSweep, SUNSET } from '@/lib/linkSweep';
+import { onSweepLinkClick, prefetchLinkSweep, SUNSET, warmLinkSweep } from '@/lib/linkSweep';
 
 /** The footer's store buttons play the kit's sweep, in Sunset, before the store opens (lib/linkSweep.ts). */
 const sweepLink = {
@@ -18,6 +18,7 @@ const sweepLink = {
   onPointerEnter: prefetchLinkSweep,
   onPointerDown: prefetchLinkSweep,
   onFocus: prefetchLinkSweep,
+  ref: warmLinkSweep,
 };
 import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';

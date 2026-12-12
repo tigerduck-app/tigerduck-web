@@ -20,14 +20,19 @@
  *   changed (`Poster`): the press only lays it over the frame;
  * - on a touch screen what moves by itself on the page (the phone's hint) is paused while the sweep
  *   plays (`holdAnimations`);
- * - the stylesheet the kit writes every frame of the ring is switched off while it plays
- *   (`holdCut`): with the site's web fonts, its writes were most of each frame;
- * - when the press itself took too long or the first frames come slowly, the sweep is ended and the
- *   link opens at once: no stutter.
+ * - the stylesheet the kit writes every frame of the ring is taken out of the page (`dropCut`):
+ *   with the site's web fonts, its writes were most of each frame;
+ * - on iOS the ring's view transition ends once the page has let go of its lean (`shortTurn` in
+ *   `onSweepLinkClick`): WebKit took over 50 ms a frame of this page while it was up;
+ * - when the press itself took too long or the first frames come slowly, the sweep is stopped (the
+ *   kit's own way: its work fails) and the link opens at once, and later presses open their links
+ *   at once: no stutter.
+ * `?sweepfps` in the URL shows a readout of a press's frames (lib/sweepFps.ts).
  */
 import type { MouseEvent } from 'react';
 import { PHONE_POSTER, type PhonePoster } from '@/components/phone/frame';
 import { subscribe } from '@/lib/router';
+import { probeSweep, SWEEP_FPS } from '@/lib/sweepFps';
 
 /** The kit's sets (its docs, "Where it comes from, and its colours"): deep, vivid, light, pale. */
 export const SUNSET = ['#ffc233', '#ff7a2f', '#ff3d6e', '#b45cff'] as const;
@@ -49,6 +54,13 @@ const LOAD_LIMIT_MS = 500;
 /** Canvas pixels per CSS px the kit draws at, at most: with a mouse, and on a touch screen. */
 const RENDER_SCALE = 1.5;
 const TOUCH_RENDER_SCALE = 1;
+/**
+ * On iOS (WebKit, whichever browser): how long the page takes to let go of its lean as the ring
+ * leaves (the kit's `letGo`, 240 ms), and when, after the ring has begun, the link opens: about when
+ * the ring's front leaves a phone's screen, where the kit would give the link back (ms).
+ */
+const IOS_LET_GO_MS = 160;
+const IOS_RING_MS = 1100;
 /** The warm-up waits for the page's images this long at most (ms). */
 const LOAD_WAIT_MS = 8000;
 /** The phone's picture is painted again, when the phone has changed, at most this often (ms). */
@@ -61,8 +73,10 @@ const SLOW_START_MS = 250;
 const SLOW_FRAME_MS = 120;
 /** ... or the first frames came at under 30 a second (their median, ms). */
 const SLOW_MEDIAN_MS = 34;
-/** The frames watched: after the first two (the first pictures), this many. */
+/** The frames watched: after the first two (the first pictures), this many ... */
 const WATCHED_FRAMES = 12;
+/** ... and no later than this before the page has leaned in for `GATHER_MS` (ms). */
+const WATCH_MARGIN_MS = 120;
 
 /** The part of the kit's glass-sweep.ts used here (its own types live in the kit, which is type-checked on its own). */
 interface SweepModule {
@@ -70,7 +84,7 @@ interface SweepModule {
   sweepPage: (
     options: {
       colors?: SweepColors | null;
-      tune?: { gather?: number };
+      tune?: { gather?: number; letGo?: number };
       work: Promise<unknown>;
       change: () => unknown;
     } & Record<string, unknown>
@@ -98,6 +112,8 @@ function onTouch(): boolean {
 const renderScale = () => (onTouch() ? TOUCH_RENDER_SCALE : RENDER_SCALE);
 
 let capped = false;
+/** The screen's own pixel ratio, uncapped. */
+let nativeRatio = () => window.devicePixelRatio || 1;
 
 /**
  * Caps what the kit reads as the screen's pixel ratio in this document (the kit reads
@@ -111,6 +127,7 @@ function capRenderScale(): void {
     for (let owner: object | null = window; owner; owner = Object.getPrototypeOf(owner)) {
       const getter = Object.getOwnPropertyDescriptor(owner, 'devicePixelRatio')?.get;
       if (!getter) continue;
+      nativeRatio = () => (getter.call(window) as number) || 1;
       Object.defineProperty(window, 'devicePixelRatio', {
         configurable: true,
         get: () => Math.min((getter.call(window) as number) || 1, renderScale()),
@@ -342,14 +359,22 @@ function coverPhone(): () => void {
 
 /**
  * Gets the sweep ready as the pointer or the focus reaches a link, where it can play: loads its
- * code, and paints the phone's picture now if the phone has changed since it was last painted (on
- * a touch screen, as the finger comes down: before the press, not in it).
+ * code, paints the phone's picture now if the phone has changed since it was last painted (on a
+ * touch screen, as the finger comes down: before the press, not in it), and makes the kit's
+ * first-sweep work around a link no page warmed for (`warmLinkSweep`), at idle, as a mouse or the
+ * focus reaches it. Not as a finger comes down: the press follows at once, and would make it again.
  */
-export function prefetchLinkSweep(): void {
+export function prefetchLinkSweep(event?: { currentTarget: EventTarget | null; type: string; pointerType?: string }): void {
   if (!canSweep()) return;
   void loadSweep().catch(() => {});
   const target = posterOf();
   if (target?.dirty && !target.shown && !pending && onScreen(target.frame)) paintPoster(target);
+  const link = event?.currentTarget;
+  const finger = event?.type === 'pointerdown' && event.pointerType !== 'mouse';
+  if (link instanceof Element && !finger && !warmedLinks.has(link)) {
+    capRenderScale();
+    warmAround(link);
+  }
 }
 
 /** Runs `run` when the page is next idle. */
@@ -438,23 +463,19 @@ export function warmLinkSweep(link: Element | null): void {
 }
 
 /**
- * Switches off, while a sweep plays, the stylesheet the kit writes every frame of the ring, and
- * returns what switches it on again. The kit cuts its picture of the old page (and the lean's,
- * also a picture of it) to what is still ahead of the wave through two rules of a sheet of its
- * own, so that the new page shows behind the wave. Here the page behind the wave is this same page
- * (the link opens another document afterwards, and `change` changes nothing), so the cut shows the
- * same page as the picture it cuts away. Each write of a stylesheet has the browser bring the
- * page's styles up to date, which with the site's web fonts (some 590 font faces from Google Fonts)
- * cost about 3 ms with the CPU slowed four times, twice a frame: most of each frame of the ring. A
- * sheet that is switched off costs nothing to write.
+ * Takes the stylesheet the kit writes every frame of the ring out of the page, for good. The kit
+ * cuts its picture of the old page (and the lean's, also a picture of it) to what is still ahead
+ * of the wave through two rules of a sheet of its own, so that the new page shows behind the wave.
+ * Here the page behind the wave is this same page (the link opens another document afterwards, and
+ * `change` changes nothing), so the cut shows the same page as the picture it cuts away. Each
+ * write of a sheet that is in the page has the browser bring the page's styles up to date, which
+ * with the site's web fonts (some 590 font faces from Google Fonts) cost Chrome about 3 ms with
+ * the CPU slowed four times, twice a frame; WebKit rebuilds all of the page's style for a changed
+ * sheet, a switched-off one too. The kit keeps the sheet's rules and writes on: out of the page they
+ * are written to nothing, in every browser.
  */
-function holdCut(): () => void {
-  const sheet = document.querySelector<HTMLStyleElement>('style[data-sweep-cut]')?.sheet;
-  if (!sheet || sheet.disabled) return () => {};
-  sheet.disabled = true;
-  return () => {
-    sheet.disabled = false;
-  };
+function dropCut(): void {
+  for (const css of document.querySelectorAll('style[data-sweep-cut]')) css.remove();
 }
 
 /**
@@ -504,6 +525,14 @@ function holdAnimations(link: Element): () => void {
   };
 }
 
+/** What the readout (`?sweepfps`) shows of how the sweep is set up here. */
+function sweepFacts(): string[] {
+  return [
+    `dpr ${nativeRatio()} -> ${window.devicePixelRatio} (cap ${renderScale()}, ${onTouch() ? 'touch' : 'mouse'})`,
+    `cut sheet ${document.querySelector('style[data-sweep-cut]') ? 'in the page' : 'out'}  hold ${document.documentElement.hasAttribute('data-td-sweep-hold') ? 'on' : 'off'}  poster ${poster?.canvas.isConnected ? `${poster.canvas.width}x${poster.canvas.height}` : '-'}`,
+  ];
+}
+
 /** The link a press is on its way to, while its sweep plays: one at a time, across every link that sweeps. */
 let pending: { cancel: () => void } | null = null;
 
@@ -511,22 +540,51 @@ let pending: { cancel: () => void } | null = null;
 // its pages (Back, a link of its own), drops a sweep still playing: the link must not open later.
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', () => pending?.cancel());
-  subscribe(() => pending?.cancel());
+  subscribe(() => {
+    pending?.cancel();
+    // The page that comes may have no hero: its phone's poster, and what watches the phone, go
+    // with it (once the new page is there).
+    whenIdle(() => {
+      if (poster && !poster.frame.isConnected) {
+        poster.stop();
+        poster = null;
+      }
+    });
+  });
+}
+
+/** This device was too slow for a sweep once: the links open as plain links from then on (in this tab). */
+const SLOW_KEY = 'td:link-sweep-slow';
+let slowDevice: boolean | null = null;
+
+function tooSlowHere(): boolean {
+  if (slowDevice === null) {
+    try {
+      slowDevice = window.sessionStorage.getItem(SLOW_KEY) === '1';
+    } catch {
+      slowDevice = false;
+    }
+  }
+  return slowDevice;
+}
+
+function rememberSlow(): void {
+  // (A readout, `?sweepfps`, measures every press.)
+  if (SWEEP_FPS) return;
+  slowDevice = true;
+  try {
+    window.sessionStorage.setItem(SLOW_KEY, '1');
+  } catch {
+    // Remembered for this page only.
+  }
 }
 
 /**
- * Ends a turn the kit is playing: a key ends it at once (the kit's own rule, so a visitor can get
- * to the page under it); this one is no key anyone pressed.
+ * Watches the first frames of a sweep while the page leans in: calls `tooSlow` if they come too
+ * slowly to look smooth, else `fine`, at the latest `limit` ms after `since` (the sweep can only
+ * be stopped while the page leans in: see `onSweepLinkClick`). Returns what stops watching.
  */
-function endTurn(): void {
-  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Unidentified' }));
-}
-
-/**
- * Watches the first frames of a sweep and calls `tooSlow` if they come too slowly to look smooth.
- * Returns what stops watching.
- */
-function watchFrames(tooSlow: () => void): () => void {
+function watchFrames(since: number, limit: number, tooSlow: () => void, fine: () => void): () => void {
   let raf = 0;
   let last = 0;
   let seen = 0;
@@ -539,15 +597,46 @@ function watchFrames(tooSlow: () => void): () => void {
     }
     last = now;
     const slowFrame = frames.some((ms) => ms > SLOW_FRAME_MS);
-    if (slowFrame || frames.length >= WATCHED_FRAMES) {
+    if (slowFrame || frames.length >= WATCHED_FRAMES || now - since >= limit) {
       const median = [...frames].sort((a, b) => a - b)[frames.length >> 1] ?? 0;
       if (slowFrame || median > SLOW_MEDIAN_MS) tooSlow();
+      else fine();
       return;
     }
     raf = requestAnimationFrame(tick);
   };
   raf = requestAnimationFrame(tick);
   return () => cancelAnimationFrame(raf);
+}
+
+let ios: boolean | null = null;
+
+/** iOS, where every browser is WebKit (an iPad says it is a Mac, but has a touch screen). */
+function onIOS(): boolean {
+  ios ??= /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  return ios;
+}
+
+/**
+ * Hands `caught` the view transition the kit starts next, and returns what stops listening. The
+ * kit keeps it to itself; ending it is the browser's own way out, which the kit follows (its
+ * transition "ended by the browser itself while the wave ran").
+ */
+function catchTransition(caught: (transition: ViewTransition) => void): () => void {
+  const start = document.startViewTransition;
+  if (typeof start !== 'function') return () => {};
+  const own = Object.prototype.hasOwnProperty.call(document, 'startViewTransition');
+  const release = () => {
+    if (own) document.startViewTransition = start;
+    else delete (document as { startViewTransition?: unknown }).startViewTransition;
+  };
+  document.startViewTransition = ((...args: Parameters<Document['startViewTransition']>) => {
+    release();
+    const transition = start.apply(document, args);
+    caught(transition);
+    return transition;
+  }) as Document['startViewTransition'];
+  return release;
 }
 
 /**
@@ -569,24 +658,39 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
     event.preventDefault();
     return;
   }
-  if (!link.href || (link.target && link.target !== '_self') || !canSweep()) return;
+  if (!link.href || (link.target && link.target !== '_self') || !canSweep() || tooSlowHere()) return;
   event.preventDefault();
   const href = link.href;
   capRenderScale();
+  const probe = SWEEP_FPS ? probeSweep(sweepFacts) : null;
 
   let uncover = () => {};
   let resume = () => {};
-  let recut = () => {};
+  let uncatch = () => {};
+  /** iOS: when the ring began, once the view transition has been ended early (`shortTurn`). */
+  let ringAt = 0;
   let watcher: MutationObserver | null = null;
   let stopFrames = () => {};
   const timers: number[] = [];
+  // What the kit waits on while the page leans in. Failing it is the kit's own way to stop a sweep
+  // at once ("the work failed: the page is let go and nothing turns"): its lean, its canvases and
+  // the inert link all go. A key, which ends a turn, does nothing before the ring, and a sweep left
+  // to play on behind a link that has opened stutters on, with nothing here holding it light.
+  let settle: (go: boolean) => void = () => {};
+  const work = new Promise<void>((resolve, reject) => {
+    settle = (go) => (go ? resolve() : reject(new Error('The sweep was stopped.')));
+  });
+  work.catch(() => {});
   const finish = () => {
     timers.forEach((timer) => window.clearTimeout(timer));
     watcher?.disconnect();
     stopFrames();
+    // (Once the ring has begun this changes nothing: the kit has its work by then.)
+    settle(false);
+    uncatch();
     uncover();
     resume();
-    recut();
+    probe?.stop();
     pending = null;
   };
   const current = {
@@ -594,12 +698,43 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
     open: () => {
       if (pending !== current) return;
       finish();
+      if (probe) {
+        probe.note('the link opens now (not followed: ?sweepfps)');
+        return;
+      }
       // (The link has gone with its page: what it led to is no longer asked for.)
       if (link.isConnected) window.location.assign(href);
     },
   };
   pending = current;
   timers.push(window.setTimeout(current.open, LOAD_LIMIT_MS));
+
+  /**
+   * iOS: ends the kit's view transition once the ring has begun and the page has let go of its
+   * lean. While a view transition is up WebKit takes 50 ms or more over each frame of this page
+   * (measured in the iOS 27 simulator: 18 frames a second, against 60 once it has ended, and 60
+   * with the page's web fonts taken out, which no layer of the transition explains), while the
+   * kit's own demo page runs smoothly on the same phone. The transition only shows this same page
+   * behind the ring here, so the ring goes on over the page itself, as it does once its front has
+   * left the screen. What it costs: the pressed link is no longer kept over the ring from then on,
+   * and the ring bends it as it bends the page.
+   */
+  const shortTurn = (transition: ViewTransition) => {
+    transition.ready.then(
+      () => {
+        const ready = performance.now();
+        timers.push(
+          window.setTimeout(() => {
+            if (pending !== current) return;
+            ringAt = ready;
+            probe?.note('the view transition ends (iOS)');
+            transition.skipTransition();
+          }, IOS_LET_GO_MS + 20),
+        );
+      },
+      () => {},
+    );
+  };
 
   loadSweep()
     .then(({ sweepPage, sweepFrom }) => {
@@ -609,21 +744,29 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
       const startedAt = performance.now();
       uncover = coverPhone();
       resume = holdAnimations(link);
+      // iOS: the ring's view transition ends as soon as the page has let go of its lean (see
+      // `shortTurn` below), and the page lets go a little sooner.
+      const short = onIOS();
+      if (short) uncatch = catchTransition((transition) => shortTurn(transition));
       const played = sweepPage({
         ...sweepFrom(link, 'center'),
         colors,
-        tune: { gather: GATHER_MS },
-        work: Promise.resolve(),
+        tune: short ? { gather: GATHER_MS, letGo: IOS_LET_GO_MS } : { gather: GATHER_MS },
+        work,
         // Another page: nothing of it can be behind the ring, so this page stays as it is.
         change: () => {},
       });
+      probe?.started(played);
       if (!played) {
         current.open();
         return;
       }
-      recut = holdCut();
+      dropCut();
+      // Too slow: the sweep stops where it is and the link opens, and later presses open their links
+      // at once. (Decided while the page leans in, `GATHER_MS`: after that the kit cannot be stopped.)
       const giveUp = () => {
-        endTurn();
+        probe?.note('too slow: the sweep stops, and the link opens');
+        rememberSlow();
         current.open();
       };
       // The press itself took long (the first pictures of a large page on a slow device): what follows would stutter.
@@ -631,12 +774,14 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
         giveUp();
         return;
       }
-      stopFrames = watchFrames(giveUp);
+      stopFrames = watchFrames(startedAt, GATHER_MS - WATCH_MARGIN_MS, giveUp, () => settle(true));
       // The kit makes the link inert as the turn begins and gives it back once the ring's front has
-      // left the screen (or a press or a key has ended the turn): then the link opens.
+      // left the screen (or a press or a key has ended the turn): then the link opens. (On iOS it
+      // gives it back as the transition ends early: the link opens when the ring would have left.)
       let held = link.inert;
       watcher = new MutationObserver(() => {
         if (link.inert) held = true;
+        else if (held && ringAt) timers.push(window.setTimeout(current.open, Math.max(0, ringAt + IOS_RING_MS - performance.now())));
         else if (held) current.open();
       });
       watcher.observe(link, { attributes: true, attributeFilter: ['inert'] });

@@ -2,7 +2,7 @@ import { PlatformCTA } from '@/components/PlatformCTA';
 import { GITHUB_ORG_URL } from '@/lib/constants';
 import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';
-import { MONO, onSweepLinkClick, prefetchLinkSweep } from '@/lib/linkSweep';
+import { MONO, onSweepLinkClick, prefetchLinkSweep, warmLinkSweep } from '@/lib/linkSweep';
 
 const GitHubIcon = () => (
   <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
@@ -36,6 +36,7 @@ export function CTASection() {
           <a
             href={GITHUB_ORG_URL}
             className="td-btn td-btn--ghost td-btn--lg td-cta-github"
+            ref={warmLinkSweep}
             onClick={(event) => onSweepLinkClick(event, MONO)}
             onPointerEnter={prefetchLinkSweep}
             onPointerDown={prefetchLinkSweep}
