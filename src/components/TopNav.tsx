@@ -1,6 +1,6 @@
 import type { MouseEvent } from 'react';
 import { DISCORD_URL, GDG_NTUST_URL, GITHUB_ORG_URL, SUPPORT_FORM_URL } from '@/lib/constants';
-import { Link } from '@/components/Link';
+import { GitHubIcon } from '@/components/GitHubIcon';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LocaleToggle } from '@/components/LocaleToggle';
 import { useLocale } from '@/hooks/useLocale';
@@ -32,20 +32,17 @@ export function TopNav() {
           <a href={GDG_NTUST_URL} className="td-nav-link">
             {messages.gdg}
           </a>
-          <a href={GITHUB_ORG_URL} className="td-nav-link">
-            {messages.github}
-          </a>
           <a href={DISCORD_URL} className="td-nav-link">
             {messages.discord}
           </a>
           <a href={SUPPORT_FORM_URL} className="td-nav-link">
             {messages.feedback}
           </a>
-          <Link to="/download" className="td-nav-link td-nav-cta">
-            {messages.download}
-          </Link>
           <ThemeToggle />
           <LocaleToggle />
+          <a href={GITHUB_ORG_URL} className="td-nav-icon-link" aria-label={messages.github} title={messages.github}>
+            <GitHubIcon size={18} />
+          </a>
         </div>
       </div>
     </nav>

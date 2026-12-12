@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import { Link } from '@/components/Link';
 import { AppleIcon, GooglePlayIcon } from '@/components/PlatformCTA';
 import {
@@ -21,6 +22,7 @@ const sweepLink = {
 };
 import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';
+import { getPath, subscribe } from '@/lib/router';
 import './footer.css';
 
 /**
@@ -32,6 +34,8 @@ export function Footer() {
   const { locale } = useLocale();
   const all = tFor(locale);
   const messages = all.footer;
+  // The home page ends with the store buttons right above, so the footer leaves them out there.
+  const onHome = useSyncExternalStore(subscribe, getPath, () => '/') === '/';
 
   return (
     <footer className="td-footer">
@@ -44,20 +48,25 @@ export function Footer() {
                 <span>TigerDuck</span>
               </a>
               <p className="td-footer-tagline">{all.hero.tagline}</p>
-              <div className="td-footer-col td-footer-col--stores">
-                <h4>{messages.download}</h4>
-                <div className="td-footer-stores">
-                <a className="td-footer-store td-footer-store--dark" href={APP_STORE_LINK} {...sweepLink}>
-                  <span className="td-footer-store-sheen" aria-hidden="true" />
-                  <AppleIcon />
-                  <span>{messages.links.iosApp}</span>
-                </a>
-                <a className="td-footer-store" href={GOOGLE_PLAY_LINK} {...sweepLink}>
-                  <GooglePlayIcon />
-                  <span>{messages.links.androidApp}</span>
-                </a>
+              {onHome ? null : (
+                <div className="td-footer-col td-footer-col--stores">
+                  <h4>{messages.download}</h4>
+                  <div className="td-footer-stores">
+                    <a className="td-footer-store td-footer-store--dark" href={APP_STORE_LINK} {...sweepLink}>
+                      <span className="td-footer-store-sheen" aria-hidden="true" />
+                      <AppleIcon />
+                      <span>{messages.links.iosApp}</span>
+                    </a>
+                    <a className="td-footer-store" href={GOOGLE_PLAY_LINK} {...sweepLink}>
+                      <GooglePlayIcon />
+                      <span>{messages.links.androidApp}</span>
+                    </a>
+                  </div>
+                  <Link to="/download" className="td-footer-more">
+                    {all.download.others}
+                  </Link>
                 </div>
-              </div>
+              )}
             </div>
             <div className="td-footer-cols">
               <div className="td-footer-col">

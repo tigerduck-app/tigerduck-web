@@ -6,7 +6,6 @@ interface NavMessages {
   github: string;
   discord: string;
   feedback: string;
-  download: string;
 }
 
 interface HeroMessages {
@@ -287,7 +286,6 @@ const zh: Messages = {
     github: 'GitHub',
     discord: 'Discord',
     feedback: '回饋',
-    download: '下載',
   },
   hero: {
     tagline: '為臺科大學生打造的校園助手',
@@ -728,7 +726,6 @@ const en: Messages = {
     github: 'GitHub',
     discord: 'Discord',
     feedback: 'Feedback',
-    download: 'Download',
   },
   hero: {
     tagline: 'A campus companion for NTUST students',
