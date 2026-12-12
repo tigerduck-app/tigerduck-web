@@ -1,5 +1,7 @@
 import { GitHubIcon } from '@/components/GitHubIcon';
+import { Link } from '@/components/Link';
 import { PlatformCTA } from '@/components/PlatformCTA';
+import { trackEvent } from '@/lib/analytics';
 import { GITHUB_ORG_URL } from '@/lib/constants';
 import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';
@@ -7,7 +9,8 @@ import { MONO, onSweepLinkClick, prefetchLinkSweep } from '@/lib/linkSweep';
 
 export function CTASection() {
   const { locale } = useLocale();
-  const messages = tFor(locale).cta;
+  const all = tFor(locale);
+  const messages = all.cta;
 
   return (
     <section className="td-section td-cta-band" aria-labelledby="cta-heading">
@@ -40,6 +43,13 @@ export function CTASection() {
             <span>GitHub</span>
           </a>
         </div>
+        <Link
+          to="/download"
+          className="td-hero-more"
+          onClick={() => trackEvent('cta_click', { store: 'download_page', placement: 'final_cta' })}
+        >
+          {all.download.others}
+        </Link>
       </div>
     </section>
   );
