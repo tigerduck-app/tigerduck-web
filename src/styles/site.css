@@ -422,58 +422,6 @@
   margin-top: 8px;
 }
 
-/* ============ Footer ============ */
-.td-footer {
-  padding: 64px 0 40px;
-  background: var(--td-bg);
-  border-top: 1px solid var(--td-border-hairline);
-}
-.td-footer-grid {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
-  gap: 48px;
-  margin-bottom: 48px;
-}
-.td-footer-grid--five {
-  grid-template-columns: 2fr 1fr 1fr 1fr 1fr;
-}
-.td-footer-grid--even {
-  grid-template-columns: repeat(4, 1fr);
-}
-.td-footer-col h4 {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--td-text-tertiary);
-  margin: 0 0 16px;
-}
-.td-footer-col ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-.td-footer-col a {
-  color: var(--td-text-secondary);
-  font-size: 14px;
-}
-.td-footer-col a:hover {
-  color: var(--td-text);
-}
-.td-footer-bottom {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-top: 24px;
-  border-top: 1px solid var(--td-border-hairline);
-  font-size: 13px;
-  color: var(--td-text-tertiary);
-  font-family: var(--td-font-mono);
-}
-
 /* ============ CTA Band (theme-aware) ============ */
 .td-cta-band {
   background: linear-gradient(180deg, #f0f6ff 0%, #e8f1ff 100%);
@@ -793,12 +741,6 @@
   .td-nav-inner {
     padding: 10px 16px;
   }
-  .td-footer-grid,
-  .td-footer-grid--five,
-  .td-footer-grid--even {
-    grid-template-columns: 1fr 1fr;
-    gap: 32px;
-  }
   .td-section {
     padding: 56px 0 !important;
   }
@@ -886,30 +828,6 @@
     width: 100%;
     justify-content: center;
   }
-  .td-footer {
-    padding: 48px 0 32px;
-  }
-  .td-footer-grid,
-  .td-footer-grid--five,
-  .td-footer-grid--even {
-    margin-bottom: 32px;
-  }
-  .td-footer-col h4 {
-    font-size: 13px;
-    margin-bottom: 12px;
-  }
-  .td-footer-col ul {
-    gap: 12px;
-  }
-  .td-footer-col a {
-    font-size: 15px;
-    line-height: 1.4;
-  }
-  .td-footer-bottom {
-    flex-direction: column;
-    gap: 8px;
-    align-items: flex-start;
-  }
   .td-badges {
     gap: 6px;
   }
@@ -919,11 +837,6 @@
   }
 }
 @media (max-width: 480px) {
-  .td-footer-grid,
-  .td-footer-grid--five,
-  .td-footer-grid--even {
-    grid-template-columns: 1fr;
-  }
   .td-contributors-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
