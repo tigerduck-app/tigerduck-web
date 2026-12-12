@@ -86,13 +86,13 @@ export function CalendarPage() {
       const velocity = info.vx / phoneScale(gridRef.current!);
       const turn = Math.abs(x.get()) > width / 4 || Math.abs(velocity) > 500 ? -Math.sign(x.get() || -velocity) : 0;
       if (!turn) {
-        animateTo(x, 0, spring('smooth'));
+        animateTo(x, 0, spring('pageTurn'));
         return;
       }
-      animateTo(x, turn * -width, { ...spring('smooth'), velocity }).then(() => {
+      animateTo(x, turn * -width, { ...spring('pageTurn'), velocity }).then(() => {
         shift(turn);
         x.set(turn * width);
-        animateTo(x, 0, spring('smooth'));
+        animateTo(x, 0, spring('pageTurn'));
       });
     },
   });

@@ -15,6 +15,9 @@
   --ph-red: #ff3b30;
   --ph-red-text: #d70015;
   --ph-orange: #ff9500;
+  /* Orange and green deep enough for small text on the light page and on their own 16% fills (5:1 and more). */
+  --ph-orange-text: #b03000;
+  --ph-green-text: #1b6b2e;
   --ph-green: #34c759;
   --ph-gray: #8e8e93;
   --ph-glass: rgba(255, 255, 255, 0.66);
@@ -22,9 +25,12 @@
   --ph-glass-edge: rgba(255, 255, 255, 0.9);
   --ph-glass-shade: rgba(0, 0, 0, 0.06);
   --ph-lens: rgba(0, 0, 0, 0.07);
+  /* The tab bar's selected pill, opaque: the kit's lens takes its colour, and reads a translucent one as black. */
+  --ph-tab-lens: #e3e3e8;
   --ph-bar: rgba(242, 242, 247, 0.72);
   --ph-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.11);
   --ph-float-shadow: 0 10px 30px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
+  --ph-surface-shadow: 0 16px 40px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
   --ph-dim: rgba(0, 0, 0, 0.32);
   --ph-change: #7c2d12;
   --ph-assessment: #a8473f;
@@ -37,6 +43,13 @@
   --ph-tint-teal: #0c6d67;
   --ph-tint-grey: #576565;
   --ph-tint-red: #af3427;
+  /* SwiftUI springs as CSS easings (exact samples of spring(response:dampingFraction:), see lib/springs.ts).
+     The app's smoothSpring (0.35, 0.8): 450 ms. */
+  --ph-ease-smooth: linear(0, 0.0473, 0.1576, 0.295, 0.4364, 0.5678, 0.6821, 0.7763, 0.8507, 0.9071, 0.9481, 0.9765, 0.9951, 1.0064, 1.0124, 1.0149, 1.015, 1.0138, 1.0119, 1.0097, 1.0076, 1.0057, 1.0041, 1.0029, 1);
+  /* An iOS 26 menu springing out of its button (0.4, 0.8): 520 ms. */
+  --ph-ease-menu: linear(0, 0.0482, 0.1604, 0.2998, 0.4425, 0.5747, 0.689, 0.7828, 0.8564, 0.9118, 0.9518, 0.9792, 0.997, 1.0075, 1.013, 1.015, 1.0149, 1.0135, 1.0115, 1.0093, 1.0072, 1.0053, 1.0038, 1.0026, 1);
+  /* An action sheet rising (0.42, critically damped): 570 ms, nearly all of it in the first 400. */
+  --ph-ease-dialog: linear(0, 0.05, 0.1595, 0.2885, 0.4155, 0.5301, 0.6285, 0.71, 0.776, 0.8285, 0.8696, 0.9015, 0.9259, 0.9446, 0.9587, 0.9693, 0.9773, 0.9832, 0.9877, 0.9909, 0.9934, 0.9951, 0.9964, 0.9974, 1);
   --ph-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'PingFang TC', 'Noto Sans TC', system-ui,
     sans-serif;
 
@@ -71,15 +84,19 @@
   --ph-red: #ff453a;
   --ph-red-text: #ff7a72;
   --ph-orange: #ff9f0a;
+  --ph-orange-text: #ff9f0a;
+  --ph-green-text: #30d158;
   --ph-green: #30d158;
   --ph-glass: rgba(44, 44, 46, 0.6);
   --ph-glass-strong: rgba(44, 44, 46, 0.86);
   --ph-glass-edge: rgba(255, 255, 255, 0.16);
   --ph-glass-shade: rgba(255, 255, 255, 0.04);
   --ph-lens: rgba(255, 255, 255, 0.12);
+  --ph-tab-lens: #38383b;
   --ph-bar: rgba(0, 0, 0, 0.66);
   --ph-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
   --ph-float-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --ph-surface-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
   --ph-dim: rgba(0, 0, 0, 0.5);
   --ph-change: #fdba74;
   --ph-assessment: #efaaa2;
@@ -115,15 +132,11 @@
 :where(.td-ph-app) :where(p, h1, h2, h3, ul, ol, dl) {
   margin: 0;
 }
+/* An SF Symbol (ui/Icon.tsx), filled with the text colour. */
 .td-ph-icon {
-  display: inline-flex;
-  width: 1em;
-  height: 1em;
+  display: inline-block;
   flex: none;
-}
-.td-ph-icon svg {
-  width: 100%;
-  height: 100%;
+  overflow: visible;
 }
 
 /* ---------- Stage, status bar, home indicator ---------- */
@@ -185,6 +198,8 @@
 .td-ph-tab[hidden] {
   display: block;
   visibility: hidden;
+  /* Off screen as well: the glass engine leaves alone what is not on screen. */
+  translate: -300% 0;
 }
 .td-ph-nav {
   position: absolute;
@@ -203,6 +218,7 @@
 }
 .td-ph-navpage[data-hidden] {
   visibility: hidden;
+  translate: -300% 0;
 }
 .td-ph-navdim {
   position: absolute;
@@ -357,114 +373,6 @@
   }
 }
 
-/* ---------- Glass ---------- */
-.td-ph-glass {
-  background: var(--ph-glass);
-  -webkit-backdrop-filter: blur(14px) saturate(190%);
-  backdrop-filter: blur(14px) saturate(190%);
-  box-shadow:
-    inset 0 1px 0.5px var(--ph-glass-edge),
-    inset 0 -1px 1px var(--ph-glass-shade),
-    0 0 0 0.5px rgba(0, 0, 0, 0.04),
-    var(--ph-float-shadow);
-}
-.td-ph-glass-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
-}
-.td-ph-glass-btn:active {
-  transform: scale(1.12);
-}
-.td-ph-glass-btn--text {
-  width: auto;
-  min-width: 44px;
-  padding: 0 16px;
-  border-radius: 22px;
-  font-size: 17px;
-  font-weight: 600;
-}
-.td-ph-glass-pill {
-  height: 44px;
-  border-radius: 22px;
-  display: inline-flex;
-  align-items: center;
-  padding: 0 4px;
-}
-.td-ph-glass-pill > button {
-  width: 40px;
-  height: 40px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  border-radius: 50%;
-}
-.td-ph-glass-pill > button:active {
-  background: var(--ph-fill);
-}
-
-/* ---------- Tab bar ---------- */
-.td-ph-tabbar {
-  position: absolute;
-  z-index: 20;
-  left: 21px;
-  right: 21px;
-  bottom: 25px;
-  height: 62px;
-  border-radius: 31px;
-  padding: 4px;
-  display: flex;
-  touch-action: none;
-}
-.td-ph-tabbar-lens {
-  position: absolute;
-  top: 4px;
-  bottom: 4px;
-  left: 0;
-  border-radius: 27px;
-  background: var(--ph-lens);
-  pointer-events: none;
-}
-.td-ph-tabbar-lens--lifted {
-  background: var(--ph-glass-strong);
-  box-shadow:
-    inset 0 1px 1px var(--ph-glass-edge),
-    0 6px 18px rgba(0, 0, 0, 0.16);
-}
-.td-ph-tab-item {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 1px;
-  border-radius: 27px;
-  color: var(--ph-text);
-}
-.td-ph-tab-item .td-ph-icon {
-  font-size: 25px;
-}
-.td-ph-tab-item small {
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 12px;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.td-ph-tab-item[aria-selected='true'] {
-  color: var(--ph-accent);
-}
-
 /* ---------- Sheets ---------- */
 .td-ph-backdrop {
   position: absolute;
@@ -478,11 +386,30 @@
   left: 0;
   right: 0;
   top: 0;
-  height: 874px;
+  height: 810px;
   overflow: hidden;
-  background: var(--ph-bg);
+  /* The look until the glass draws (and without WebGL2): the same frost in CSS. */
+  background: var(--ph-glass-strong);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
   box-shadow: 0 -2px 30px rgba(0, 0, 0, 0.18);
   will-change: transform;
+}
+/* The opaque background the sheet takes on as it grows to the large detent. */
+.td-ph-sheet-fill {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ph-bg);
+  pointer-events: none;
+}
+/* Pages in a sheet show its glass; one being pushed or popped carries its own background. */
+.td-ph-sheet .td-ph-navpage {
+  background: transparent;
+}
+.td-ph-sheet .td-ph-navpage--top {
+  background: var(--ph-bg);
 }
 .td-ph-sheet-grabber {
   position: absolute;
@@ -517,31 +444,9 @@
   min-width: 230px;
   max-width: 290px;
   padding: 8px 0;
-  border-radius: 24px;
-  background: var(--ph-glass-strong);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  backdrop-filter: blur(30px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0.5px var(--ph-glass-edge),
-    0 18px 50px rgba(0, 0, 0, 0.22);
-}
-.td-ph-menu {
-  animation: td-ph-menu-in 0.34s cubic-bezier(0.2, 1.15, 0.35, 1);
-}
-.td-ph-menu--closing {
-  animation: td-ph-menu-out 0.14s ease-in forwards;
-}
-@keyframes td-ph-menu-in {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-}
-@keyframes td-ph-menu-out {
-  to {
-    opacity: 0;
-    transform: scale(0.7);
-  }
+  border-radius: 26px;
+  /* It grows from its control by a transform from its top left (ui/Menu.tsx). */
+  transform-origin: 0 0;
 }
 .td-ph-menu hr {
   border: 0;
@@ -593,30 +498,23 @@
   justify-content: flex-end;
   padding: 0 10px 28px;
   background: var(--ph-dim);
-  animation: td-ph-dim-in 0.3s ease-out;
+  animation: td-ph-dim-in 0.35s ease-out;
 }
 .td-ph-confirm-layer--closing {
-  animation: td-ph-dim-out 0.22s ease-in forwards;
+  animation: td-ph-dim-out 0.25s ease-in forwards;
 }
 .td-ph-confirm {
   display: flex;
   flex-direction: column;
   gap: 8px;
   outline: none;
-  animation: td-ph-confirm-in 0.36s cubic-bezier(0.2, 0.9, 0.25, 1);
+  animation: td-ph-confirm-in 570ms var(--ph-ease-dialog);
 }
 .td-ph-confirm-layer--closing .td-ph-confirm {
-  animation: td-ph-confirm-out 0.22s ease-in forwards;
+  animation: td-ph-confirm-out 0.25s cubic-bezier(0.4, 0, 0.7, 0.2) forwards;
 }
 .td-ph-confirm-group {
-  overflow: hidden;
-  border-radius: 26px;
-  background: var(--ph-glass-strong);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  backdrop-filter: blur(30px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0.5px var(--ph-glass-edge),
-    0 18px 50px rgba(0, 0, 0, 0.22);
+  border-radius: 28px;
 }
 .td-ph-confirm-head {
   margin: 0;

@@ -6,11 +6,13 @@ import { k, usePhoneLocale } from '../../lib/i18n';
 import { listDate } from '../../lib/format';
 import { Icon } from '../../ui/Icon';
 import { useLongPress, useMenu, type MenuEntry } from '../../ui/Menu';
+import { MenuButton } from '../../ui/MenuButton';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { usePresenter } from '../../ui/sheetContext';
 import { SwipeRow } from '../../ui/SwipeRow';
-import { EmptyState, SyncDot } from '../../ui/controls';
+import { EmptyState, GlassButton, SyncDot } from '../../ui/controls';
+import { GlassChip } from '../../ui/glass';
 import { useConfirm } from '../../ui/Confirm';
 import { useRefresh } from '../useRefresh';
 import { ComposeSheet } from './ComposeSheet';
@@ -99,13 +101,15 @@ export function MailScreen() {
   const presenter = usePresenter();
   const { busy, refresh } = useRefresh();
   const [folder, setFolder] = useState<Folder>('all');
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const { mail, update, trash, send } = useMailbox();
   const shown = useMemo(
     () =>
       mail
         .filter((item) => (folder === 'all' ? item.folder === 'inbox' || item.folder === 'sent' : item.folder === folder))
+        .filter((item) => !unreadOnly || !item.seen)
         .sort((a, b) => b.date - a.date),
-    [mail, folder]
+    [mail, folder, unreadOnly]
   );
   const open = (item: Mail) => {
     update(item.id, { seen: true });
@@ -120,43 +124,42 @@ export function MailScreen() {
       trailing={
         <>
           <SyncDot busy={busy} label={t('feature_school_mail')} />
-          <span className="td-ph-glass td-ph-glass-pill">
-            <button type="button" aria-label={t('school_mail_unread_only')}>
-              <Icon name="filter" />
-            </button>
-            <button type="button" aria-label={t('school_mail_search_prompt')}>
-              <Icon name="search" />
-            </button>
-          </span>
+          {/* The app's MailListHeader: the unread filter and the list's menu, each a glass circle. */}
+          <GlassButton
+            icon={unreadOnly ? 'filterOn' : 'filter'}
+            accent
+            label={t('school_mail_unread_only')}
+            expanded={unreadOnly}
+            onClick={() => setUnreadOnly((on) => !on)}
+          />
+          <MenuButton
+            label={t('school_mail_message_actions')}
+            entries={[
+                {
+                  label: t('school_mail_unread_only'),
+                  checked: unreadOnly,
+                  onSelect: () => setUnreadOnly((on) => !on),
+                },
+                { label: t('school_mail_compose'), icon: 'compose', onSelect: () => presenter.present(<ComposeSheet onSend={send} />, { detents: ['large'] }) },
+              ]}
+          />
         </>
       }
       overlay={
-        <button
-          type="button"
+        <GlassButton
+          icon="compose"
+          prominent
           className="td-ph-fab"
-          aria-label={t('school_mail_compose')}
-          onClick={() =>
-            presenter.present(
-              <ComposeSheet onSend={send} />,
-              { detents: ['large'] }
-            )
-          }
-        >
-          <Icon name="compose" />
-        </button>
+          label={t('school_mail_compose')}
+          onClick={() => presenter.present(<ComposeSheet onSend={send} />, { detents: ['large'] })}
+        />
       }
     >
       <div className="td-ph-chips" role="group" aria-label={t('feature_school_mail')}>
         {FOLDERS.map((f) => (
-          <button
-            key={f.id}
-            type="button"
-            className={folder === f.id ? 'td-ph-chip' : 'td-ph-chip td-ph-glass'}
-            aria-pressed={folder === f.id}
-            onClick={() => setFolder(f.id)}
-          >
+          <GlassChip key={f.id} pressed={folder === f.id} onClick={() => setFolder(f.id)}>
             {t(f.key)}
-          </button>
+          </GlassChip>
         ))}
       </div>
       <div className="td-ph-list">

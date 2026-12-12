@@ -2,6 +2,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -13,6 +14,8 @@ import { usePan, type PanHandlers } from '../lib/gesture';
 import { animateTo, spring } from '../lib/springs';
 import { useInSheet } from './sheetContext';
 import { Motion } from './Motion';
+import { GLASS_SCOPE_CLASS, GlassShown, remeasureGlass } from './glass';
+import { noteMotion } from '../lib/motion';
 
 export interface NavApi {
   push: (page: ReactNode) => void;
@@ -46,6 +49,7 @@ const inRange = (p: number) => Math.min(1, Math.max(0, p));
  * dimmed page, and a rightward swipe (from the edge, or anywhere as iOS 26 allows) pops.
  */
 export function NavStack({ root }: { root: ReactNode }) {
+  const shown = useContext(GlassShown);
   // The root page is drawn from the live `root` prop; pushed pages keep the element they were pushed with.
   const [entries, setEntries] = useState<Entry[]>(() => [{ key: 0, page: null }]);
   // 0: the top page is in place; 1: it is off to the right.
@@ -54,6 +58,8 @@ export function NavStack({ root }: { root: ReactNode }) {
   const belowX = useTransform(progress, (p) => `${(inRange(p) - 1) * PARALLAX * 100}%`);
   const dim = useTransform(progress, (p) => (1 - inRange(p)) * 0.1);
   const busy = useRef(false);
+  // Pages sliding under the tab bar move the screen under its glass.
+  useEffect(() => progress.on('change', noteMotion), [progress]);
   const nextKey = useRef(1);
   const pendingPush = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -74,6 +80,9 @@ export function NavStack({ root }: { root: ReactNode }) {
     setEntries((list) => [...list, { key: nextKey.current++, page, opener }]);
   }, [inSheet]);
 
+  // A page's glass moved with it under a transform: once it is in place, it pictures what is behind it now.
+  const settleGlass = useCallback(() => requestAnimationFrame(() => remeasureGlass(rootRef.current)), []);
+
   const finishPop = useCallback(() => {
     setEntries((list) => {
       const next = list.slice(0, -1);
@@ -85,7 +94,8 @@ export function NavStack({ root }: { root: ReactNode }) {
       return next;
     });
     busy.current = false;
-  }, [focusTop]);
+    settleGlass();
+  }, [focusTop, settleGlass]);
 
   const pop = useCallback(
     (velocity = 0) => {
@@ -106,12 +116,13 @@ export function NavStack({ root }: { root: ReactNode }) {
         ...spring('navigation'),
         onComplete: () => {
           busy.current = false;
+          settleGlass();
         },
       });
     } else {
       progress.set(0);
     }
-  }, [entries, focusTop, progress]);
+  }, [entries, focusTop, progress, settleGlass]);
 
   const swipe = (fromEdgeOnly: boolean): PanHandlers => ({
     axis: 'x',
@@ -142,6 +153,7 @@ export function NavStack({ root }: { root: ReactNode }) {
           velocity,
           onComplete: () => {
             busy.current = false;
+            settleGlass();
           },
         });
       }
@@ -182,12 +194,15 @@ export function NavStack({ root }: { root: ReactNode }) {
               element.inert = !isTop;
             }}
             tabIndex={-1}
-            className={isTop && count > 1 ? 'td-ph-navpage td-ph-navpage--top' : 'td-ph-navpage'}
+            // Each page is a layer of its own for the glass on it: it never pictures the page pushed over it.
+            className={`td-ph-navpage ${GLASS_SCOPE_CLASS}${isTop && count > 1 ? ' td-ph-navpage--top' : ''}`}
             data-hidden={index < count - 2 ? '' : undefined}
             style={{ x: isTop && count > 1 ? topX : isBelow ? belowX : 0 }}
           >
-            <NavContext.Provider value={apis[index]}>{index === 0 ? root : entry.page}</NavContext.Provider>
-            {isBelow ? <Motion className="td-ph-navdim" style={{ opacity: dim }} /> : null}
+            <GlassShown.Provider value={shown && isTop}>
+              <NavContext.Provider value={apis[index]}>{index === 0 ? root : entry.page}</NavContext.Provider>
+            </GlassShown.Provider>
+            {isBelow ? <Motion className="td-ph-navdim" data-glass-skip="" style={{ opacity: dim }} /> : null}
           </Motion>
         );
       })}

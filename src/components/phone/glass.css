@@ -1,0 +1,283 @@
+/* The mock's liquid glass (iOS 26), drawn by the kit in src/components/liquid-glass (see ui/glass.tsx).
+   Until the first glass frame (and for good without WebGL2) each surface keeps the CSS look
+   below; once the kit draws, it drops the host's background, border, shadow and backdrop blur.
+   The kit's own utilities sit in a later layer: a size of ours that must beat them is !important. */
+
+/* ---------- Glass controls (GlassControl): the look before the glass draws, as the kit's button ---------- */
+.td-ph-glass-control {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  color: var(--ph-text);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.td-ph-app--dark .td-ph-glass-control:not(.td-ph-glass-control--tinted) {
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.1);
+}
+.td-ph-glass-control--tinted,
+.td-ph-app--dark .td-ph-glass-control--tinted {
+  border-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Clear glass says how it came out: its label takes the colour that reads on it. */
+.td-ph-glass-control:not(.td-ph-glass-control--tinted)[data-glass-tone='light'],
+.td-ph-glass-group[data-glass-tone='light'] {
+  color: #000;
+}
+.td-ph-glass-control:not(.td-ph-glass-control--tinted)[data-glass-tone='dark'],
+.td-ph-glass-group[data-glass-tone='dark'] {
+  color: #fff;
+}
+
+/* ---------- Toolbar buttons: 44-point glass circles and capsules ---------- */
+/* Symbols at the point sizes the app's own screens show (measured from its iPhone screenshots). */
+.td-ph-glass-btn {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  font-size: 18px;
+}
+.td-ph-glass-btn--text {
+  width: auto;
+  min-width: 44px;
+  padding: 0 16px;
+  font-size: 17px;
+  letter-spacing: -0.01em;
+}
+.td-ph-glass-btn--accent {
+  font-size: 15px;
+}
+.td-ph-glass-btn--accent .td-ph-icon {
+  color: var(--ph-accent);
+}
+.td-ph-glass-control.td-ph-glass-btn--prominent {
+  background: var(--ph-accent);
+  color: #fff;
+}
+
+/* A group of toolbar buttons in one body of glass, 44 points tall as the buttons beside it. */
+.td-ph-glass-group {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: 44px;
+  padding: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.6);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: var(--ph-text);
+}
+.td-ph-app--dark .td-ph-glass-group {
+  border-color: rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.1);
+}
+.td-ph-glass-group > button {
+  width: 46px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  font-size: 20px;
+}
+
+/* ---------- Tab bar ---------- */
+.td-ph-tabbar {
+  position: absolute;
+  z-index: 20;
+  left: 21px;
+  right: 21px;
+  bottom: 25px;
+  height: 62px;
+  border-radius: 31px;
+}
+.td-ph-tabbar-glass {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ph-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(190%);
+  backdrop-filter: blur(14px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0.5px var(--ph-glass-edge),
+    inset 0 -1px 1px var(--ph-glass-shade),
+    var(--ph-float-shadow);
+}
+.td-ph-tabbar-list {
+  position: absolute;
+  inset: 4px;
+  display: flex;
+  border-radius: 27px;
+  /* Over the kit's inline `pan-y` (set on every press): a finger on the tab bar never scrolls the
+     page around the phone, which would cancel the press before it chooses its tab. */
+  touch-action: none !important;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.td-ph-tab-item {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border-radius: 27px;
+  color: var(--ph-text);
+  transition: color 0.2s ease;
+}
+.td-ph-tab-item > .td-ph-tab-symbol,
+.td-ph-tab-item > small {
+  position: relative;
+  z-index: 20;
+}
+.td-ph-tab-symbol {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.td-ph-tab-item .td-ph-icon {
+  font-size: 20px;
+}
+.td-ph-tab-item small {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 12px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.td-ph-tab-item[aria-selected='true'] {
+  color: var(--ph-accent);
+}
+/* The flat highlight the lens settles into; its colour is the lens's colour. */
+.td-ph-tabbar-highlight {
+  position: absolute;
+  inset: 0;
+  border-radius: 27px;
+  background: var(--ph-tab-lens);
+}
+[data-glass-moving] .td-ph-tabbar-highlight {
+  opacity: 0;
+}
+/* While the lens travels the selected label reads as the others do; the lens paints its own colour. */
+[data-glass-traveling] .td-ph-tab-item[aria-selected='true'] {
+  color: var(--ph-text);
+  transition: none;
+}
+
+/* ---------- Segmented control (the kit's GlassTabs) ---------- */
+.td-ph-segmented {
+  display: flex !important;
+  margin: 0 16px;
+}
+.td-ph-segmented > [role='radio'] {
+  flex: 1 1 0 !important;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.td-ph-segmented-thumb {
+  background: var(--ph-card);
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.12),
+    0 1px 1px rgba(0, 0, 0, 0.04);
+}
+.td-ph-app--dark .td-ph-segmented-thumb {
+  background: #636366;
+}
+
+/* The sheet's inside: the layer the glass on the sheet pictures (ui/Sheet.tsx). */
+.td-ph-sheet-body {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* ---------- Frosted surfaces: sheets, menus, action sheets, toasts ---------- */
+.td-ph-surface,
+.td-ph-sheet {
+  /* The tint the kit reads (--glass-tint): over the dimmed screen it would take the dim for the page. */
+  --glass-tint: #ffffff;
+}
+.td-ph-app--dark .td-ph-surface,
+.td-ph-app--dark .td-ph-sheet {
+  --glass-tint: #262628;
+}
+.td-ph-surface {
+  background: var(--ph-glass-strong);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
+  backdrop-filter: blur(30px) saturate(180%);
+}
+.td-ph-surface-shadow {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--ph-surface-shadow);
+  pointer-events: none;
+}
+
+/* The time machine's track: the bar glass, its CSS look until the glass draws. */
+.td-ph-tm-track {
+  background: var(--ph-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(190%);
+  backdrop-filter: blur(14px) saturate(190%);
+}
+
+/* The live glass laid over floating glass while the screen moves (ui/glass.tsx): no look of its own until it draws. */
+.td-ph-live-glass {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+/* The kit's GlassDropdownMenu (ui/MenuButton.tsx). Its trigger is the kit's own glass button, sized
+   here as the bar's round buttons; the kit's utility classes are overridden from this layer with
+   !important (an earlier layer's !important wins over a later layer's plain rule). */
+.td-ph-menu-button:not(.td-ph-ct-owner) {
+  width: 44px !important;
+  height: 44px !important;
+  padding: 0 !important;
+  color: var(--ph-accent) !important;
+  font-size: 15px !important;
+}
+.td-ph-kit-menu {
+  min-width: 210px !important;
+}
+.td-ph-kit-menu-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The kit's popups are made over Tailwind's preflight, which the phone's document leaves out: without
+   it a popover keeps the browser's own 3 px border, seen as a dark ring while the list folds back. */
+[data-glass-popup],
+[data-glass-popup] *,
+[data-glass-popup] ::before,
+[data-glass-popup] ::after {
+  box-sizing: border-box;
+  border-width: 0;
+  border-style: solid;
+}

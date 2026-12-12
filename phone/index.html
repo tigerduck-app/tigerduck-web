@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- The hero frames this page at the iPhone's 402 x 874 points; it is not a page of its own. -->
+    <meta name="viewport" content="width=402, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>TigerDuck</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      // The theme the hero asked for, before the first paint: the phone never flashes the other one.
+      (function () {
+        try {
+          var params = new URLSearchParams(location.search);
+          if (params.get('theme') === 'dark') document.documentElement.classList.add('dark');
+          if (params.get('lang') === 'en') document.documentElement.lang = 'en';
+        } catch (_e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="phone"></div>
+    <script type="module" src="/src/phone-main.tsx"></script>
+  </body>
+</html>

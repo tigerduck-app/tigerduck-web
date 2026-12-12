@@ -18,10 +18,11 @@ import {
 import { phoneState } from '../../lib/phoneState';
 import { DAY_MS, minutesOf, startOfTaipeiDay, taipei, useNow } from '../../lib/time';
 import { Icon } from '../../ui/Icon';
-import { useMenu, type MenuEntry } from '../../ui/Menu';
+import type { MenuEntry } from '../../ui/Menu';
+import { MenuButton } from '../../ui/MenuButton';
 import { Page } from '../../ui/Page';
 import { usePresenter } from '../../ui/sheetContext';
-import { GlassButton, SyncDot } from '../../ui/controls';
+import { SyncDot } from '../../ui/controls';
 import { ClubSheet } from '../course/ClubSheet';
 import { CourseName, CourseSheet } from '../course/CourseSheet';
 import { ClubsSheet } from './ClubsSheet';
@@ -88,10 +89,7 @@ export function ClassTableScreen() {
   const now = useNow();
   const tables = useTableChoice();
   const presenter = usePresenter();
-  const openMenu = useMenu();
   const { busy, refresh } = useRefresh();
-  const menuButton = useRef<HTMLButtonElement>(null);
-  const switcher = useRef<HTMLButtonElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const mate = demo.classmates?.find((c) => c.studentId === tables.shown);
   const courses = mate ? mate.courses ?? [] : demo.courses ?? [];
@@ -145,12 +143,9 @@ export function ClassTableScreen() {
       trailing={
         <>
           <SyncDot busy={busy} label={t('feature_class_table')} />
-          <GlassButton
-            icon="dots"
+          <MenuButton
             label={t('class_table_more_actions')}
-            buttonRef={menuButton}
-            onClick={() =>
-              openMenu(menuButton.current!, [
+            entries={[
                 { label: t('add_course_title'), icon: 'plus', onSelect: () => {} },
                 {
                   label: t('class_table_subscribe_clubs'),
@@ -161,26 +156,21 @@ export function ClassTableScreen() {
                 'divider',
                 { label: t('class_table_export_screenshot'), icon: 'copy', onSelect: () => {} },
                 { label: t('class_table_export_ics'), icon: 'calendar', onSelect: () => {} },
-              ])
-            }
+              ]}
           />
         </>
       }
     >
       <div className="td-ph-ct-bar">
         <span className="td-ph-ct-semester">
-          {semesterLabel(now)} <Icon name="chevronDown" />
+          {semesterLabel(now)} <Icon name="chevronUpDown" />
         </span>
-        <button
-          ref={switcher}
-          type="button"
-          className="td-ph-ct-owner"
-          onClick={() => openMenu(switcher.current!, tables.menu(() => {}))}
-        >
-          {mate ? `${text(mate.nickname, locale)} · ` : ''}
-          {t('class_table_total_credits_value', credits)}
-          <Icon name="chevronDown" />
-        </button>
+        {/* The app's ClassTableSemesterBar: whose table it is, its credits, and the picker's ⌃⌄. Its
+            list stretches out of it down and to the left (it sits at the right end of the bar). */}
+        <MenuButton className="td-ph-ct-owner" checks="radio" entries={tables.menu(() => {})}>
+          {mate ? text(mate.nickname, locale) : demo.studentId} · {t('class_table_total_credits_value', credits)}
+          <Icon name="chevronUpDown" />
+        </MenuButton>
       </div>
       <div ref={grid} className="td-ph-ct" style={{ gridTemplateColumns: columns } as CSSProperties}>
         <span className="td-ph-ct-head td-ph-ct-week">{week !== null && week > 0 ? `W${week}` : ''}</span>

@@ -8,6 +8,7 @@ import { Icon, type IconName } from '../../ui/Icon';
 import { NavStack, useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { DemoHtml, SectionTitle } from '../../ui/controls';
+import { GlassSurface } from '../../ui/glass';
 import { assignmentItems } from '../assignments';
 import { AssignmentPage } from '../moodle/AssignmentPage';
 import { AnnouncementsPage, GradesPage, MaterialsPage } from '../moodle/MoodlePages';
@@ -58,9 +59,9 @@ function CourseDetail({ course, meeting }: { course: DemoCourse; meeting?: Meeti
       </dl>
       {meeting ? <CourseChanges course={course} onCards={meeting} /> : null}
       {copied ? (
-        <div className="td-ph-toast td-ph-glass" role="status">
+        <GlassSurface kind="toast" className="td-ph-toast" role="status" data-glass-skip="">
           {t('course_detail_code_copied')}
-        </div>
+        </GlassSurface>
       ) : null}
       {open.length ? (
         <section className="td-ph-section">

@@ -1,15 +1,15 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { SwipeAction } from '../../ui/SwipeRow';
 import { k, usePhoneLocale } from '../../lib/i18n';
 import { dueLabel } from '../../lib/format';
 import { phoneState } from '../../lib/phoneState';
 import { taipei, useNow } from '../../lib/time';
-import { useMenu } from '../../ui/Menu';
+import { MenuButton } from '../../ui/MenuButton';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { usePresenter } from '../../ui/sheetContext';
 import { SwipeRow } from '../../ui/SwipeRow';
-import { EmptyState, GlassButton, Segmented, SectionTitle, SyncDot } from '../../ui/controls';
+import { EmptyState, Segmented, SectionTitle, SyncDot } from '../../ui/controls';
 import { assignmentItems, courseLine, type AssignmentItem } from '../assignments';
 import { ClubSheet } from '../course/ClubSheet';
 import { CourseSheet } from '../course/CourseSheet';
@@ -56,8 +56,6 @@ export function HomeScreen() {
   const now = useNow();
   const nav = useNav();
   const presenter = usePresenter();
-  const openMenu = useMenu();
-  const menuButton = useRef<HTMLButtonElement>(null);
   const { busy, refresh } = useRefresh();
   const [filter, setFilter] = useState<Filter>('incomplete');
   const [marks, setMarks] = AssignmentMarks.useValue();
@@ -102,12 +100,9 @@ export function HomeScreen() {
       trailing={
         <>
           <SyncDot busy={busy} label={t('feature_home')} />
-          <GlassButton
-            icon="dots"
+          <MenuButton
             label={t('home_more_actions')}
-            buttonRef={menuButton}
-            onClick={() =>
-              openMenu(menuButton.current!, [
+            entries={[
                 { label: t('home_edit'), icon: 'pencil', onSelect: () => {} },
                 'divider',
                 {
@@ -120,8 +115,7 @@ export function HomeScreen() {
                   checked: reminders.liveActivity,
                   onSelect: () => setReminders((r) => ({ ...r, liveActivity: !r.liveActivity })),
                 },
-              ])
-            }
+              ]}
           />
         </>
       }

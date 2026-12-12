@@ -1,0 +1,226 @@
+/* A Moodle assignment, as the app's MoodleAssignmentView (spacing xl 24 between its parts, lg 16 at the sides). */
+.td-ph-assignment-page {
+  padding: 32px 16px 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.td-ph-assignment-page > section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.td-ph-assignment-page .td-ph-group.td-ph-assignment-card {
+  margin: 0;
+}
+.td-ph-assignment-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.td-ph-assignment-head p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ph-text-2);
+}
+/* TigerDuckTheme.Typography.title: title2, bold. */
+.td-ph-assignment-head h1 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 700;
+}
+.td-ph-assignment-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+/* MoodleAssignmentSummaryCard: a calendar tile and the due time, in a card. */
+.td-ph-assignment-due {
+  padding: 16px;
+  border-radius: 26px;
+  background: var(--ph-grouped);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.td-ph-due-tile {
+  min-width: 56px;
+  min-height: 60px;
+  padding: 4px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ph-text) 7%, transparent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.td-ph-due-tile small {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ph-accent);
+}
+.td-ph-due-tile strong {
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.td-ph-due-tile--overdue {
+  background: color-mix(in srgb, var(--ph-red) 16%, transparent);
+}
+.td-ph-due-tile--overdue small {
+  color: var(--ph-red-text);
+}
+.td-ph-due-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.td-ph-due-text small {
+  font-size: 12px;
+  color: var(--ph-text-2);
+}
+.td-ph-due-text strong {
+  font-size: 20px;
+  line-height: 25px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.td-ph-due-left {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.td-ph-due-left--secondary {
+  color: var(--ph-text-2);
+}
+.td-ph-due-left--urgent {
+  color: var(--ph-orange-text);
+  font-weight: 600;
+}
+.td-ph-due-left--overdue {
+  color: var(--ph-red-text);
+  font-weight: 600;
+}
+
+.td-ph-assignment-rule {
+  margin: 0;
+  border: 0;
+  border-top: 0.5px solid var(--ph-text-2);
+}
+.td-ph-assignment-submission {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.td-ph-assignment-submission .td-ph-assignment-title {
+  flex: 1;
+}
+/* The submission's badge: a capsule of its colour at 16%. */
+.td-ph-submission-badge {
+  padding: 4px 12px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.td-ph-submission-badge .td-ph-icon {
+  font-size: 11px;
+}
+.td-ph-badge-circle {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+.td-ph-submission-badge--secondary {
+  color: var(--ph-text-2);
+  background: color-mix(in srgb, var(--ph-text-2) 16%, transparent);
+}
+.td-ph-submission-badge--green {
+  color: var(--ph-green-text);
+  background: color-mix(in srgb, var(--ph-green) 16%, transparent);
+}
+.td-ph-submission-badge--late {
+  color: var(--ph-orange-text);
+  background: color-mix(in srgb, var(--ph-orange) 16%, transparent);
+}
+.td-ph-submission-time {
+  margin: 0;
+  padding: 12px 16px;
+  display: flex;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--ph-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.td-ph-submission-time span:first-child {
+  flex: 1;
+}
+.td-ph-submission-text {
+  padding: 0 16px 12px;
+}
+/* "Submit on Moodle", in the bottom safe area over the tab bar; in a sheet, over the home indicator. */
+.td-ph-assignment-submit {
+  position: absolute;
+  z-index: 6;
+  left: 16px;
+  right: 16px;
+  bottom: 100px;
+}
+.td-ph-page--sheet .td-ph-assignment-submit {
+  bottom: 42px;
+}
+/* Words for a screen reader only. */
+.td-ph-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* MoodleFileRow. */
+.td-ph-file-row {
+  min-height: 44px;
+  padding: 12px 12px 12px 16px;
+  text-align: left;
+}
+.td-ph-file-icon {
+  width: 28px;
+  flex: none;
+  display: flex;
+  justify-content: center;
+  font-size: 22px;
+}
+.td-ph-file-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.td-ph-file-text > span {
+  font-size: 17px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.td-ph-file-text > small {
+  font-size: 12px;
+  color: var(--ph-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.td-ph-file-mark {
+  min-width: 30px;
+  display: flex;
+  justify-content: center;
+  font-size: 22px;
+  color: var(--ph-text-2);
+}

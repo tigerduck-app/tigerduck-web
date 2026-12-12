@@ -1,13 +1,12 @@
-import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { flushSync } from 'react-dom';
 import expandIcon from '@phosphor-icons/core/assets/bold/arrows-out-simple-bold.svg?raw';
 import closeIcon from '@phosphor-icons/core/assets/bold/x-bold.svg?raw';
 import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';
 import { PhoneHint } from './PhoneHint';
+import { PHONE_MESSAGE, phoneUrl, type PhoneMessage } from './frame';
 import './phone-frame.css';
-
-const PhoneApp = lazy(() => import('./PhoneApp'));
 
 const DEVICE_WIDTH = 428;
 /** Below this width the 300px frame is over half the viewport, so most swipes would land on it. */
@@ -24,6 +23,27 @@ function useMatches(query: string): boolean {
     return () => media.removeEventListener('change', update);
   }, [query]);
   return matches;
+}
+
+/** The site's own light or dark choice, which the phone follows. */
+function useSiteIsDark(): boolean {
+  const read = () => {
+    const theme = document.documentElement.getAttribute('data-theme');
+    return theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+  };
+  const [dark, setDark] = useState(read);
+  useEffect(() => {
+    const update = () => setDark(read());
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    media.addEventListener('change', update);
+    return () => {
+      observer.disconnect();
+      media.removeEventListener('change', update);
+    };
+  }, []);
+  return dark;
 }
 
 /** Marks everything outside `element` inert and returns a function that undoes it. */
@@ -59,7 +79,13 @@ function morph(host: HTMLElement, other: DOMRect, reverse: boolean): Animation {
 export function PhoneHero() {
   const { locale } = useLocale();
   const messages = tFor(locale).hero;
+  const dark = useSiteIsDark();
   const slotRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
+  // The phone's page loads after the hero's first paint, with the language and theme of that moment;
+  // later changes reach it as messages, so it never reloads.
+  const [src, setSrc] = useState<string | null>(null);
+  const [frameWindow, setFrameWindow] = useState<Window | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const screenRef = useRef<HTMLDivElement>(null);
@@ -72,13 +98,25 @@ export function PhoneHero() {
   const showHint = hinting && !full;
 
   useEffect(() => {
+    // Only the first state goes into the URL.
+    setSrc(phoneUrl({ locale, dark }));
+  }, []);
+
+  useEffect(() => {
+    const message: PhoneMessage = { type: PHONE_MESSAGE, locale, dark };
+    frameWindow?.postMessage(message, location.origin);
+  }, [frameWindow, locale, dark]);
+
+  useEffect(() => {
     const slot = slotRef.current;
     if (!slot || !hinting) return;
     const stop = () => setHinting(false);
     const events = ['pointerdown', 'wheel', 'keydown', 'focusin'] as const;
-    events.forEach((name) => slot.addEventListener(name, stop, { capture: true, passive: true }));
-    return () => events.forEach((name) => slot.removeEventListener(name, stop, { capture: true }));
-  }, [hinting]);
+    // What happens in the phone stays in its own document: its window is listened to as well.
+    const targets: (HTMLElement | Window)[] = frameWindow ? [slot, frameWindow] : [slot];
+    targets.forEach((target) => events.forEach((name) => target.addEventListener(name, stop, { capture: true, passive: true })));
+    return () => targets.forEach((target) => events.forEach((name) => target.removeEventListener(name, stop, { capture: true })));
+  }, [hinting, frameWindow]);
 
   useLayoutEffect(() => {
     const host = hostRef.current;
@@ -152,6 +190,16 @@ export function PhoneHero() {
     };
   }, [full]);
 
+  // Escape pressed in the phone's own document closes the full-screen phone too, once the app passed on it.
+  useEffect(() => {
+    if (!full || !frameWindow) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && !event.defaultPrevented) close();
+    };
+    frameWindow.addEventListener('keydown', onKeyDown);
+    return () => frameWindow.removeEventListener('keydown', onKeyDown);
+  }, [full, frameWindow]);
+
   return (
     <div ref={slotRef} className="td-phone-slot" role="region" aria-label={messages.phoneAriaLabel}>
       <div
@@ -171,13 +219,20 @@ export function PhoneHero() {
             <span className="td-phone-key td-phone-key--power" />
             <span className="td-phone-key td-phone-key--camera" />
             <div ref={screenRef} className="td-phone-screen">
-              <Suspense fallback={<div className="td-phone-boot" />}>
-                <PhoneApp locale={locale} />
-              </Suspense>
+              <div className="td-phone-boot" />
+              {src ? (
+                <iframe
+                  ref={frameRef}
+                  className="td-phone-frame"
+                  src={src}
+                  title={messages.phoneAriaLabel}
+                  onLoad={() => setFrameWindow(frameRef.current?.contentWindow ?? null)}
+                />
+              ) : null}
               <div className="td-phone-island" />
             </div>
           </div>
-          <PhoneHint hostRef={hostRef} preview={preview} active={showHint} />
+          <PhoneHint hostRef={hostRef} frameRef={frameRef} preview={preview} active={showHint && frameWindow !== null} />
           {preview ? (
             <button
               ref={openRef}

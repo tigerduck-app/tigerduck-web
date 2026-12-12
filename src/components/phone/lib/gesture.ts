@@ -42,6 +42,9 @@ interface Tracked {
 }
 
 const SLOP_PX = 6;
+
+/** Tells whoever waits on a press (a long press) that a drag has taken a pointer: `claim`. */
+export const panClaims = new EventTarget();
 const VELOCITY_WINDOW_MS = 90;
 /** One phone's pointers: the pans each went down in, and until when a click is dropped. */
 interface Gestures {
@@ -76,13 +79,16 @@ function onMove({ tracked }: Gestures, event: PointerEvent) {
   if (!entry.owner) {
     if (Math.hypot(now.dx, now.dy) < SLOP_PX) return;
     const axis: Axis = Math.abs(now.dx) > Math.abs(now.dy) ? 'x' : 'y';
+    // A pan follows one pointer at a time: a second finger on the same row or sheet does not take it too.
+    const busy = new Set([...tracked.values()].map((other) => other.owner));
     entry.owner =
-      entry.candidates.find((c) => c.axis === axis && (c.canStart?.(now) ?? true)) ?? null;
+      entry.candidates.find((c) => c.axis === axis && !busy.has(c) && (c.canStart?.(now) ?? true)) ?? null;
     if (!entry.owner) {
       entry.unclaimed = true;
       return;
     }
     entry.owner.onStart?.(now);
+    panClaims.dispatchEvent(new Event('claim'));
   }
   if (event.cancelable) event.preventDefault();
   entry.owner.onMove(now);
@@ -188,8 +194,32 @@ export function usePan(
       entry.candidates.push(proxy);
     };
     element.addEventListener('pointerdown', down, { capture });
-    return () => element.removeEventListener('pointerdown', down, { capture });
+    return () => {
+      element.removeEventListener('pointerdown', down, { capture });
+      // Gone (a sheet closed under a drag) or turned off: the pointers it was offered forget it, and
+      // one it was following moves nothing more until it lifts.
+      tracked.forEach((entry) => {
+        entry.candidates = entry.candidates.filter((c) => c !== proxy);
+        if (entry.owner === proxy) {
+          entry.owner = null;
+          entry.unclaimed = true;
+        }
+      });
+    };
   }, [ref, capture, enabled, tracked]);
+}
+
+/**
+ * Takes every pointer that is down and not yet dragging anything away from the pans: what it
+ * started has become something else (a long press opened a menu), and moving it now drags nothing.
+ */
+export function useClaimPointers(): () => void {
+  const { tracked } = useGestures();
+  return useCallback(() => {
+    tracked.forEach((entry) => {
+      if (!entry.owner) entry.unclaimed = true;
+    });
+  }, [tracked]);
 }
 
 /** Screen pixels per phone point: the device is drawn at 402 points wide and scaled to fit. */

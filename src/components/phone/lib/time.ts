@@ -54,6 +54,35 @@ export function monthDay(ms: number): string {
   return `${c.month}/${c.day}`;
 }
 
+/** The app's `M/d (EEEEE)`: the day and its one-letter weekday in the phone's language (11/23 (M), 11/23 (一)). */
+export function dayWeekday(ms: number, locale: 'zh' | 'en'): string {
+  const weekday = new Intl.DateTimeFormat(locale === 'zh' ? 'zh-Hant-TW' : 'en-US', { weekday: 'narrow', timeZone: 'Asia/Taipei' }).format(ms);
+  return `${monthDay(ms)} (${weekday})`;
+}
+
+const tagOf = (locale: 'zh' | 'en') => (locale === 'zh' ? 'zh-Hant-TW' : 'en-US');
+const part = (ms: number, locale: 'zh' | 'en', options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat(tagOf(locale), { ...options, timeZone: 'Asia/Taipei' }).format(ms);
+
+/** The app's `MMM`: Nov, 11月. */
+export function monthShort(ms: number, locale: 'zh' | 'en'): string {
+  return part(ms, locale, { month: 'short' });
+}
+
+/** The app's weekday caption and `HH:mm` (MoodleAssignmentDetails.weekdayTimeText): Tue 23:59, 週二 23:59. */
+export function weekdayTime(ms: number, locale: 'zh' | 'en'): string {
+  return `${part(ms, locale, { weekday: 'short' })} ${hhmm(ms)}`;
+}
+
+/** The app's `MMMdEEEHHmm` (MoodleAssignmentDetails.timeText): Fri, Nov 20 at 21:40, 11月20日週五 21:40. */
+export function fullDayTime(ms: number, locale: 'zh' | 'en'): string {
+  const c = taipei(ms);
+  const weekday = part(ms, locale, { weekday: 'short' });
+  return locale === 'zh'
+    ? `${c.month}月${c.day}日${weekday} ${hhmm(ms)}`
+    : `${weekday}, ${monthShort(ms, locale)} ${c.day} at ${hhmm(ms)}`;
+}
+
 export function monthDayTime(ms: number): string {
   return `${monthDay(ms)} ${hhmm(ms)}`;
 }

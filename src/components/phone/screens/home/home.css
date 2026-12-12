@@ -115,12 +115,10 @@
   border-radius: 50%;
 }
 .td-ph-tm-now {
-  height: 28px;
-  padding: 0 12px;
-  border-radius: 14px;
-  font-size: 12px;
-  font-weight: 600;
-  animation: td-ph-toast 0.2s ease-out;
+  height: 32px;
+  padding: 0 14px;
+  font-size: 13px;
+  animation: td-ph-toast 450ms var(--ph-ease-smooth);
 }
 
 /* ---------- Home: assignments ---------- */
