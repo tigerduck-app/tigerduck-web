@@ -707,6 +707,32 @@
   transition: transform 0.15s ease;
 }
 
+.td-contributor-roles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 6px;
+  /* Secondary, not tertiary: the outlines carry the role alone and need 3:1 on the card. */
+  color: var(--td-text-secondary);
+}
+
+.td-contributor-role {
+  display: inline-flex;
+}
+
+.td-contributor-role svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* A role with no icon yet, shown as its name. */
+.td-contributor-role--text {
+  font-size: 11px;
+  font-family: var(--td-font-mono);
+  letter-spacing: 0.04em;
+}
+
 /* ============ Section block header (heading + CTA) ============ */
 .td-block-header {
   display: flex;

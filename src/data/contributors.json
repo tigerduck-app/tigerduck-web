@@ -7,7 +7,8 @@
       "Backend",
       "Web",
       "Translation"
-    ]
+    ],
+    "gravatar": "9254ba6d665f9c142040947956de776737540b22455b7e29239132bd939d2660"
   },
   {
     "login": "xinshoutw",
@@ -17,7 +18,9 @@
       "Web",
       "Android",
       "Translation"
-    ]
+    ],
+    "gravatar": "8f0f8d87bc533ec596a77cb3b73dfbfde1743179a8e8887c3faf916cc75864e4",
+    "unavailable": true
   },
   {
     "login": "stanleyowen",
@@ -25,31 +28,36 @@
       "Android",
       "Apple",
       "Translation"
-    ]
+    ],
+    "gravatar": "ccc7f59875760a40c8926e95a1a419d194d25c40dd7bee7a8d6b701d6a310b47"
   },
   {
     "login": "apple246680",
     "roles": [
       "Android"
-    ]
+    ],
+    "gravatar": "61f27c6f0c11877773795241e127b6ef01910f2fac1d82d4b9a18fb9f0c7028f"
   },
   {
     "login": "VolcanoHsieh",
     "roles": [
       "Android"
-    ]
+    ],
+    "gravatar": "2089ee272796295c63bdfdaa74c08e9a77e9730bcb5306de80aaceeadb3031aa"
   },
   {
     "login": "slimuCS",
     "roles": [
       "Apple"
-    ]
+    ],
+    "gravatar": "225720fee3b98e10bb851308b20915bfec60fe01df9d29b2b3c2359cd9000abe"
   },
   {
     "login": "ader0226",
     "roles": [
       "Apple"
-    ]
+    ],
+    "gravatar": "95cadccd66636d471be5b0e719a0f945a43abce130e34665b8b2c7a04e2be8b6"
   },
   {
     "login": "dannyward630",
@@ -61,6 +69,7 @@
     "login": "yijiunchin",
     "roles": [
       "Apple"
-    ]
+    ],
+    "gravatar": "ce67a80af1aa1a9b0c94d88ce4f010ce064404505ce78fb98b3609c5e648da73"
   }
 ]
