@@ -874,6 +874,7 @@ const en: Messages = {
     ],
     contributorsTitle: 'Contributors',
     contributorsLede: [
+      'Mostly from the Open Source Technology Development Research Club',
       'Google Developer Groups on Campus | NTUST',
     ],
   },
@@ -921,7 +922,7 @@ const en: Messages = {
       deleteAccount: 'Delete account',
       tigersync: 'TigerSync',
     },
-    copyright: '© 2026 TigerDuck',
+    copyright: '© 2026 TigerDuck · Open Source Technology Development Research Club',
     org: 'Google Developer Groups on Campus | NTUST',
   },
   privacy: {
