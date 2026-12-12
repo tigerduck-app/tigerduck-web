@@ -111,7 +111,7 @@ function play(layer: HTMLElement, host: HTMLElement, target: Element, row: Eleme
  * the phone is mostly on screen; on a narrow screen it taps the button that opens the phone. It
  * stops as soon as `active` turns false, which the visitor's first touch or focus does.
  */
-export function PhoneHint({ hostRef, preview, active }: { hostRef: RefObject<HTMLDivElement>; preview: boolean; active: boolean }) {
+export function PhoneHint({ hostRef, preview, active }: { hostRef: RefObject<HTMLDivElement | null>; preview: boolean; active: boolean }) {
   const layerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
