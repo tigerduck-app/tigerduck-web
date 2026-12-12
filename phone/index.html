@@ -13,6 +13,18 @@
       rel="stylesheet"
     />
     <script>
+      // WebKit on Apple devices sets the phone in the system's fonts (its stack starts with
+      // -apple-system, so the web fonts above are never used there): they are not applied at all,
+      // as on the site around it (index.html).
+      (function () {
+        try {
+          if (!CSS.supports('font', '-apple-system-body')) return;
+          var fonts = document.querySelector('link[href^="https://fonts.googleapis.com/css2"]');
+          if (fonts) fonts.remove();
+        } catch (_e) {}
+      })();
+    </script>
+    <script>
       // The theme the hero asked for, before the first paint: the phone never flashes the other one.
       (function () {
         try {

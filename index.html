@@ -45,26 +45,21 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
-    <!-- A switch to compare two lighter store-link sweeps on an iPhone (src/lib/linkSweep.ts), kept
-         for the tab: ?sweeplook=fonts or ?sweeplook=band, and ?sweeplook=off to go back. With
-         "fonts", WebKit on Apple devices (the only engine that has the -apple-system-body font)
-         drops the web fonts above and sets the page in the system's own (SF Pro, PingFang TC).
-         Temporary: the chosen one becomes the default and this goes. -->
+    <!-- WebKit on Apple devices (the only engine with the -apple-system-body font: Safari on iOS,
+         iPadOS and macOS, and every browser on iOS) sets the page in the system's own fonts (SF Pro,
+         PingFang TC) and never applies the web fonts above: while the store links' sweep has its view
+         transition up, WebKit took 50 ms or more a frame of this page with them, and 17 ms with the
+         system's (src/lib/linkSweep.ts). Removed before the body is parsed, so before the first paint;
+         the stylesheet's own request may already be on its way, but no font is fetched. Every other
+         browser keeps the web fonts as they are. -->
     <script>
       (function () {
         try {
-          var key = 'td:sweeplook';
-          var asked = new URLSearchParams(location.search).get('sweeplook');
-          if (asked === 'fonts' || asked === 'band') sessionStorage.setItem(key, asked);
-          else if (asked !== null) sessionStorage.removeItem(key);
-          var look = sessionStorage.getItem(key);
-          if (!look) return;
-          var root = document.documentElement;
-          root.setAttribute('data-td-sweep-look', look);
-          if (look !== 'fonts' || !CSS.supports('font', '-apple-system-body')) return;
+          if (!CSS.supports('font', '-apple-system-body')) return;
           var fonts = document.querySelector('link[href^="https://fonts.googleapis.com/css2"]');
           if (fonts) fonts.remove();
-          root.style.setProperty('--td-font-sans', "-apple-system, system-ui, sans-serif");
+          var root = document.documentElement;
+          root.style.setProperty('--td-font-sans', '-apple-system, system-ui, sans-serif');
           root.style.setProperty('--td-font-tc', "-apple-system, 'PingFang TC', system-ui, sans-serif");
           root.style.setProperty('--td-font-mono', "ui-monospace, 'SF Mono', Menlo, monospace");
           root.setAttribute('data-td-system-fonts', '');

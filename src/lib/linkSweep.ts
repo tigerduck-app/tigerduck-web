@@ -22,8 +22,8 @@
  *   plays (`holdAnimations`);
  * - the stylesheet the kit writes every frame of the ring is taken out of the page (`dropCut`):
  *   with the site's web fonts, its writes were most of each frame;
- * - on iOS the ring's view transition ends once the page has let go of its lean (`shortTurn` in
- *   `onSweepLinkClick`): WebKit took over 50 ms a frame of this page while it was up;
+ * - WebKit on Apple devices sets the page in the system's fonts (index.html): with the web fonts,
+ *   WebKit took 50 ms or more a frame of this page while the ring's view transition was up;
  * - when the press itself took too long or the first frames come slowly, the sweep is stopped (the
  *   kit's own way: its work fails) and the link opens at once, and later presses open their links
  *   at once: no stutter.
@@ -54,13 +54,6 @@ const LOAD_LIMIT_MS = 500;
 /** Canvas pixels per CSS px the kit draws at, at most: with a mouse, and on a touch screen. */
 const RENDER_SCALE = 1.5;
 const TOUCH_RENDER_SCALE = 1;
-/**
- * On iOS (WebKit, whichever browser): how long the page takes to let go of its lean as the ring
- * leaves (the kit's `letGo`, 240 ms), and when, after the ring has begun, the link opens: about when
- * the ring's front leaves a phone's screen, where the kit would give the link back (ms).
- */
-const IOS_LET_GO_MS = 160;
-const IOS_RING_MS = 1100;
 /** The warm-up waits for the page's images this long at most (ms). */
 const LOAD_WAIT_MS = 8000;
 /** The phone's picture is painted again, when the phone has changed, at most this often (ms). */
@@ -84,35 +77,21 @@ interface SweepModule {
   sweepPage: (
     options: {
       colors?: SweepColors | null;
-      tune?: { gather?: number; letGo?: number };
+      tune?: { gather?: number };
       work: Promise<unknown>;
       change: () => unknown;
     } & Record<string, unknown>
   ) => boolean;
   warmSweep: (control?: Element, from?: 'top' | 'bottom' | 'left' | 'right' | 'center') => () => void;
-  /** The kit's own numbers; `look` is what crosses the screen, `wave` or `band`. */
-  SWEEP: { look: string };
 }
 // Loaded on demand, as its own chunk: the sweep and its wave are most of the kit's code.
 const loaders = import.meta.glob<SweepModule>('../components/liquid-glass/glass-sweep.ts');
 let loading: Promise<SweepModule> | null = null;
 
 function loadSweep(): Promise<SweepModule> {
-  loading ??= Object.values(loaders)[0]().then((kit) => {
-    // (`?sweeplook=band` on iOS: the kit's band, warmed and played in place of its wave.)
-    if (sweepLook() === 'band' && onIOS()) kit.SWEEP.look = 'band';
-    return kit;
-  });
+  loading ??= Object.values(loaders)[0]();
   return loading;
 }
-
-/**
- * Which of two lighter sweeps an iPhone is comparing, set by index.html from `?sweeplook=` (and
- * kept for the tab): `fonts`, the page in the system's fonts on WebKit for Apple devices, or
- * `band`, the kit's band in place of its wave on iOS. Either keeps the ring's view transition up
- * for the whole ring (no `shortTurn`). '' is today's sweep. A comparison switch, for a while.
- */
-const sweepLook = (): string => document.documentElement.getAttribute('data-td-sweep-look') ?? '';
 
 let touch: MediaQueryList | null = null;
 
@@ -543,7 +522,7 @@ function holdAnimations(link: Element): () => void {
 function sweepFacts(): string[] {
   return [
     `dpr ${nativeRatio()} -> ${window.devicePixelRatio} (cap ${renderScale()}, ${onTouch() ? 'touch' : 'mouse'})`,
-    `look ${sweepLook() || 'default'}  web fonts ${document.querySelector('link[href^="https://fonts.googleapis.com/css2"]') ? 'on' : 'off'}  early end ${onIOS() && !sweepLook() ? 'on' : 'off'}`,
+    `web fonts ${document.querySelector('link[href^="https://fonts.googleapis.com/css2"]') ? 'on' : 'off (system fonts)'}`,
     `cut sheet ${document.querySelector('style[data-sweep-cut]') ? 'in the page' : 'out'}  hold ${document.documentElement.hasAttribute('data-td-sweep-hold') ? 'on' : 'off'}  poster ${poster?.canvas.isConnected ? `${poster.canvas.width}x${poster.canvas.height}` : '-'}`,
   ];
 }
@@ -624,36 +603,6 @@ function watchFrames(since: number, limit: number, tooSlow: () => void, fine: ()
   return () => cancelAnimationFrame(raf);
 }
 
-let ios: boolean | null = null;
-
-/** iOS, where every browser is WebKit (an iPad says it is a Mac, but has a touch screen). */
-function onIOS(): boolean {
-  ios ??= /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
-  return ios;
-}
-
-/**
- * Hands `caught` the view transition the kit starts next, and returns what stops listening. The
- * kit keeps it to itself; ending it is the browser's own way out, which the kit follows (its
- * transition "ended by the browser itself while the wave ran").
- */
-function catchTransition(caught: (transition: ViewTransition) => void): () => void {
-  const start = document.startViewTransition;
-  if (typeof start !== 'function') return () => {};
-  const own = Object.prototype.hasOwnProperty.call(document, 'startViewTransition');
-  const release = () => {
-    if (own) document.startViewTransition = start;
-    else delete (document as { startViewTransition?: unknown }).startViewTransition;
-  };
-  document.startViewTransition = ((...args: Parameters<Document['startViewTransition']>) => {
-    release();
-    const transition = start.apply(document, args);
-    caught(transition);
-    return transition;
-  }) as Document['startViewTransition'];
-  return release;
-}
-
 /**
  * The click handler of a link that sweeps in `colors`. A plain primary click (with a pointer)
  * plays the sweep and then follows the link; anything else is left to the link.
@@ -681,9 +630,6 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
 
   let uncover = () => {};
   let resume = () => {};
-  let uncatch = () => {};
-  /** iOS: when the ring began, once the view transition has been ended early (`shortTurn`). */
-  let ringAt = 0;
   let watcher: MutationObserver | null = null;
   let stopFrames = () => {};
   const timers: number[] = [];
@@ -702,7 +648,6 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
     stopFrames();
     // (Once the ring has begun this changes nothing: the kit has its work by then.)
     settle(false);
-    uncatch();
     uncover();
     resume();
     probe?.stop();
@@ -724,33 +669,6 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
   pending = current;
   timers.push(window.setTimeout(current.open, LOAD_LIMIT_MS));
 
-  /**
-   * iOS: ends the kit's view transition once the ring has begun and the page has let go of its
-   * lean. While a view transition is up WebKit takes 50 ms or more over each frame of this page
-   * (measured in the iOS 27 simulator: 18 frames a second, against 60 once it has ended, and 60
-   * with the page's web fonts taken out, which no layer of the transition explains), while the
-   * kit's own demo page runs smoothly on the same phone. The transition only shows this same page
-   * behind the ring here, so the ring goes on over the page itself, as it does once its front has
-   * left the screen. What it costs: the pressed link is no longer kept over the ring from then on,
-   * and the ring bends it as it bends the page.
-   */
-  const shortTurn = (transition: ViewTransition) => {
-    transition.ready.then(
-      () => {
-        const ready = performance.now();
-        timers.push(
-          window.setTimeout(() => {
-            if (pending !== current) return;
-            ringAt = ready;
-            probe?.note('the view transition ends (iOS)');
-            transition.skipTransition();
-          }, IOS_LET_GO_MS + 20),
-        );
-      },
-      () => {},
-    );
-  };
-
   loadSweep()
     .then(({ sweepPage, sweepFrom }) => {
       if (pending !== current) return;
@@ -759,14 +677,10 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
       const startedAt = performance.now();
       uncover = coverPhone();
       resume = holdAnimations(link);
-      // iOS: the ring's view transition ends as soon as the page has let go of its lean (see
-      // `shortTurn` below), and the page lets go a little sooner.
-      const short = onIOS() && !sweepLook();
-      if (short) uncatch = catchTransition((transition) => shortTurn(transition));
       const played = sweepPage({
         ...sweepFrom(link, 'center'),
         colors,
-        tune: short ? { gather: GATHER_MS, letGo: IOS_LET_GO_MS } : { gather: GATHER_MS },
+        tune: { gather: GATHER_MS },
         work,
         // Another page: nothing of it can be behind the ring, so this page stays as it is.
         change: () => {},
@@ -791,12 +705,10 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
       }
       stopFrames = watchFrames(startedAt, GATHER_MS - WATCH_MARGIN_MS, giveUp, () => settle(true));
       // The kit makes the link inert as the turn begins and gives it back once the ring's front has
-      // left the screen (or a press or a key has ended the turn): then the link opens. (On iOS it
-      // gives it back as the transition ends early: the link opens when the ring would have left.)
+      // left the screen (or a press or a key has ended the turn): then the link opens.
       let held = link.inert;
       watcher = new MutationObserver(() => {
         if (link.inert) held = true;
-        else if (held && ringAt) timers.push(window.setTimeout(current.open, Math.max(0, ringAt + IOS_RING_MS - performance.now())));
         else if (held) current.open();
       });
       watcher.observe(link, { attributes: true, attributeFilter: ['inert'] });
