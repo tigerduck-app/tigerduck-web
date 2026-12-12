@@ -90,15 +90,29 @@ interface SweepModule {
     } & Record<string, unknown>
   ) => boolean;
   warmSweep: (control?: Element, from?: 'top' | 'bottom' | 'left' | 'right' | 'center') => () => void;
+  /** The kit's own numbers; `look` is what crosses the screen, `wave` or `band`. */
+  SWEEP: { look: string };
 }
 // Loaded on demand, as its own chunk: the sweep and its wave are most of the kit's code.
 const loaders = import.meta.glob<SweepModule>('../components/liquid-glass/glass-sweep.ts');
 let loading: Promise<SweepModule> | null = null;
 
 function loadSweep(): Promise<SweepModule> {
-  loading ??= Object.values(loaders)[0]();
+  loading ??= Object.values(loaders)[0]().then((kit) => {
+    // (`?sweeplook=band` on iOS: the kit's band, warmed and played in place of its wave.)
+    if (sweepLook() === 'band' && onIOS()) kit.SWEEP.look = 'band';
+    return kit;
+  });
   return loading;
 }
+
+/**
+ * Which of two lighter sweeps an iPhone is comparing, set by index.html from `?sweeplook=` (and
+ * kept for the tab): `fonts`, the page in the system's fonts on WebKit for Apple devices, or
+ * `band`, the kit's band in place of its wave on iOS. Either keeps the ring's view transition up
+ * for the whole ring (no `shortTurn`). '' is today's sweep. A comparison switch, for a while.
+ */
+const sweepLook = (): string => document.documentElement.getAttribute('data-td-sweep-look') ?? '';
 
 let touch: MediaQueryList | null = null;
 
@@ -529,6 +543,7 @@ function holdAnimations(link: Element): () => void {
 function sweepFacts(): string[] {
   return [
     `dpr ${nativeRatio()} -> ${window.devicePixelRatio} (cap ${renderScale()}, ${onTouch() ? 'touch' : 'mouse'})`,
+    `look ${sweepLook() || 'default'}  web fonts ${document.querySelector('link[href^="https://fonts.googleapis.com/css2"]') ? 'on' : 'off'}  early end ${onIOS() && !sweepLook() ? 'on' : 'off'}`,
     `cut sheet ${document.querySelector('style[data-sweep-cut]') ? 'in the page' : 'out'}  hold ${document.documentElement.hasAttribute('data-td-sweep-hold') ? 'on' : 'off'}  poster ${poster?.canvas.isConnected ? `${poster.canvas.width}x${poster.canvas.height}` : '-'}`,
   ];
 }
@@ -746,7 +761,7 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
       resume = holdAnimations(link);
       // iOS: the ring's view transition ends as soon as the page has let go of its lean (see
       // `shortTurn` below), and the page lets go a little sooner.
-      const short = onIOS();
+      const short = onIOS() && !sweepLook();
       if (short) uncatch = catchTransition((transition) => shortTurn(transition));
       const played = sweepPage({
         ...sweepFrom(link, 'center'),

@@ -45,6 +45,32 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    <!-- A switch to compare two lighter store-link sweeps on an iPhone (src/lib/linkSweep.ts), kept
+         for the tab: ?sweeplook=fonts or ?sweeplook=band, and ?sweeplook=off to go back. With
+         "fonts", WebKit on Apple devices (the only engine that has the -apple-system-body font)
+         drops the web fonts above and sets the page in the system's own (SF Pro, PingFang TC).
+         Temporary: the chosen one becomes the default and this goes. -->
+    <script>
+      (function () {
+        try {
+          var key = 'td:sweeplook';
+          var asked = new URLSearchParams(location.search).get('sweeplook');
+          if (asked === 'fonts' || asked === 'band') sessionStorage.setItem(key, asked);
+          else if (asked !== null) sessionStorage.removeItem(key);
+          var look = sessionStorage.getItem(key);
+          if (!look) return;
+          var root = document.documentElement;
+          root.setAttribute('data-td-sweep-look', look);
+          if (look !== 'fonts' || !CSS.supports('font', '-apple-system-body')) return;
+          var fonts = document.querySelector('link[href^="https://fonts.googleapis.com/css2"]');
+          if (fonts) fonts.remove();
+          root.style.setProperty('--td-font-sans', "-apple-system, system-ui, sans-serif");
+          root.style.setProperty('--td-font-tc', "-apple-system, 'PingFang TC', system-ui, sans-serif");
+          root.style.setProperty('--td-font-mono', "ui-monospace, 'SF Mono', Menlo, monospace");
+          root.setAttribute('data-td-system-fonts', '');
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Google tag (gtag.js) — bootstrapped before React mounts. -->
     <script>
