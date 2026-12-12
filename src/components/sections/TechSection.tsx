@@ -30,7 +30,8 @@ const contributors = (contributorList as Contributor[]).map((c) => {
     name: c.login,
     roles: c.roles,
     url: c.unavailable ? null : `https://github.com/${c.login}`,
-    avatar: c.unavailable && gravatar ? gravatar : `https://github.com/${c.login}.png?size=120`,
+    // GitHub serves no avatar for an unavailable account: its Gravatar, or none.
+    avatar: c.unavailable ? gravatar : `https://github.com/${c.login}.png?size=120`,
     fallback: c.unavailable ? null : gravatar,
   };
 });
@@ -167,22 +168,29 @@ export function TechSection() {
             {contributors.map((c, i) => {
               const body = (
                 <>
-                  <img
-                    src={c.avatar}
-                    alt={c.name}
-                    width={56}
-                    height={56}
-                    loading="lazy"
-                    style={{ borderRadius: '50%', background: 'var(--td-border-soft)' }}
-                    onError={(e) => {
-                      const img = e.currentTarget;
-                      if (c.fallback && img.src !== c.fallback) {
-                        img.src = c.fallback;
-                        return;
-                      }
-                      img.style.visibility = 'hidden';
-                    }}
-                  />
+                  {c.avatar ? (
+                    <img
+                      src={c.avatar}
+                      alt={c.name}
+                      width={56}
+                      height={56}
+                      loading="lazy"
+                      style={{ borderRadius: '50%', background: 'var(--td-border-soft)' }}
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (c.fallback && img.src !== c.fallback) {
+                          img.src = c.fallback;
+                          return;
+                        }
+                        img.style.visibility = 'hidden';
+                      }}
+                    />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--td-border-soft)' }}
+                    />
+                  )}
                   <div style={{ textAlign: 'center' }}>
                     <div
                       style={{
@@ -196,8 +204,11 @@ export function TechSection() {
                     </div>
                     <div className="td-contributor-roles">
                       {c.roles.map((role) => {
-                        const label = messages.contributorRoles[role] ?? role;
-                        const icon = ROLE_ICONS[role];
+                        // Own keys only: a role named like an Object method is still shown as text.
+                        const label = Object.hasOwn(messages.contributorRoles, role)
+                          ? messages.contributorRoles[role]
+                          : role;
+                        const icon = Object.hasOwn(ROLE_ICONS, role) ? ROLE_ICONS[role] : undefined;
                         return icon ? (
                           <span
                             key={role}

@@ -713,7 +713,8 @@
   justify-content: center;
   gap: 8px;
   margin-top: 6px;
-  color: var(--td-text-tertiary);
+  /* Secondary, not tertiary: the outlines carry the role alone and need 3:1 on the card. */
+  color: var(--td-text-secondary);
 }
 
 .td-contributor-role {

@@ -166,7 +166,10 @@ test('authorEmails picks the email each main account authored with most, noreply
       parsedCommit('tigerduck-app', 'a1', ['alice@home.example', 'bob@work.example']),
       parsedCommit('tigerduck-app', 'a2', ['alice@work.example']),
       parsedCommit('tigerduck-app', 'a3', ['Alice@Work.example']),
+      // More commits than any real address, so the noreply one would win if it were not skipped.
       parsedCommit('tigerduck-app', 'a4', ['1+alice@users.noreply.github.com']),
+      parsedCommit('tigerduck-app', 'a8', ['1+alice@users.noreply.github.com']),
+      parsedCommit('tigerduck-app', 'a9', ['1+alice@users.noreply.github.com']),
       parsedCommit('tigerduck-app', 'a5', ['dev@alice.example']),
       parsedCommit('tigerduck-app', 'a6', ['carol@b.example']),
       parsedCommit('tigerduck-app', 'a7', ['carol@a.example']),
@@ -175,6 +178,9 @@ test('authorEmails picks the email each main account authored with most, noreply
       ['tigerduck-app@a1', 'alice'],
       ['tigerduck-app@a2', 'alice'],
       ['tigerduck-app@a3', 'alice'],
+      ['tigerduck-app@a4', 'alice'],
+      ['tigerduck-app@a8', 'alice'],
+      ['tigerduck-app@a9', 'alice'],
       ['tigerduck-app@a5', 'alice-dev'],
     ]),
     new Map([

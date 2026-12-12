@@ -48,23 +48,26 @@ if (!token) {
 
 const git = (...args) => promisify(execFile)('git', args, { maxBuffer: 1 << 30 }).then(({ stdout }) => stdout);
 
-async function api(path) {
+/** A GET of GitHub's API, tried again on a 5xx: GitHub answers a 502 now and then. */
+async function get(path) {
   for (let attempt = 1; ; attempt++) {
     const response = await fetch(`https://api.github.com/${path}`, {
       headers: { authorization: `bearer ${token}`, accept: 'application/vnd.github+json' },
     });
-    if (response.ok) return response.json();
-    // GitHub answers a 502 now and then; it does on a retry.
-    if (attempt >= 4 || response.status < 500) throw new Error(`GET ${path}: HTTP ${response.status}`);
+    if (response.status < 500 || attempt >= 4) return response;
     await new Promise((resolve) => setTimeout(resolve, 2000 * attempt));
   }
 }
 
+async function api(path) {
+  const response = await get(path);
+  if (!response.ok) throw new Error(`GET ${path}: HTTP ${response.status}`);
+  return response.json();
+}
+
 /** Whether GitHub still shows the account: a suspended or deleted one answers 404. */
 async function accountExists(login) {
-  const response = await fetch(`https://api.github.com/users/${encodeURIComponent(login)}`, {
-    headers: { authorization: `bearer ${token}`, accept: 'application/vnd.github+json' },
-  });
+  const response = await get(`users/${encodeURIComponent(login)}`);
   if (response.status === 404) return false;
   if (!response.ok) throw new Error(`GET users/${login}: HTTP ${response.status}`);
   return true;
