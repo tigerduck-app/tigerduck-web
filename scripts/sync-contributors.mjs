@@ -14,7 +14,7 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
-import { GIT_LOG_FORMAT, parseGitLog, rankContributors, withLogins } from './contributors.mjs';
+import { authorEmails, GIT_LOG_FORMAT, gravatarHash, parseGitLog, rankContributors, withLogins } from './contributors.mjs';
 
 const ORG = 'tigerduck-app';
 const OUTPUT = new URL('../src/data/contributors.json', import.meta.url);
@@ -60,6 +60,16 @@ async function api(path) {
   }
 }
 
+/** Whether GitHub still shows the account: a suspended or deleted one answers 404. */
+async function accountExists(login) {
+  const response = await fetch(`https://api.github.com/users/${encodeURIComponent(login)}`, {
+    headers: { authorization: `bearer ${token}`, accept: 'application/vnd.github+json' },
+  });
+  if (response.status === 404) return false;
+  if (!response.ok) throw new Error(`GET users/${login}: HTTP ${response.status}`);
+  return true;
+}
+
 async function publicRepos() {
   const repos = await api(`orgs/${ORG}/repos?type=public&per_page=100`);
   return repos.filter((repo) => !repo.archived && !repo.fork && repo.size > 0);
@@ -97,7 +107,17 @@ try {
 
   const ranked = rankContributors(withLogins(parsed, commitLogins, emailLogins), OPTIONS);
   console.table(ranked.map(({ login, score, roles }) => ({ login, score, roles: roles.join(' · ') })));
-  const list = ranked.map(({ login, roles }) => ({ login, roles }));
+  const emails = authorEmails(parsed, commitLogins, emailLogins, OPTIONS.aliases);
+  const list = [];
+  for (const { login, roles } of ranked) {
+    /** @type {{ login: string, roles: string[], gravatar?: string, unavailable?: true }} */
+    const entry = { login, roles };
+    const email = emails.get(login);
+    if (email) entry.gravatar = gravatarHash(email);
+    // A suspended or deleted account has no profile or avatar to link to.
+    if (!(await accountExists(login))) entry.unavailable = true;
+    list.push(entry);
+  }
   await writeFile(OUTPUT, `${JSON.stringify(list, null, 2)}\n`);
   console.log(`Wrote ${list.length} contributors to src/data/contributors.json.`);
 } finally {

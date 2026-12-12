@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { parseGitLog, rankContributors, withLogins } from './contributors.mjs';
+import { authorEmails, gravatarHash, parseGitLog, rankContributors, withLogins } from './contributors.mjs';
 
 const options = {
   countCommitsIn: ['app-translation'],
@@ -156,4 +156,44 @@ test('names each author by the commit list, then by email', () => {
   assert.deepEqual(withLogins(parsed, commitLogins, emailLogins), [
     { repo: 'r', oid: 'aaa', logins: ['alice', 'bob', 'ann', null], additions: 3, deletions: 1, parents: 1 },
   ]);
+});
+
+const parsedCommit = (repo, oid, emails) => ({ repo, oid, emails, additions: 1, deletions: 0 });
+
+test('authorEmails picks the email each main account authored with most, noreply aside', () => {
+  const emails = authorEmails(
+    [
+      parsedCommit('tigerduck-app', 'a1', ['alice@home.example', 'bob@work.example']),
+      parsedCommit('tigerduck-app', 'a2', ['alice@work.example']),
+      parsedCommit('tigerduck-app', 'a3', ['Alice@Work.example']),
+      parsedCommit('tigerduck-app', 'a4', ['1+alice@users.noreply.github.com']),
+      parsedCommit('tigerduck-app', 'a5', ['dev@alice.example']),
+      parsedCommit('tigerduck-app', 'a6', ['carol@b.example']),
+      parsedCommit('tigerduck-app', 'a7', ['carol@a.example']),
+    ],
+    new Map([
+      ['tigerduck-app@a1', 'alice'],
+      ['tigerduck-app@a2', 'alice'],
+      ['tigerduck-app@a3', 'alice'],
+      ['tigerduck-app@a5', 'alice-dev'],
+    ]),
+    new Map([
+      ['carol@b.example', 'carol'],
+      ['carol@a.example', 'carol'],
+      ['bob@work.example', 'bob'],
+    ]),
+    options.aliases,
+  );
+  // Co-authors are left out: bob only co-authored.
+  assert.deepEqual(
+    [...emails],
+    [
+      ['alice', 'alice@work.example'],
+      ['carol', 'carol@a.example'],
+    ],
+  );
+});
+
+test('gravatarHash is the SHA-256 of the trimmed, lowercased email', () => {
+  assert.equal(gravatarHash('  Test@Example.com '), '973dfe463ec85785f5f95af5ba3906eedb2d931c24e69824a89ea65dba4e813b');
 });
