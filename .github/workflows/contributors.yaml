@@ -1,0 +1,53 @@
+name: Contributors
+
+# Ranks the organization's contributors again (scripts/sync-contributors.mjs) and, when the list
+# changed, merges it into main through a pull request of its own; Cloudflare then deploys main.
+# It needs "Allow GitHub Actions to create and approve pull requests" on in the repo's Actions
+# settings, and main's ruleset to ask for no approvals.
+
+on:
+  schedule:
+    - cron: '17 19 * * 0' # Mondays 03:17 in Taipei
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: contributors
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Rank the contributors
+        run: node scripts/sync-contributors.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Merge the new list into main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- src/data/contributors.json; then
+            echo "The list did not change."
+            exit 0
+          fi
+          branch="chore/contributors-$(date -u +%Y%m%d-%H%M%S)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git commit -m 'chore(contributors): update the contributors list' -- src/data/contributors.json
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title 'chore(contributors): update the contributors list' \
+            --body 'The weekly ranking from scripts/sync-contributors.mjs.'
+          gh pr merge "$branch" --squash --delete-branch
