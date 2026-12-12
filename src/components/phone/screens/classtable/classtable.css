@@ -23,6 +23,15 @@
   gap: 4px;
   color: var(--ph-accent);
 }
+/* The owner picker is the kit dropdown's glass button (ui/MenuButton.tsx): a pill of the bar's text. */
+.td-ph-ct-owner.td-ph-menu-button {
+  height: 36px !important;
+  padding: 0 14px !important;
+  gap: 4px !important;
+  font-size: 17px !important;
+  font-weight: 400 !important;
+  color: var(--ph-accent) !important;
+}
 .td-ph-ct {
   position: relative;
   display: grid;

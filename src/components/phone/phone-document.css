@@ -1,0 +1,76 @@
+/* The phone mock's own document (phone/index.html). Tailwind CSS v4 is here only for the
+   liquid-glass kit and the mock: its theme and utilities, never its preflight, which would
+   restyle the mock's own elements. The mock's stylesheets sit in a layer under the utilities,
+   so a kit component's classes win over the mock's element defaults, and over the kit's own
+   `components` layer, so a glass host the mock positions keeps its place. */
+@layer theme, base, components, phone, utilities;
+
+@import 'tailwindcss/theme.css' layer(theme);
+
+/* One place, in this order: later files' rules win ties over earlier ones. */
+@import './phone.css' layer(phone);
+@import './ui/blocks.css' layer(phone);
+@import './screens/shared.css' layer(phone);
+@import './screens/home/home.css' layer(phone);
+@import './screens/moodle/posts.css' layer(phone);
+@import './screens/moodle/assignment.css' layer(phone);
+@import './screens/course/course.css' layer(phone);
+@import './screens/classtable/classtable.css' layer(phone);
+@import './screens/mail/mail.css' layer(phone);
+@import './screens/library/library.css' layer(phone);
+@import './screens/more/more.css' layer(phone);
+@import './screens/more/scores.css' layer(phone);
+@import './glass.css' layer(phone);
+
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+
+/* Only the kit files the mock uses, so the utilities of the components it does not are left out. */
+@source '../liquid-glass/glass-button.tsx';
+@source '../liquid-glass/glass-button-group.tsx';
+@source '../liquid-glass/glass-tabs.tsx';
+@source '../liquid-glass/glass-lens.tsx';
+@source '../liquid-glass/glass-layer.tsx';
+@source '../liquid-glass/glass-popup.tsx';
+@source '../liquid-glass/glass-dropdown-menu.tsx';
+@source '../liquid-glass/glass-menu.tsx';
+@source './';
+
+/* The hero sets `.dark` on this document from the site's theme. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer phone {
+  html,
+  body {
+    position: relative;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    /* Clip, not hidden: nothing (a focus, a scrollIntoView) may scroll the screen itself. */
+    overflow: clip;
+    background: #f2f2f7;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  html.dark,
+  html.dark body {
+    background: #000;
+  }
+  /* Absolute, not fixed: the glass treats what is fixed as pinned to the viewport and pictures it apart. */
+  #phone {
+    position: absolute;
+    inset: 0;
+    overflow: clip;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

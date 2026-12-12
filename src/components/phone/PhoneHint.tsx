@@ -15,8 +15,18 @@ const TARGET_POLL_MS = 150;
 const TARGET_POLL_LIMIT = 40;
 const EASE = 'cubic-bezier(0.45, 0.05, 0.3, 1)';
 
-function centre(element: Element, host: DOMRect): Point {
+/** An element's box on the page, for one inside the phone's frame too (its document is scaled with the device). */
+function boxOf(element: Element): DOMRect {
   const box = element.getBoundingClientRect();
+  const frame = element.ownerDocument.defaultView?.frameElement;
+  if (!(frame instanceof HTMLIFrameElement) || element.ownerDocument === document) return box;
+  const outer = frame.getBoundingClientRect();
+  const scale = frame.offsetWidth ? outer.width / frame.offsetWidth : 1;
+  return new DOMRect(outer.left + box.left * scale, outer.top + box.top * scale, box.width * scale, box.height * scale);
+}
+
+function centre(element: Element, host: DOMRect): Point {
+  const box = boxOf(element);
   return { x: box.left + box.width / 2 - host.left, y: box.top + box.height / 2 - host.top };
 }
 
@@ -61,7 +71,7 @@ function play(layer: HTMLElement, host: HTMLElement, target: Element, row: Eleme
     ];
   }
 
-  const rowBox = row.getBoundingClientRect();
+  const rowBox = boxOf(row);
   const from = { x: rowBox.right - rowBox.width * 0.15 - box.left, y: rowBox.top + rowBox.height / 2 - box.top };
   const to = { x: from.x - rowBox.width * 0.5, y: from.y };
   trail.style.left = `${to.x}px`;
@@ -111,7 +121,17 @@ function play(layer: HTMLElement, host: HTMLElement, target: Element, row: Eleme
  * the phone is mostly on screen; on a narrow screen it taps the button that opens the phone. It
  * stops as soon as `active` turns false, which the visitor's first touch or focus does.
  */
-export function PhoneHint({ hostRef, preview, active }: { hostRef: RefObject<HTMLDivElement | null>; preview: boolean; active: boolean }) {
+export function PhoneHint({
+  hostRef,
+  frameRef,
+  preview,
+  active,
+}: {
+  hostRef: RefObject<HTMLDivElement | null>;
+  frameRef: RefObject<HTMLIFrameElement | null>;
+  preview: boolean;
+  active: boolean;
+}) {
   const layerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -132,8 +152,10 @@ export function PhoneHint({ hostRef, preview, active }: { hostRef: RefObject<HTM
     };
     const find = () => {
       if (preview) return { target: host.querySelector('.td-phone-open-badge'), row: null };
-      const target = host.querySelectorAll('.td-ph-tabbar [role="tab"]')[1] ?? null;
-      const row = host.querySelector('.td-ph-tab:not([hidden]) .td-ph-swipe-face');
+      const app = frameRef.current?.contentDocument;
+      if (!app) return { target: null, row: null };
+      const target = app.querySelectorAll('.td-ph-tabbar [role="tab"]')[1] ?? null;
+      const row = app.querySelector('.td-ph-tab:not([hidden]) .td-ph-swipe-face');
       return { target, row };
     };
     const attempt = () => {
@@ -169,7 +191,7 @@ export function PhoneHint({ hostRef, preview, active }: { hostRef: RefObject<HTM
       window.clearTimeout(timer);
       animations.forEach((animation) => animation.cancel());
     };
-  }, [hostRef, preview, active]);
+  }, [hostRef, frameRef, preview, active]);
 
   return (
     <div ref={layerRef} className="td-phone-hint" aria-hidden="true">

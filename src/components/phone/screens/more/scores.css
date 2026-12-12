@@ -77,16 +77,6 @@
 }
 .td-ph-score-scope .td-ph-segmented {
   margin: 0;
-  padding: 2px;
-}
-.td-ph-score-scope .td-ph-segmented button {
-  height: 28px;
-  font-size: 13px;
-}
-.td-ph-score-scope .td-ph-segmented-thumb {
-  top: 2px;
-  bottom: 2px;
-  left: 2px;
 }
 .td-ph-score-chart {
   display: block;

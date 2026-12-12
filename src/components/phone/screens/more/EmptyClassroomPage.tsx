@@ -5,6 +5,7 @@ import { PERIODS } from '../../lib/schedule';
 import { minutesOf, taipei, useNow } from '../../lib/time';
 import { Page } from '../../ui/Page';
 import { EmptyState } from '../../ui/controls';
+import { GlassChip } from '../../ui/glass';
 
 const BUILDING_KEYS: Record<string, string> = {
   AD: k('empty_classroom_building_ad'),
@@ -55,29 +56,19 @@ export function EmptyClassroomPage() {
         <>
           <div className="td-ph-chips" role="group" aria-label={t('feature_empty_classroom')}>
             {buildings.map((code) => (
-              <button
-                key={code}
-                type="button"
-                className={building === code ? 'td-ph-chip' : 'td-ph-chip td-ph-glass'}
-                aria-pressed={building === code}
-                onClick={() => setBuilding(code)}
-              >
+              <GlassChip key={code} pressed={building === code} onClick={() => setBuilding(code)}>
                 {BUILDING_KEYS[code] ? t(BUILDING_KEYS[code]) : data?.buildings?.[code] ?? code}
-              </button>
+              </GlassChip>
             ))}
           </div>
           <div className="td-ph-chips td-ph-period-chips" role="group" aria-label={t('course_detail_time_label')}>
             {PERIODS.map((p, index) => (
-              <button
-                key={p.id}
-                type="button"
-                className={period === index ? 'td-ph-chip' : 'td-ph-chip td-ph-glass'}
-                aria-pressed={period === index}
-                onClick={() => setPeriod(index)}
-              >
-                <b>{p.id}</b>
-                <small>{p.start}</small>
-              </button>
+              <GlassChip key={p.id} pressed={period === index} onClick={() => setPeriod(index)}>
+                <span className="td-ph-period">
+                  <b>{p.id}</b>
+                  <small>{p.start}</small>
+                </span>
+              </GlassChip>
             ))}
           </div>
           <div className="td-ph-card td-ph-rows" style={{ marginTop: 8 }}>

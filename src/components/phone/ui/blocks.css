@@ -132,42 +132,6 @@ button.td-ph-row:active,
     opacity: 1;
   }
 }
-.td-ph-segmented {
-  position: relative;
-  display: flex;
-  margin: 0 16px;
-  padding: 3px;
-  border-radius: 20px;
-  background: var(--ph-fill);
-}
-.td-ph-segmented-thumb {
-  position: absolute;
-  top: 3px;
-  bottom: 3px;
-  left: 3px;
-  border-radius: 17px;
-  background: var(--ph-card);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.04);
-}
-.td-ph-app--dark .td-ph-segmented-thumb {
-  background: #636366;
-}
-.td-ph-segmented button {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  height: 34px;
-  text-align: center;
-  font-size: 14px;
-  font-weight: 500;
-  border-radius: 17px;
-}
-.td-ph-segmented button[aria-pressed='true'] {
-  font-weight: 600;
-}
 .td-ph-chips {
   display: flex;
   gap: 8px;
@@ -179,21 +143,16 @@ button.td-ph-row:active,
 .td-ph-chips::-webkit-scrollbar {
   display: none;
 }
-.td-ph-chip {
-  flex: none;
-  height: 38px;
+/* (Over the glass control's own look, which comes later.) */
+.td-ph-glass-control.td-ph-chip {
+  height: 40px;
   padding: 0 18px;
-  border-radius: 19px;
-  display: inline-flex;
-  align-items: center;
   font-size: 15px;
   font-weight: 500;
-  color: var(--ph-text-2);
 }
-.td-ph-chip[aria-pressed='true'] {
+.td-ph-glass-control.td-ph-chip--on {
   background: var(--ph-accent);
   color: #fff;
-  box-shadow: none;
 }
 .td-ph-empty {
   padding: 48px 32px;
@@ -266,9 +225,11 @@ button.td-ph-row:active,
   top: 0;
   bottom: 0;
   display: flex;
+  align-items: center;
   gap: 8px;
-  align-items: stretch;
+  padding: 0 8px;
 }
+/* The first action is the outermost on its side, as UIKit lays them out; a full swipe runs it. */
 .td-ph-swipe-actions--trailing {
   right: 0;
   flex-direction: row-reverse;
@@ -276,15 +237,25 @@ button.td-ph-row:active,
 .td-ph-swipe-actions--leading {
   left: 0;
 }
+/* A circle of tinted glass that stretches into a capsule (its size follows the swipe, ui/SwipeRow.tsx). */
 .td-ph-swipe-action {
+  position: relative;
+  flex: 0 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 18px;
-  color: #fff;
-  font-size: 22px;
   overflow: hidden;
-  will-change: width;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 20px;
+}
+.td-ph-swipe[data-swiping] .td-ph-swipe-face :active {
+  background: var(--ph-card);
+  transform: none;
+}
+.td-ph-swipe-action-icon {
+  display: inline-flex;
 }
 
 @media (prefers-reduced-motion: reduce) {

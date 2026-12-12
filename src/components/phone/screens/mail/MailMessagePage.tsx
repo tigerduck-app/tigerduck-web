@@ -3,6 +3,7 @@ import { usePhoneLocale } from '../../lib/i18n';
 import { fileSize } from '../../lib/format';
 import { monthDayTime } from '../../lib/time';
 import { Icon } from '../../ui/Icon';
+import { GlassGroup } from '../../ui/glass';
 import { useNav } from '../../ui/NavStack';
 import { Page } from '../../ui/Page';
 import { usePresenter } from '../../ui/sheetContext';
@@ -38,12 +39,8 @@ export function MailMessagePage({ mail: opened }: { mail: Mail }) {
     <Page
       title={subject}
       overlay={
-        <div className="td-ph-mail-toolbar td-ph-glass" role="toolbar" aria-label={t('school_mail_message_actions')}>
-          <button
-            type="button"
-            aria-label={t('school_mail_delete')}
-            onClick={() => mailbox.trash(mail, nav.pop)}
-          >
+        <GlassGroup className="td-ph-mail-toolbar" aria-label={t('school_mail_message_actions')}>
+          <button type="button" aria-label={t('school_mail_delete')} onClick={() => mailbox.trash(mail, nav.pop)}>
             <Icon name="trash" />
           </button>
           <button
@@ -69,7 +66,7 @@ export function MailMessagePage({ mail: opened }: { mail: Mail }) {
           <button type="button" aria-label={t('school_mail_forward')} onClick={() => compose('forward')}>
             <Icon name="forward" />
           </button>
-        </div>
+        </GlassGroup>
       }
     >
       <div className="td-ph-mail-from">
@@ -108,7 +105,7 @@ export function MailMessagePage({ mail: opened }: { mail: Mail }) {
       {message.attachments?.length ? (
         <Group header={t('school_mail_attachments')}>
           {message.attachments.map((file) => (
-            <Row key={text(file.name, locale)} icon="paperclip" title={text(file.name, locale)} value={fileSize(file.size)} />
+            <Row key={text(file.name, locale)} icon="paperclip" title={text(file.name, locale)} value={fileSize(file.size, locale)} />
           ))}
         </Group>
       ) : null}

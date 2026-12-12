@@ -3,7 +3,8 @@ import { hhmm } from '../lib/time';
 /** The status bar: the time in the left ear of the Dynamic Island, signal and battery on the right. */
 export function StatusBar({ now }: { now: number }) {
   return (
-    <div className="td-ph-statusbar" aria-hidden="true">
+    // It stands over everything: no glass pictures it.
+    <div className="td-ph-statusbar" aria-hidden="true" data-glass-skip="">
       <time>{hhmm(now)}</time>
       <span>
         <svg width="19" height="12" viewBox="0 0 19 12" fill="currentColor">

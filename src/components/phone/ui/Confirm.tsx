@@ -1,6 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { trapTab } from '../lib/focus';
+import { followGlass } from '@/components/liquid-glass/glass-layer';
 import { usePhoneLocale } from '../lib/i18n';
+import { GlassSurface } from './glass';
 
 export interface ConfirmRequest {
   title: string;
@@ -12,17 +14,31 @@ export interface ConfirmRequest {
 
 type Confirm = (request: ConfirmRequest) => void;
 
+/** The action sheet's glass rises over a still screen: it reads one picture, taken with room for the rise. */
+const RISING = { slack: { y: 360, fixedWidth: true } } as const;
+
 const ConfirmContext = createContext<Confirm>(() => {});
 
 export function useConfirm(): Confirm {
   return useContext(ConfirmContext);
 }
 
-/** SwiftUI's `confirmationDialog` on iPhone: an action sheet over a dimmed screen, with Cancel apart. */
+/**
+ * SwiftUI's `confirmationDialog` on iPhone: an action sheet of frosted liquid glass that rises over
+ * a dimmed screen, with Cancel apart.
+ */
 export function ConfirmHost({ children }: { children: ReactNode }) {
-  const { t } = usePhoneLocale();
+  const { t, locale } = usePhoneLocale();
   const [request, setRequest] = useState<(ConfirmRequest & { returnFocus: Element | null }) | null>(null);
   const [closing, setClosing] = useState(false);
+  // A language switch returns every tab to its root (PhoneApp): an action sheet asked for by a page
+  // that has gone goes with it, its action not run.
+  const [askedIn, setAskedIn] = useState(locale);
+  if (askedIn !== locale) {
+    setAskedIn(locale);
+    setRequest(null);
+    setClosing(false);
+  }
   const confirmed = useRef(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const backgroundRef = useRef<HTMLDivElement>(null);
@@ -38,6 +54,7 @@ export function ConfirmHost({ children }: { children: ReactNode }) {
   const close = (confirm: boolean) => {
     confirmed.current = confirm;
     setClosing(true);
+    if (dialogRef.current) followGlass(dialogRef.current);
   };
 
   // The sheet slides away in CSS and is removed, and its action runs, when that animation ends.
@@ -54,6 +71,8 @@ export function ConfirmHost({ children }: { children: ReactNode }) {
     if (backgroundRef.current) backgroundRef.current.inert = request !== null;
     if (request) {
       dialogRef.current?.focus({ preventScroll: true });
+      // Its glass is measured on every frame it rises.
+      if (dialogRef.current) followGlass(dialogRef.current);
       return;
     }
     // The browser ignores focus() into an inert subtree, so it waits until the background is live.
@@ -70,6 +89,8 @@ export function ConfirmHost({ children }: { children: ReactNode }) {
       {request ? (
         <div
           className={closing ? 'td-ph-confirm-layer td-ph-confirm-layer--closing' : 'td-ph-confirm-layer'}
+          // No glass pictures the action sheet or its dimming: they stand over the screen.
+          data-glass-skip=""
           onPointerDown={(event) => {
             if (event.target === event.currentTarget) close(false);
           }}
@@ -93,7 +114,7 @@ export function ConfirmHost({ children }: { children: ReactNode }) {
               if (closing && event.target === event.currentTarget) finish();
             }}
           >
-            <div className="td-ph-confirm-group">
+            <GlassSurface kind="dialog" className="td-ph-confirm-group" glass={RISING}>
               <p className="td-ph-confirm-head">
                 <b id={`${id}-title`}>{request.title}</b>
                 <span id={`${id}-message`}>{request.message}</span>
@@ -105,14 +126,12 @@ export function ConfirmHost({ children }: { children: ReactNode }) {
               >
                 {request.action}
               </button>
-            </div>
-            <button
-              type="button"
-              className="td-ph-confirm-group td-ph-confirm-action td-ph-confirm-cancel"
-              onClick={() => close(false)}
-            >
-              {t('action_cancel')}
-            </button>
+            </GlassSurface>
+            <GlassSurface kind="dialog" className="td-ph-confirm-group" glass={RISING}>
+              <button type="button" className="td-ph-confirm-action td-ph-confirm-cancel" onClick={() => close(false)}>
+                {t('action_cancel')}
+              </button>
+            </GlassSurface>
           </div>
         </div>
       ) : null}

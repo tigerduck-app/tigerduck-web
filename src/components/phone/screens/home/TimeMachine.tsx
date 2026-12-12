@@ -6,10 +6,12 @@ import { phoneScale, usePan } from '../../lib/gesture';
 import { usePhoneLocale } from '../../lib/i18n';
 import { changedRoom, isAssessment, meetingsAround, tint, type Meeting } from '../../lib/schedule';
 import { spring } from '../../lib/springs';
-import { hhmm, monthDay, monthDayTime, startOfTaipeiDay, taipei } from '../../lib/time';
+import { dayWeekday, hhmm, monthDayTime, startOfTaipeiDay, taipei } from '../../lib/time';
 import { POINTS_PER_MINUTE, timeFor, timelineAnchors, xFor } from '../../lib/timeline';
 import { Icon } from '../../ui/Icon';
 import { SectionTitle } from '../../ui/controls';
+import { BarGlass, GLASS_SCOPE, GlassControl } from '../../ui/glass';
+import { GlassLayer } from '@/components/liquid-glass/glass-layer';
 import { CourseName } from '../course/CourseSheet';
 
 /** A class, or an activity of a subscribed club, as the app's TimeSliderItem. */
@@ -70,7 +72,7 @@ export function TimeMachine({ now, onOpen }: { now: number; onOpen: (item: TimeI
     const from = selected;
     new JSAnimation({
       keyframes: [0, 1],
-      ...spring('smooth'),
+      ...spring('returnToNow'),
       onUpdate: (p: number) => setPicked(from + (Date.now() - from) * p),
       onComplete: () => setPicked(null),
     });
@@ -93,9 +95,9 @@ export function TimeMachine({ now, onOpen }: { now: number; onOpen: (item: TimeI
       <SectionTitle
         trailing={
           picked !== null ? (
-            <button type="button" className="td-ph-tm-now td-ph-glass" onClick={returnToNow}>
+            <GlassControl className="td-ph-tm-now" onClick={returnToNow}>
               {t('home_time_slider_now')}
-            </button>
+            </GlassControl>
           ) : null
         }
       >
@@ -121,7 +123,8 @@ export function TimeMachine({ now, onOpen }: { now: number; onOpen: (item: TimeI
           </div>
           <div
             ref={trackRef}
-            className="td-ph-tm-track td-ph-glass"
+            className="td-ph-tm-track"
+            data-glass-host=""
             role="slider"
             tabIndex={0}
             aria-label={t('home_time_slider_title')}
@@ -135,6 +138,7 @@ export function TimeMachine({ now, onOpen }: { now: number; onOpen: (item: TimeI
               setPicked(selected + (event.key === 'ArrowRight' ? KEY_STEP_MS : -KEY_STEP_MS));
             }}
           >
+            <BarGlass />
             {ticks.map((tick) => (
               <span
                 key={tick.time}
@@ -183,7 +187,7 @@ function CourseCard({
   dim: boolean;
   onOpen: (item: TimeItem) => void;
 }) {
-  const { t } = usePhoneLocale();
+  const { t, locale } = usePhoneLocale();
   const moved = isClub(meeting) ? null : changedRoom(meeting.changes, t);
   const room = isClub(meeting) ? '' : moved ?? meeting.room;
   const instructor = isClub(meeting) ? '' : meeting.instructor;
@@ -208,14 +212,25 @@ function CourseCard({
     <button
       type="button"
       className="td-ph-tm-card"
+      data-glass-host=""
       style={{ background: tint(meeting.color, 0.6), opacity: dim ? 0.5 : 1 }}
       onClick={() => onOpen(meeting)}
     >
+      {/* The app's CourseTimeCard: `.glassEffect(.regular.tint(tint.opacity(0.6)))`, glass that does not swell. */}
+      <GlassLayer
+        material="clear"
+        swell={false}
+        pull={false}
+        tint={0.6}
+        backdrop={GLASS_SCOPE}
+        optics={{ tintColor: meeting.color, dark: { tint: 0.6 } }}
+      />
       <span className="td-ph-tm-card-top">
         <b>
-          {hhmm(meeting.start)} - {hhmm(meeting.end)}
+          {hhmm(meeting.start)}–{hhmm(meeting.end)}
         </b>
-        {otherDay ? <small>{monthDay(meeting.start)}</small> : null}
+        {/* The app's `M/d (EEEEE)`: the day and its one-letter weekday. */}
+        {otherDay ? <small>{dayWeekday(meeting.start, locale)}</small> : null}
       </span>
       <strong>
         {isClub(meeting) ? (
