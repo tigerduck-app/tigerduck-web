@@ -1498,6 +1498,42 @@ body.td-swipe-active * {
     grid-template-columns: 1fr;
   }
 }
+/* Coming in: the icon settles out of a small lift, then the title, the line under it, the stores and
+   the other ways rise into place one after another (70 ms apart, --i is each one's place). */
+@keyframes tdDownloadRise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+    filter: blur(6px);
+  }
+}
+@keyframes tdDownloadIcon {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.86);
+  }
+  60% {
+    opacity: 1;
+  }
+}
+.td-download-in > * {
+  animation: tdDownloadRise 620ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: calc(80ms + var(--i, 0) * 70ms);
+}
+.td-download-in > .td-download-icon {
+  animation-name: tdDownloadIcon;
+  animation-duration: 720ms;
+  animation-timing-function: cubic-bezier(0.22, 1.2, 0.36, 1);
+}
+.td-download-in > :focus-within {
+  /* Focus reaches a part still coming in (a Tab at once): it is there at once, with its ring. */
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .td-download-in > * {
+    animation: none;
+  }
+}
 
 /* The narrowest phones: the brand, the download button and both toggles on one row. */
 @media (max-width: 360px) {
