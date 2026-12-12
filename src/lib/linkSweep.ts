@@ -7,13 +7,21 @@
  * itself; if the kit's code is late, the first frames are too slow, or anything fails, it opens at
  * once.
  *
- * Kept smooth on a phone (a 3x screen, no hover to get ready on):
- * - the kit's shaders and first picture of the page are made at idle once the page has loaded
- *   (`warmLinkSweep`, the kit's `warmSweep`), not in the frame the finger lifts;
+ * Kept smooth on a phone (a 3x screen, a slow CPU, no hover to get ready on). Measured in Chrome as
+ * a phone with its CPU slowed 4 and 6 times:
+ * - the kit's first-sweep work (its shaders, and a picture of the page around the link, which
+ *   decodes the page's images and sets its text once) is made at idle after the page has loaded,
+ *   around each link as it comes on the screen (`warmLinkSweep`), not in the frame the finger lifts;
  * - the kit draws at most 1.5 canvas pixels per CSS px here (it caps itself at 2): the pictures it
- *   bends and the wave are a little softer and 44 % fewer pixels than at 2;
- * - the phone's still picture over its frame is drawn at that scale too, and only when the phone is
- *   on the screen;
+ *   bends and the wave are a little softer and 44 % fewer pixels than at 2. On a touch screen it
+ *   draws at 1: each picture of the page it paints, uploads, mipmaps and blurs in the frame the
+ *   finger lifts and as the ring opens has 2.25 times fewer pixels again;
+ * - the phone's still picture over its frame is painted ahead, at idle, whenever the phone has
+ *   changed (`Poster`): the press only lays it over the frame;
+ * - on a touch screen what moves by itself on the page (the phone's hint) is paused while the sweep
+ *   plays (`holdAnimations`);
+ * - the stylesheet the kit writes every frame of the ring is switched off while it plays
+ *   (`holdCut`): with the site's web fonts, its writes were most of each frame;
  * - when the press itself took too long or the first frames come slowly, the sweep is ended and the
  *   link opens at once: no stutter.
  */
@@ -38,8 +46,13 @@ const GATHER_MS = 600;
 const OPEN_LIMIT_MS = 3200;
 /** Waiting longer than this for the sweep's code, the link opens without it. */
 const LOAD_LIMIT_MS = 500;
-/** Canvas pixels per CSS px the kit draws at, at most. */
+/** Canvas pixels per CSS px the kit draws at, at most: with a mouse, and on a touch screen. */
 const RENDER_SCALE = 1.5;
+const TOUCH_RENDER_SCALE = 1;
+/** The warm-up waits for the page's images this long at most (ms). */
+const LOAD_WAIT_MS = 8000;
+/** The phone's picture is painted again, when the phone has changed, at most this often (ms). */
+const POSTER_EVERY_MS = 500;
 /** The phone's screen in the hero, in CSS px (frame.ts). */
 const SCREEN = { width: 402, height: 874 };
 /** Too slow to play: the press itself took this long (ms) ... */
@@ -73,6 +86,17 @@ function loadSweep(): Promise<SweepModule> {
   return loading;
 }
 
+let touch: MediaQueryList | null = null;
+
+/** A touch screen (a phone, a tablet): its sweep is drawn at a lower scale, and still around it. */
+function onTouch(): boolean {
+  touch ??= window.matchMedia('(pointer: coarse)');
+  return touch.matches;
+}
+
+/** Canvas pixels per CSS px the kit draws at, at most, here and now. */
+const renderScale = () => (onTouch() ? TOUCH_RENDER_SCALE : RENDER_SCALE);
+
 let capped = false;
 
 /**
@@ -89,7 +113,7 @@ function capRenderScale(): void {
       if (!getter) continue;
       Object.defineProperty(window, 'devicePixelRatio', {
         configurable: true,
-        get: () => Math.min((getter.call(window) as number) || 1, RENDER_SCALE),
+        get: () => Math.min((getter.call(window) as number) || 1, renderScale()),
       });
       return;
     }
@@ -120,122 +144,364 @@ function canSweep(): boolean {
   return webgl;
 }
 
-/** The hero phone's own picture of its screen, when its frame is there, has loaded, and is on the screen. */
-function phonePoster(): { frame: HTMLIFrameElement; draw: PhonePoster } | null {
-  const frame = document.querySelector<HTMLIFrameElement>('iframe.td-phone-frame');
-  if (!frame) return null;
-  const box = frame.getBoundingClientRect();
-  if (box.bottom <= 0 || box.top >= innerHeight || box.right <= 0 || box.left >= innerWidth) return null;
+/** Whether an element is on the screen, in part at least. */
+function onScreen(element: Element): boolean {
+  const box = element.getBoundingClientRect();
+  return box.width > 0 && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth;
+}
+
+/** The phone's own painter of its screen (phone-main.tsx), once its document has loaded. */
+function painterOf(frame: HTMLIFrameElement): PhonePoster | null {
   try {
     const draw = (frame.contentWindow as unknown as Partial<Record<typeof PHONE_POSTER, PhonePoster>> | null)?.[PHONE_POSTER];
-    return typeof draw === 'function' ? { frame, draw } : null;
+    return typeof draw === 'function' ? draw : null;
   } catch {
     return null;
   }
 }
 
 /**
- * Paints the phone's screen into a new canvas, at `ratio` canvas pixels per CSS px; it paints
- * again as images it lacked arrive, until `live()` is false.
+ * The hero phone's still picture of its screen, laid over its frame while a sweep plays: the
+ * sweep pictures the page with the kit's dom-snapshot, which does not see into a frame, and
+ * without it the phone's screen is empty in the bent page and ahead of the ring. One canvas for
+ * the life of the frame, painted ahead (at idle, when the phone has changed and is on the screen;
+ * the phone's clock changes it every second) so that a press only has to lay it down. Painted in
+ * the press, it was most of that frame, and as its icons loaded it was painted again, once per
+ * icon, while the page leaned in. It is kept in memory, not on the GPU (`willReadFrequently`): the
+ * kit tests each canvas once by reading a pixel of it back, which waits for a GPU canvas, and
+ * remembers the answer for the element, so one canvas is tested once.
  */
-function posterCanvas(draw: PhonePoster, live: () => boolean, ratio: number): HTMLCanvasElement {
+interface Poster {
+  frame: HTMLIFrameElement;
+  canvas: HTMLCanvasElement;
+  /** Canvas pixels per CSS px it was painted at. */
+  ratio: number;
+  /** The phone has changed since it was painted (or it never was). */
+  dirty: boolean;
+  paintedAt: number;
+  /** Over the frame, while a sweep plays: it is not painted again then, but for an image that arrives. */
+  shown: boolean;
+  stop: () => void;
+}
+
+let poster: Poster | null = null;
+
+/** The poster of the hero phone that is on the page, made (and its phone watched) the first time it is asked for. */
+function posterOf(): Poster | null {
+  const frame = document.querySelector<HTMLIFrameElement>('iframe.td-phone-frame');
+  if (poster && poster.frame !== frame) {
+    poster.stop();
+    poster = null;
+  }
+  if (!frame) return null;
+  poster ??= watchPhone(frame);
+  return poster;
+}
+
+/** Watches the phone's document for anything that changes its screen: a change in it, a scroll, a new size. */
+function watchPhone(frame: HTMLIFrameElement): Poster {
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(SCREEN.width * ratio);
-  canvas.height = Math.round(SCREEN.height * ratio);
-  const ctx = canvas.getContext('2d')!;
-  const paint = () => {
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-    ctx.clearRect(0, 0, SCREEN.width, SCREEN.height);
-    draw(ctx, () => {
-      if (live()) paint();
-    });
+  canvas.className = 'td-phone-poster';
+  canvas.setAttribute('aria-hidden', 'true');
+  const made: Poster = { frame, canvas, ratio: 0, dirty: true, paintedAt: -Infinity, shown: false, stop: () => {} };
+  const changed = () => {
+    made.dirty = true;
+    queuePoster();
   };
-  paint();
-  return canvas;
+  let observer: MutationObserver | null = null;
+  let watched: Window | null = null;
+  const detach = () => {
+    observer?.disconnect();
+    observer = null;
+    watched?.removeEventListener('scroll', changed, { capture: true });
+    watched?.removeEventListener('resize', changed);
+    watched = null;
+  };
+  const attach = () => {
+    detach();
+    try {
+      const doc = frame.contentDocument;
+      const win = frame.contentWindow;
+      if (doc && win) {
+        observer = new MutationObserver(changed);
+        observer.observe(doc, { subtree: true, childList: true, attributes: true, characterData: true });
+        win.addEventListener('scroll', changed, { capture: true, passive: true });
+        win.addEventListener('resize', changed);
+        watched = win;
+      }
+    } catch {
+      // Not the phone's own document: nothing to watch, and it is painted at the press.
+    }
+    changed();
+  };
+  // (Before the phone's page has loaded the frame holds an empty document of its own.)
+  frame.addEventListener('load', attach);
+  if (painterOf(frame)) attach();
+  // The phone coming on the screen while it has changed: it is painted then.
+  const scrolled = () => {
+    if (made.dirty) queuePoster();
+  };
+  window.addEventListener('scroll', scrolled, { passive: true });
+  made.stop = () => {
+    frame.removeEventListener('load', attach);
+    window.removeEventListener('scroll', scrolled);
+    detach();
+  };
+  return made;
+}
+
+/** Paints the poster as the phone is now. False when the phone cannot paint itself (not loaded yet). */
+function paintPoster(target: Poster): boolean {
+  const draw = painterOf(target.frame);
+  const ctx = draw && target.canvas.getContext('2d', { willReadFrequently: true });
+  if (!draw || !ctx) return false;
+  const ratio = Math.min(renderScale(), window.devicePixelRatio || 1);
+  const width = Math.round(SCREEN.width * ratio);
+  const height = Math.round(SCREEN.height * ratio);
+  if (target.canvas.width !== width || target.canvas.height !== height) {
+    target.canvas.width = width;
+    target.canvas.height = height;
+  }
+  target.ratio = ratio;
+  target.dirty = false;
+  target.paintedAt = performance.now();
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  ctx.clearRect(0, 0, SCREEN.width, SCREEN.height);
+  try {
+    // An image it lacked has arrived: painted again, once a frame at most while it is shown, else at idle.
+    draw(ctx, () => {
+      target.dirty = true;
+      if (target.shown) repaintShown(target);
+      else queuePoster();
+    });
+  } catch {
+    target.dirty = true;
+    return false;
+  }
+  return true;
+}
+
+let repaintFrame = 0;
+
+function repaintShown(target: Poster): void {
+  if (repaintFrame) return;
+  repaintFrame = requestAnimationFrame(() => {
+    repaintFrame = 0;
+    if (target.shown && target.dirty) paintPoster(target);
+  });
+}
+
+let posterQueued = false;
+
+/** Paints the poster again at idle, if the phone has changed, is on the screen, and no sweep is playing. */
+function queuePoster(): void {
+  if (posterQueued || typeof window === 'undefined') return;
+  posterQueued = true;
+  const run = () => {
+    posterQueued = false;
+    const target = poster;
+    if (!target?.dirty || target.shown || pending || document.hidden) return;
+    if (!target.frame.isConnected) {
+      posterOf();
+      return;
+    }
+    if (!onScreen(target.frame) || !painterOf(target.frame)) return;
+    // (A phone that changes all the time, a list scrolled in it, is painted at most this often.)
+    const wait = target.paintedAt + POSTER_EVERY_MS - performance.now();
+    if (wait > 0) {
+      posterQueued = true;
+      window.setTimeout(() => {
+        posterQueued = false;
+        queuePoster();
+      }, wait);
+      return;
+    }
+    paintPoster(target);
+  };
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 1000 });
+  else window.setTimeout(run, 100);
 }
 
 /**
- * Lays a still picture of the phone over its frame and returns what takes it away. The sweep
- * pictures the page with the kit's dom-snapshot, which does not see into a frame: without it the
- * phone's screen is empty in the bent page and ahead of the ring.
+ * Lays the phone's still picture over its frame, when the phone is on the screen, and returns what
+ * takes it away. Painted ahead, it is only laid down; a phone that changed since is painted now.
  */
 function coverPhone(): () => void {
-  const phone = phonePoster();
-  if (!phone) return () => {};
-  let shown = true;
-  const canvas = posterCanvas(phone.draw, () => shown, Math.min(RENDER_SCALE, window.devicePixelRatio || 1));
-  canvas.className = 'td-phone-poster';
-  canvas.setAttribute('aria-hidden', 'true');
-  phone.frame.after(canvas);
+  const target = posterOf();
+  if (!target || !onScreen(target.frame) || !painterOf(target.frame)) return () => {};
+  const stale = target.dirty || target.ratio !== Math.min(renderScale(), window.devicePixelRatio || 1);
+  if (stale && !paintPoster(target)) return () => {};
+  target.shown = true;
+  target.frame.after(target.canvas);
   return () => {
-    shown = false;
-    canvas.remove();
+    target.shown = false;
+    target.canvas.remove();
+    if (target.dirty) queuePoster();
   };
 }
-
-/** A poster warm-up is good for this long: the phone's screen changes little in it. */
-const WARM_MS = 3000;
-let warmedAt = -Infinity;
 
 /**
  * Gets the sweep ready as the pointer or the focus reaches a link, where it can play: loads its
- * code, and has the phone draw its screen once (small, at most every few seconds), so that the
- * images in it are loaded when it is pressed.
+ * code, and paints the phone's picture now if the phone has changed since it was last painted (on
+ * a touch screen, as the finger comes down: before the press, not in it).
  */
 export function prefetchLinkSweep(): void {
   if (!canSweep()) return;
   void loadSweep().catch(() => {});
-  const now = performance.now();
-  if (now - warmedAt < WARM_MS) return;
-  warmedAt = now;
-  const phone = phonePoster();
-  if (!phone) return;
+  const target = posterOf();
+  if (target?.dirty && !target.shown && !pending && onScreen(target.frame)) paintPoster(target);
+}
+
+/** Runs `run` when the page is next idle. */
+function whenIdle(run: () => void): void {
+  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(run, { timeout: 3000 });
+  else window.setTimeout(run, 1200);
+}
+
+let loaded: Promise<void> | null = null;
+
+/** The page's load event, its images loaded with it (or a while, if it never comes). */
+function pageLoaded(): Promise<void> {
+  loaded ??= new Promise<void>((resolve) => {
+    if (document.readyState === 'complete') return resolve();
+    window.addEventListener('load', () => resolve(), { once: true });
+    window.setTimeout(resolve, LOAD_WAIT_MS);
+  });
+  return loaded;
+}
+
+/** The links the kit has made its first picture around, and those it is about to. */
+const warmedLinks = new WeakSet<Element>();
+const warmingLinks = new WeakSet<Element>();
+let sighted: IntersectionObserver | null = null;
+
+/**
+ * Makes the kit's first-sweep work around `link` at idle, if it is still on the screen then (the
+ * kit's `warmSweep`: its shaders, once for the page, and a picture of the page around the link,
+ * which decodes its images and sets its text once, one step per idle period).
+ */
+function warmAround(link: Element): void {
+  if (warmingLinks.has(link)) return;
+  warmingLinks.add(link);
+  whenIdle(() => {
+    if (pending || !link.isConnected || !onScreen(link) || !canSweep()) {
+      warmingLinks.delete(link);
+      return;
+    }
+    loadSweep()
+      .then(({ warmSweep }) => {
+        warmingLinks.delete(link);
+        if (!link.isConnected || warmedLinks.has(link)) return;
+        warmedLinks.add(link);
+        sighted?.unobserve(link);
+        warmSweep(link, 'center');
+      })
+      .catch(() => warmingLinks.delete(link));
+  });
+}
+
+/**
+ * Once the page has loaded and is idle, makes ahead what the first sweep would otherwise make in
+ * the frame the finger lifts, around each link that sweeps as it comes on the screen
+ * (`warmAround`), and starts keeping the phone's picture painted. A phone has no hover to do it
+ * on. `link` is a link that sweeps; a page asks for each of its own (the hero's and the final
+ * call's are both on the home page: the warm-up made one picture, around whichever had asked last,
+ * and the final call's is off the screen, so it made none at all).
+ *
+ * After the page's images have loaded: the kit tests each image once for whether WebGL may read
+ * it, decoding it whole, and an image still loading was left out of its first picture and tested
+ * in the frame of the press instead (the logo in the bar, a 1024 px PNG, took 145 ms there with
+ * the CPU slowed four times).
+ */
+export function warmLinkSweep(link: Element | null): void {
+  if (!link || typeof window === 'undefined') return;
+  const begin = () => {
+    // (A page opened in a tab behind: when it is first seen.)
+    if (document.hidden) {
+      document.addEventListener('visibilitychange', () => whenIdle(begin), { once: true });
+      return;
+    }
+    if (!link.isConnected || !canSweep()) return;
+    capRenderScale();
+    // (A hero that comes back on a later page has a frame of its own: it is watched from here on.)
+    posterOf();
+    if (warmedLinks.has(link)) return;
+    sighted ??= new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.target.isConnected) sighted?.unobserve(entry.target);
+        else if (entry.isIntersecting && !warmedLinks.has(entry.target)) warmAround(entry.target);
+      }
+    });
+    sighted.observe(link);
+  };
+  void pageLoaded().then(() => whenIdle(begin));
+}
+
+/**
+ * Switches off, while a sweep plays, the stylesheet the kit writes every frame of the ring, and
+ * returns what switches it on again. The kit cuts its picture of the old page (and the lean's,
+ * also a picture of it) to what is still ahead of the wave through two rules of a sheet of its
+ * own, so that the new page shows behind the wave. Here the page behind the wave is this same page
+ * (the link opens another document afterwards, and `change` changes nothing), so the cut shows the
+ * same page as the picture it cuts away. Each write of a stylesheet has the browser bring the
+ * page's styles up to date, which with the site's web fonts (some 590 font faces from Google Fonts)
+ * cost about 3 ms with the CPU slowed four times, twice a frame: most of each frame of the ring. A
+ * sheet that is switched off costs nothing to write.
+ */
+function holdCut(): () => void {
+  const sheet = document.querySelector<HTMLStyleElement>('style[data-sweep-cut]')?.sheet;
+  if (!sheet || sheet.disabled) return () => {};
+  sheet.disabled = true;
+  return () => {
+    sheet.disabled = false;
+  };
+}
+
+/**
+ * Pauses CSS animations while a sweep plays, but for those of the pressed link (marked
+ * `data-td-sweep-pressed`): with an attribute on the root, not with `pause()`, after which an
+ * animation would no longer follow its `animation-play-state` (the phone's hint is paused by the
+ * page that way once the visitor has touched the phone).
+ */
+const HOLD_CSS = ['', '::before', '::after']
+  .map((pseudo) => `html[data-td-sweep-hold] :not([data-td-sweep-pressed], [data-td-sweep-pressed] *)${pseudo}`)
+  .join(',\n') + ' { animation-play-state: paused !important; }';
+
+/**
+ * Pauses what moves by itself on the page while a sweep plays on a touch screen, but for the link
+ * that was pressed, and returns what plays it again. While anything in its picture of the page
+ * moves, the kit takes that picture again every 120 ms as the page leans in (the phone's hint turns
+ * all the time on a phone), and a picture of the page is more than a frame on a phone.
+ */
+function holdAnimations(link: Element): () => void {
+  if (!onTouch()) return () => {};
+  const root = document.documentElement;
+  if (!document.querySelector('style[data-td-sweep-hold]')) {
+    const css = document.createElement('style');
+    css.setAttribute('data-td-sweep-hold', '');
+    css.textContent = HOLD_CSS;
+    document.head.appendChild(css);
+  }
+  link.setAttribute('data-td-sweep-pressed', '');
+  root.setAttribute('data-td-sweep-hold', '');
+  // What a script animates (the hint's dot) is paused one by one: nothing else plays it.
+  const held: Animation[] = [];
   try {
-    // Only a warm-up: it is never shown, and is not painted again. The images load whatever its size.
-    posterCanvas(phone.draw, () => false, 0.25);
+    for (const animation of document.getAnimations()) {
+      const target = (animation.effect as KeyframeEffect | null)?.target;
+      if (animation instanceof CSSAnimation || animation instanceof CSSTransition) continue;
+      if (animation.playState !== 'running' || !target || link.contains(target)) continue;
+      animation.pause();
+      held.push(animation);
+    }
   } catch {
     // Nothing depends on it.
   }
-}
-
-/** Whether the kit has made its first-sweep work already (once is enough for the page's life). */
-let warmed = false;
-/** The latest link a page asked to warm for, and whether a warm-up is on its way. */
-let warmTarget: Element | null = null;
-let warming = false;
-
-/**
- * Once the page is idle after it loads, makes ahead what the first sweep would otherwise make in
- * the frame the finger lifts (the kit's `warmSweep`: its shaders and a first picture of the page,
- * one step per idle period). A phone has no hover to do it on. `link` is a link that sweeps; a
- * page that comes later (the site moves between its pages without loading) asks again with its
- * own, and the warm-up uses whichever is still on the page.
- */
-export function warmLinkSweep(link: Element | null): void {
-  if (warmed || !link || typeof window === 'undefined') return;
-  warmTarget = link;
-  if (warming) return;
-  warming = true;
-  const start = () => {
-    if (!canSweep()) {
-      warming = false;
-      return;
-    }
-    capRenderScale();
-    loadSweep()
-      .then(({ warmSweep }) => {
-        warming = false;
-        const target = warmTarget;
-        if (warmed || !target?.isConnected) return;
-        warmed = true;
-        warmSweep(target, 'center');
-      })
-      .catch(() => {
-        warming = false;
-      });
+  return () => {
+    root.removeAttribute('data-td-sweep-hold');
+    link.removeAttribute('data-td-sweep-pressed');
+    for (const animation of held) if (animation.playState === 'paused') animation.play();
   };
-  if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(start, { timeout: 3000 });
-  else window.setTimeout(start, 1200);
 }
 
 /** The link a press is on its way to, while its sweep plays: one at a time, across every link that sweeps. */
@@ -309,6 +575,8 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
   capRenderScale();
 
   let uncover = () => {};
+  let resume = () => {};
+  let recut = () => {};
   let watcher: MutationObserver | null = null;
   let stopFrames = () => {};
   const timers: number[] = [];
@@ -317,6 +585,8 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
     watcher?.disconnect();
     stopFrames();
     uncover();
+    resume();
+    recut();
     pending = null;
   };
   const current = {
@@ -338,6 +608,7 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
       timers.length = 0;
       const startedAt = performance.now();
       uncover = coverPhone();
+      resume = holdAnimations(link);
       const played = sweepPage({
         ...sweepFrom(link, 'center'),
         colors,
@@ -350,6 +621,7 @@ export function onSweepLinkClick(event: MouseEvent<HTMLAnchorElement>, colors: S
         current.open();
         return;
       }
+      recut = holdCut();
       const giveUp = () => {
         endTurn();
         current.open();
