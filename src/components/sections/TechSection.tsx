@@ -3,6 +3,11 @@ import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';
 
 import contributorList from '@/data/contributors.json';
+import appleIcon from '@phosphor-icons/core/assets/bold/apple-logo-bold.svg?raw';
+import androidIcon from '@phosphor-icons/core/assets/bold/android-logo-bold.svg?raw';
+import backendIcon from '@phosphor-icons/core/assets/bold/hard-drives-bold.svg?raw';
+import webIcon from '@phosphor-icons/core/assets/bold/globe-bold.svg?raw';
+import translationIcon from '@phosphor-icons/core/assets/bold/translate-bold.svg?raw';
 
 interface Contributor {
   login: string;
@@ -13,10 +18,19 @@ interface Contributor {
 // scripts/sync-contributors.mjs, which .github/workflows/contributors.yaml runs every week.
 const contributors = (contributorList as Contributor[]).map((c) => ({
     name: c.login,
-    role: c.roles.join(' · '),
+    roles: c.roles,
     url: `https://github.com/${c.login}`,
     avatar: `https://github.com/${c.login}.png?size=120`,
 }));
+
+// One icon per role the sync script names; a role without one is shown as its name.
+const ROLE_ICONS: Record<string, string> = {
+  Apple: appleIcon,
+  Android: androidIcon,
+  Backend: backendIcon,
+  Web: webIcon,
+  Translation: translationIcon,
+};
 
 const ShieldIcon = () => (
   <svg
@@ -139,7 +153,7 @@ export function TechSection() {
           <div className="td-contributors-grid">
             {contributors.map((c, i) => (
               <a
-                key={`${c.name}-${c.role}-${i}`}
+                key={`${c.name}-${i}`}
                 href={c.url}
                 className="td-contributor-card"
                 onMouseEnter={(e) => {
@@ -171,16 +185,25 @@ export function TechSection() {
                   >
                     @{c.name}
                   </div>
-                  <div
-                    style={{
-                      fontSize: 11,
-                      color: 'var(--td-text-tertiary)',
-                      marginTop: 2,
-                      fontFamily: 'var(--td-font-mono)',
-                      letterSpacing: '0.04em',
-                    }}
-                  >
-                    {c.role}
+                  <div className="td-contributor-roles">
+                    {c.roles.map((role) => {
+                      const label = messages.contributorRoles[role] ?? role;
+                      const icon = ROLE_ICONS[role];
+                      return icon ? (
+                        <span
+                          key={role}
+                          role="img"
+                          aria-label={label}
+                          title={label}
+                          className="td-contributor-role"
+                          dangerouslySetInnerHTML={{ __html: icon }}
+                        />
+                      ) : (
+                        <span key={role} className="td-contributor-role td-contributor-role--text">
+                          {label}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
               </a>
