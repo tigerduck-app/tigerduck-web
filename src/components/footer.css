@@ -133,6 +133,20 @@
   gap: 8px;
   padding-top: 4px;
 }
+
+/* The install page, with F-Droid and TestFlight, now that the header has no Download button. */
+.td-footer-more {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--td-text-secondary);
+  text-decoration: none;
+}
+.td-footer-more:hover,
+.td-footer-more:focus-visible {
+  color: var(--td-text);
+  text-decoration: underline;
+}
 .td-footer-col.td-footer-col--stores h4 {
   padding-left: 0;
 }

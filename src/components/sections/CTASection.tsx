@@ -45,7 +45,7 @@ export function CTASection() {
         </div>
         <Link
           to="/download"
-          className="td-hero-more"
+          className="td-hero-more td-cta-more"
           onClick={() => trackEvent('cta_click', { store: 'download_page', placement: 'final_cta' })}
         >
           {all.download.others}

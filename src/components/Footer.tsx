@@ -62,6 +62,9 @@ export function Footer() {
                       <span>{messages.links.androidApp}</span>
                     </a>
                   </div>
+                  <Link to="/download" className="td-footer-more">
+                    {all.download.others}
+                  </Link>
                 </div>
               )}
             </div>
