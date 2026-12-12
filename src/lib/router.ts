@@ -168,7 +168,13 @@ function onScroll(): void {
 
 function readSaved(): Map<string, number> {
   const saved = new Map<string, number>();
-  const raw: unknown = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '[]');
+  let raw: unknown;
+  try {
+    raw = JSON.parse(storage?.getItem(STORAGE_KEY) ?? '[]');
+  } catch {
+    // Unreadable: start over, so the next save writes over it.
+    return saved;
+  }
   if (!Array.isArray(raw)) return saved;
   for (const pair of raw) {
     if (Array.isArray(pair) && typeof pair[0] === 'string' && typeof pair[1] === 'number') saved.set(pair[0], pair[1]);

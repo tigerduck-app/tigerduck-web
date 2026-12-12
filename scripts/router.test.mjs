@@ -301,3 +301,13 @@ test("the phone's full-screen entry shares its page: Back from it leaves the pag
   d.go(-1);
   assert.equal(d.y, 120);
 });
+
+test('unreadable saved offsets are written over, not left to block every save', async () => {
+  const t = tab('/');
+  t.store.setItem(STORAGE_KEY, '{not json');
+  const d = await load(t);
+  d.commit();
+  d.scroll(700);
+  d.hide();
+  assert.equal(t.saved().get(t.keyOf(0)), 700);
+});
