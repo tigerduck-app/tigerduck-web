@@ -6,10 +6,10 @@ export function useRoute(): string {
 
   useEffect(() => subscribe(() => setPath(getPath())), []);
 
-  // After the new page has rendered and before the browser paints it: back and forward land
-  // where the visitor left that page, a new page starts at its #hash target or the top.
+  // After the new page has rendered and before the browser paints it: back, forward and a reload
+  // land where the visitor left that page, a new page starts at its #hash target or the top.
   useLayoutEffect(() => {
-    applyRouteScroll();
+    applyRouteScroll(path);
   }, [path]);
 
   return path;
