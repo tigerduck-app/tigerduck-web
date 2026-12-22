@@ -12,7 +12,7 @@ import translationIcon from '@tabler/icons/outline/language.svg?raw';
 interface Contributor {
   login: string;
   roles: string[];
-  /** The SHA-256 Gravatar key of the email they commit with most, when it is not GitHub's noreply. */
+  /** For an unavailable account, the SHA-256 Gravatar key of the email it committed with most. */
   gravatar?: string;
   /** GitHub no longer shows the account (suspended or deleted): no profile, no avatar. */
   unavailable?: true;
@@ -22,8 +22,7 @@ const gravatarUrl = (key: string) => `https://gravatar.com/avatar/${key}?s=120&d
 
 // Ranked by what each person changed across the organization's repos; written by
 // scripts/sync-contributors.mjs, which .github/workflows/contributors.yaml runs every week.
-// An avatar GitHub cannot serve falls back to the Gravatar; an account it no longer shows starts
-// there and links nowhere.
+// An account GitHub no longer shows has its Gravatar for an avatar and links nowhere.
 const contributors = (contributorList as Contributor[]).map((c) => {
   const gravatar = c.gravatar ? gravatarUrl(c.gravatar) : null;
   return {
@@ -32,7 +31,6 @@ const contributors = (contributorList as Contributor[]).map((c) => {
     url: c.unavailable ? null : `https://github.com/${c.login}`,
     // GitHub serves no avatar for an unavailable account: its Gravatar, or none.
     avatar: c.unavailable ? gravatar : `https://github.com/${c.login}.png?size=120`,
-    fallback: c.unavailable ? null : gravatar,
   };
 });
 
@@ -177,12 +175,7 @@ export function TechSection() {
                       loading="lazy"
                       style={{ borderRadius: '50%', background: 'var(--td-border-soft)' }}
                       onError={(e) => {
-                        const img = e.currentTarget;
-                        if (c.fallback && img.src !== c.fallback) {
-                          img.src = c.fallback;
-                          return;
-                        }
-                        img.style.visibility = 'hidden';
+                        e.currentTarget.style.visibility = 'hidden';
                       }}
                     />
                   ) : (

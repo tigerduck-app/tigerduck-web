@@ -115,10 +115,13 @@ try {
   for (const { login, roles } of ranked) {
     /** @type {{ login: string, roles: string[], gravatar?: string, unavailable?: true }} */
     const entry = { login, roles };
-    const email = emails.get(login);
-    if (email) entry.gravatar = gravatarHash(email);
-    // A suspended or deleted account has no profile or avatar to link to.
-    if (!(await accountExists(login))) entry.unavailable = true;
+    // A suspended or deleted account has no profile or avatar to link to, so its Gravatar stands in.
+    // Nobody else's email hash is published.
+    if (!(await accountExists(login))) {
+      entry.unavailable = true;
+      const email = emails.get(login);
+      if (email) entry.gravatar = gravatarHash(email);
+    }
     list.push(entry);
   }
   await writeFile(OUTPUT, `${JSON.stringify(list, null, 2)}\n`);
