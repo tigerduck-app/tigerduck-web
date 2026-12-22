@@ -19,6 +19,10 @@ type Action = Exclude<MenuEntry, 'divider'>;
  * and closing plays it backwards. Used as documented, with no `over`. The list lines up with the
  * button's end (`align`): out of a button at the top right it stretches down and to the left.
  *
+ * At the kit's `quick` tempo, the same motion played faster, as an iOS menu: the list is out by
+ * about 250 ms and its last item in by about 370 (450 and 780 at the default tempo), and a tap
+ * outside has it gone in under 300.
+ *
  * Entries are the mock's own (`MenuEntry`): an icon leads an action's label, as in the kit's
  * menus. A `checked` entry is the kit's checkbox item (a setting turned on or off,
  * `menuitemcheckbox`), or with `checks="radio"` its radio item (one choice among the menu's, as
@@ -92,7 +96,7 @@ export function MenuButton({
   }
 
   return (
-    <GlassDropdownMenu>
+    <GlassDropdownMenu tempo="quick">
       <GlassDropdownMenuTrigger aria-label={label} className={['td-ph-menu-button', className ?? ''].filter(Boolean).join(' ')}>
         {children ?? <Icon name="dots" />}
       </GlassDropdownMenuTrigger>
