@@ -71,18 +71,28 @@
   color: var(--td-text);
   background: var(--td-bg-soft);
 }
-.td-nav-cta {
-  background: var(--td-blue);
-  color: white !important;
-  padding: 8px 14px;
+.td-nav-icon-link {
+  width: 36px;
+  height: 36px;
+  display: inline-grid;
+  place-items: center;
   border-radius: 980px;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  margin-left: 16px;
+  border: 1px solid var(--td-border-hairline);
+  color: var(--td-text);
+  margin-left: 4px;
+  transition:
+    background 0.15s,
+    transform 0.12s ease;
 }
-.td-nav-cta:hover {
-  background: #0066d6;
+.td-nav-icon-link:hover {
+  background: var(--td-bg-soft);
+}
+.td-nav-icon-link:active {
+  transform: scale(0.96);
+}
+.td-nav-icon-link:focus-visible {
+  outline: 2px solid var(--td-blue);
+  outline-offset: 2px;
 }
 
 /* ============ Locale toggle ============ */
@@ -475,6 +485,14 @@
   color: var(--td-text-secondary);
   text-decoration: underline;
 }
+/* On the closing band's gradient the tertiary gray falls under 4.5:1. */
+.td-cta-more {
+  color: var(--td-text-secondary);
+}
+.td-cta-more:hover,
+.td-cta-more:focus-visible {
+  color: var(--td-text);
+}
 
 /* ============ Hero grid (legacy two-column) ============ */
 .td-hero {
@@ -735,7 +753,7 @@
   .td-nav-links {
     gap: 0;
   }
-  .td-nav-link:not(.td-nav-cta) {
+  .td-nav-link {
     display: none;
   }
   .td-nav-inner {
@@ -1448,13 +1466,10 @@ body.td-swipe-active * {
   }
 }
 
-/* The narrowest phones: the brand, the download button and both toggles on one row. */
+/* The narrowest phones: the brand, both toggles and GitHub on one row. */
 @media (max-width: 360px) {
   .td-nav-inner {
     gap: 8px;
     padding: 10px 12px;
-  }
-  .td-nav-cta {
-    margin-left: 4px;
   }
 }
