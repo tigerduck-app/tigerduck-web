@@ -48,7 +48,7 @@ export function DeleteAccount() {
           </p>
           <div className="td-doc-meta">
             <span>{messages.lastUpdated}</span>
-            <time dateTime="2026-12-12">2026-12-12</time>
+            <time dateTime="2026-12-23">2026-12-23</time>
           </div>
         </div>
       </header>
