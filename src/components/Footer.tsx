@@ -35,7 +35,8 @@ export function Footer() {
   const all = tFor(locale);
   const messages = all.footer;
   // The home page ends with the store buttons right above, so the footer leaves them out there.
-  const onHome = useSyncExternalStore(subscribe, getPath, () => '/') === '/';
+  const path = useSyncExternalStore(subscribe, getPath, () => '/');
+  const onHome = path === '/';
 
   return (
     <footer className="td-footer">
@@ -62,9 +63,11 @@ export function Footer() {
                       <span>{messages.links.androidApp}</span>
                     </a>
                   </div>
-                  <Link to="/download" className="td-footer-more">
-                    {all.download.others}
-                  </Link>
+                  {path === '/download' ? null : (
+                    <Link to="/download" className="td-footer-more">
+                      {all.download.others}
+                    </Link>
+                  )}
                 </div>
               )}
             </div>
