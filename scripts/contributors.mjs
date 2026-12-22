@@ -14,6 +14,8 @@
  * @typedef {{ login: string, score: number, roles: string[] }} Ranked
  */
 
+import { createHash } from 'node:crypto';
+
 /**
  * Everyone with a scoring commit, highest score first, then by login ignoring case. A person's
  * roles are those of the repos they committed to, most scored first; a repo with no role adds to
@@ -57,6 +59,9 @@ export function rankContributors(commits, options) {
 const RS = '\x1e';
 const US = '\x1f';
 const GS = '\x1d';
+
+/** A GitHub noreply address; its group is the login. */
+const NOREPLY = /^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$/i;
 
 /** `git log --format` for {@link parseGitLog}: the hash, the author's email, and the co-authors. */
 export const GIT_LOG_FORMAT = '%x1e%H%x1f%ae%x1f%(trailers:key=Co-authored-by,valueonly,separator=%x1d)';
@@ -111,8 +116,41 @@ export function withLogins(parsed, commitLogins, emailLogins) {
   }));
 }
 
+/**
+ * The email each person authored the most commits with, by main account, for the Gravatar the
+ * site shows when GitHub has no avatar for them. GitHub's noreply addresses have no Gravatar and
+ * are left out, and so are co-authors, whose emails a commit only names.
+ *
+ * @returns {Map<string, string>} login to email, lowercased
+ */
+export function authorEmails(parsed, commitLogins, emailLogins, aliases = {}) {
+  /** @type {Map<string, Map<string, number>>} */
+  const counts = new Map();
+  for (const { repo, oid, emails } of parsed) {
+    const email = emails[0]?.trim().toLowerCase();
+    if (!email || NOREPLY.test(email)) continue;
+    const login = commitLogins.get(`${repo}@${oid}`) ?? emailLogins.get(email);
+    if (!login) continue;
+    const main = aliases[login] ?? login;
+    const used = counts.get(main) ?? new Map();
+    used.set(email, (used.get(email) ?? 0) + 1);
+    counts.set(main, used);
+  }
+  const chosen = new Map();
+  for (const [login, used] of counts) {
+    const [email] = [...used].sort(([a, m], [b, n]) => n - m || (a < b ? -1 : 1))[0];
+    chosen.set(login, email);
+  }
+  return chosen;
+}
+
+/** Gravatar's key for an email: the SHA-256 of it trimmed and lowercased, in hex. */
+export function gravatarHash(email) {
+  return createHash('sha256').update(email.trim().toLowerCase()).digest('hex');
+}
+
 function loginOfEmail(email, emailLogins) {
-  const noreply = /^(?:\d+\+)?([^@]+)@users\.noreply\.github\.com$/i.exec(email);
+  const noreply = NOREPLY.exec(email);
   return noreply ? noreply[1] : (emailLogins.get(email.toLowerCase()) ?? null);
 }
 

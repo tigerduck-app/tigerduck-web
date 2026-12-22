@@ -43,6 +43,8 @@ interface TechMessages {
   privacy: { t: string; d: string }[];
   contributorsTitle: string;
   contributorsLede: string[];
+  /** Each contributor role's name, read out for its icon and shown on hover. */
+  contributorRoles: Record<string, string>;
 }
 
 interface RoadmapMessages {
@@ -390,6 +392,7 @@ const zh: Messages = {
     ],
     contributorsTitle: '貢獻者',
     contributorsLede: ['主要來自開源技術開發研究社', 'Google Developer Groups on Campus | NTUST'],
+    contributorRoles: { Apple: 'Apple', Android: 'Android', Backend: '後端', Web: '網站', Translation: '翻譯' },
   },
   roadmap: {
     title: '接下來會做的事',
@@ -874,6 +877,7 @@ const en: Messages = {
       'Mostly from the Open Source Technology Development Research Club',
       'Google Developer Groups on Campus | NTUST',
     ],
+    contributorRoles: { Apple: 'Apple', Android: 'Android', Backend: 'Backend', Web: 'Web', Translation: 'Translation' },
   },
   roadmap: {
     title: 'What\'s next',
