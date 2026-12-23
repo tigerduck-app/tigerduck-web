@@ -16,6 +16,7 @@ export const GDG_NTUST_URL = 'https://gdg-ntust.org';
 
 export const SUPPORT_FORM_URL = 'https://forms.gle/SDQTK59C1TSwgbUX8';
 export const DISCORD_URL = 'https://discord.gg/6kh8qFJmBZ';
+export const WIKI_URL = 'https://wiki.tigerduck.app';
 
 export const EXTERNAL_REDIRECTS: Readonly<Record<string, string>> = {
   '/support-form': SUPPORT_FORM_URL,

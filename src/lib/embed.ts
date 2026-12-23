@@ -9,7 +9,7 @@
  *   ?lang=<bcp47>            force the UI language instead of the detected one
  *
  * Example:
- *   /help/receive-mail/android?embed=1&theme=dark&lang=zh-Hant
+ *   /tigersync?embed=1&theme=dark&lang=zh-Hant
  *
  * Anything unrecognised is ignored, so the page keeps its normal behaviour.
  */
