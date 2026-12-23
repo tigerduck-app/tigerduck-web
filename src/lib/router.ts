@@ -17,31 +17,6 @@ export function getPath(): string {
   return raw.replace(/\/+$/, '') || '/';
 }
 
-/**
- * Segment match for nested routes, e.g.
- *   matchSegment('/help/receive-mail/android', '/help/receive-mail') -> 'android'
- *   matchSegment('/help/receive-mail', '/help/receive-mail')         -> ''
- *   matchSegment('/help/receive-mail/a/b', '/help/receive-mail')     -> null
- *   matchSegment('/tigersync', '/help/receive-mail')                 -> null
- *   matchSegment('/help/receive-mail/%', '/help/receive-mail')       -> null
- * Returns null when the prefix doesn't match or more than one segment follows,
- * so callers can fall through to their usual not-found handling.
- */
-export function matchSegment(path: string, prefix: string): string | null {
-  if (path === prefix) return '';
-  if (!path.startsWith(`${prefix}/`)) return null;
-  const rest = path.slice(prefix.length + 1);
-  if (rest === '' || rest.includes('/')) return null;
-  try {
-    return decodeURIComponent(rest);
-  } catch {
-    // A malformed percent-escape ('/help/receive-mail/%') is not a route we
-    // serve, and this runs during render — fall through to the caller's
-    // not-found handling instead of throwing and blanking the whole SPA.
-    return null;
-  }
-}
-
 /* ---------- Scroll memory ----------
  *
  * The browser's own restoration (`history.scrollRestoration = 'auto'`) does not know when a

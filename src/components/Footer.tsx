@@ -10,6 +10,7 @@ import {
   GITHUB_IOS_REPO,
   LICENSE_URL,
   SUPPORT_FORM_URL,
+  WIKI_URL,
 } from '@/lib/constants';
 import { onSweepLinkClick, prefetchLinkSweep, SUNSET, warmLinkSweep } from '@/lib/linkSweep';
 
@@ -111,7 +112,7 @@ export function Footer() {
                     <a href={SUPPORT_FORM_URL}>{messages.links.feedbackForm}</a>
                   </li>
                   <li>
-                    <Link to="/help">{messages.links.help}</Link>
+                    <a href={locale === 'en' ? `${WIKI_URL}/en/` : WIKI_URL}>{messages.links.help}</a>
                   </li>
                   <li>
                     <Link to="/tigersync">{messages.links.tigersync}</Link>

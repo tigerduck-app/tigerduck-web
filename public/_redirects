@@ -7,3 +7,9 @@
 /download/play        https://play.google.com/store/apps/details?id=org.ntust.app.tigerduck 302
 /download/fdroid      https://f-droid.org/packages/org.ntust.app.tigerduck.fdroid 302
 /download/testflight  https://testflight.apple.com/join/eVt9Gjkw 302
+
+# The guide moved to the wiki. Released apps still open /help/receive-mail/<platform>.
+/help                 https://wiki.tigerduck.app/ 302
+/help/receive-mail    https://wiki.tigerduck.app/mail 302
+/help/receive-mail/*  https://wiki.tigerduck.app/mail 302
+/help/*               https://wiki.tigerduck.app/ 302

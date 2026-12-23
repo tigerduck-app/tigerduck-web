@@ -140,12 +140,12 @@ test('back and forward land each page where it was left, and a new page starts a
   d.commit();
   assert.equal(d.win.history.scrollRestoration, 'manual');
   d.scroll(2400);
-  d.navigate('/help');
+  d.navigate('/tigersync');
   d.commit();
   assert.equal(d.y, 0);
   d.scroll(300);
   d.go(-1);
-  assert.equal(d.y, 300, 'the Help page stays put until Home commits');
+  assert.equal(d.y, 300, 'the TigerSync page stays put until Home commits');
   d.commit();
   assert.equal(d.y, 2400);
   d.go(1);
@@ -235,7 +235,7 @@ test('hiding the tab saves the offsets, for a tab discarded without a pagehide (
   const first = await load(t);
   first.commit();
   first.scroll(900);
-  first.navigate('/help');
+  first.navigate('/tigersync');
   first.commit();
   first.scroll(120);
   first.hide();
@@ -264,7 +264,7 @@ test('offsets are kept for the 50 most recent entries only, in memory and in sto
   d.commit();
   for (let i = 0; i < 60; i++) {
     d.scroll(1000 + i);
-    d.navigate(i % 2 ? '/' : '/help');
+    d.navigate(i % 2 ? '/' : '/tigersync');
     d.commit();
   }
   d.scroll(5);
