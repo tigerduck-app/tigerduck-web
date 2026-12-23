@@ -522,7 +522,7 @@ const zh: Messages = {
       pushAnalyticsLiveActivity:
         '若你啟用即時動態，每個正在顯示的即時動態還會向伺服器註冊一組鎖定畫面更新 Token 與它的內容，讓伺服器能更新或結束你鎖定畫面上的倒數。被新 Token 取代、過期或被 Apple 回報失效的 Token 便不再使用，結束倒數的排程紀錄同樣保留 1 年後刪除。',
       pushAnalyticsBulletins:
-        '公告：App 會顯示臺科大的公告。若你訂閱特定主題，你的訂閱條件（單位、標籤與篩選設定）會依裝置儲存在我們伺服器上你的帳號之下，用於推送符合條件的公告；伺服器也會記下哪些公告符合條件、以及是否推送給你，這些紀錄自符合條件起保留一年，公告先被刪除時一併刪除。這些條件會與你的帳號資料一併移除。伺服器提供保存公告已讀、星號與隱藏標記（以及各自設定的時間與裝置）的介面，App 若傳送就會保存在你的帳號下；目前的 App 都不會傳送，你讀了哪些公告只留在裝置上。',
+        '公告：App 會顯示臺科大的公告。若你訂閱特定主題，你的訂閱條件（單位、標籤與篩選設定）會依裝置儲存在我們伺服器上你的帳號之下，用於推送符合條件的公告；伺服器也會記下哪些公告符合條件、以及是否推送給你，這些紀錄自符合條件起保留一年，公告先被刪除時一併刪除。這些條件會與你的帳號資料一併移除。你讀了哪些公告只留在裝置上。',
       pushAnalyticsCourseAnnouncements:
         '課程公告：伺服器會記下你在 Moodle 上修讀的課程，並以修讀同一門課的其中一位同學（可能是你）的 Moodle Token 讀取該課程在 Moodle 上的公告，交由我們自行架設的分類與擷取服務找出停課、調課與考試異動，發布後顯示在相關課程的課表上。已發布的異動屬於課程層級的資訊：已登入的 App 可依課號查詢任何課程的異動。查詢時，App 會連同登入身分送出要查的課號，包括你的課表、你匯入的課表與筆友的課表上的課，關閉 TigerSync 後也一樣；伺服器只用這份課號清單找出對應的異動，不會保存它。伺服器設定允許時，未登入也能取得整個學期的異動。公告文字（以及引用它的擷取內容）在學期結束 1 年後清除；伺服器仍保留公告的識別碼、時間與分類結果，以及已發布的異動。',
       pushAnalyticsWear:
@@ -670,7 +670,7 @@ const zh: Messages = {
       '筆友配對與雙方的分享開關（見隱私政策第 08 節）',
     ],
     s4Note:
-      '你的校務系統密碼、圖書館帳號與歷年成績不會存放在 TigerSync。TigerSync 可以保存公告的已讀、星號與隱藏標記，但目前的 App 都不會傳送，你讀了哪些公告只留在裝置上。F-Droid 版本不會註冊推播，也不會上傳課表或作業；但若在連得上伺服器時登入，仍會建立帳號紀錄（學號、姓名、加密的 Moodle Token 與裝置紀錄）以及連線與除錯紀錄。',
+      '你的校務系統密碼、圖書館帳號與歷年成績不會存放在 TigerSync。你讀了哪些公告只留在裝置上。F-Droid 版本不會註冊推播，也不會上傳課表或作業；但若在連得上伺服器時登入，仍會建立帳號紀錄（學號、姓名、加密的 Moodle Token 與裝置紀錄）以及連線與除錯紀錄。',
     s5Title: '從 TigerSync 移除你的資料',
     s5Prefix: '登出或解除安裝 App 都不會刪除 TigerSync 上的帳號與同步資料。若你希望移除，請依照',
     s5LinkLabel: '刪除帳號',
@@ -1027,7 +1027,7 @@ const en: Messages = {
       pushAnalyticsLiveActivity:
         'If you enable Live Activities, each running Live Activity also registers a Lock Screen update token and its content with the server, so it can update or end the countdown on your Lock Screen. A token that is replaced, expires, or that Apple reports as invalid is no longer used, and the job that ends the countdown is likewise deleted after 1 year.',
       pushAnalyticsBulletins:
-        'Announcements: the app shows NTUST bulletins. If you subscribe to specific topics, your subscription rules (organizations, tags, and filters) are stored per device on our server under your account so we can send you matching announcements; the server also records which announcements matched and whether they were pushed to you, and those records are kept for a year from the match, or are deleted with the announcement if it goes first. The rules are removed together with your account data. The server has an interface that keeps read, starred and hidden marks for announcements (with when and on which device each was set) under your account if an app sends them; current apps do not send them, so which announcements you read stays on your device.',
+        'Announcements: the app shows NTUST bulletins. If you subscribe to specific topics, your subscription rules (organizations, tags, and filters) are stored per device on our server under your account so we can send you matching announcements; the server also records which announcements matched and whether they were pushed to you, and those records are kept for a year from the match, or are deleted with the announcement if it goes first. The rules are removed together with your account data. Which announcements you read stays on your device.',
       pushAnalyticsCourseAnnouncements:
         'Course announcements: the server keeps the list of your courses on Moodle and reads each course\'s announcements on Moodle with the Moodle token of one student in the course (possibly you); classification and extraction services we run ourselves find canceled, moved and exam changes, which once released appear on the timetable for the courses concerned. Released changes are course-level information: a signed-in app can look up the changes of any course by its course number. To do so, the app sends the course numbers it asks about with your sign-in: the courses on your timetable, on timetables you imported and on your pen pals\' timetables, also when TigerSync is off. The server uses that list only to find the matching changes and does not keep it. When the server\'s settings allow it, the whole term\'s changes can be fetched without signing in. The announcement text (and extracted content that quotes it) is cleared 1 year after the term ends; the server keeps the announcement\'s identifiers, times and classification, and the released changes.',
       pushAnalyticsWear:
@@ -1181,7 +1181,7 @@ const en: Messages = {
       'Pen pal pairings and each side\'s sharing switches (see Section 08 of the privacy policy)',
     ],
     s4Note:
-      'Your NTUST password, library account and grade transcript are never stored on TigerSync. TigerSync can keep read, starred and hidden marks for announcements, but current apps do not send them, so which announcements you have read stays on your device. The F-Droid build never registers for push or uploads your timetable or homework, but signing in while the server is reachable still creates the account record (student ID, name, encrypted Moodle token and a device record) along with connection and troubleshooting records.',
+      'Your NTUST password, library account and grade transcript are never stored on TigerSync. Which announcements you have read stays on your device. The F-Droid build never registers for push or uploads your timetable or homework, but signing in while the server is reachable still creates the account record (student ID, name, encrypted Moodle token and a device record) along with connection and troubleshooting records.',
     s5Title: 'Removing your data from TigerSync',
     s5Prefix: 'Signing out or uninstalling the app does not delete your account or synced data on TigerSync. To have them removed, follow the steps on the',
     s5LinkLabel: 'Delete Account',
