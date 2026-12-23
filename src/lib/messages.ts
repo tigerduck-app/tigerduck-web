@@ -128,6 +128,7 @@ interface PrivacyMessages {
     pushAnalyticsDiagnosticsPlay: string;
     pushAnalyticsFdroid: string;
     penPals: string[];
+    courseEvaluations: string;
   };
   footnotes: { id: string; body: string }[];
 }
@@ -464,6 +465,7 @@ const zh: Messages = {
       { n: '06', title: '隱私政策的修訂' },
       { n: '07', title: '推播、公告與診斷工具（依平台）' },
       { n: '08', title: '筆友' },
+      { n: '09', title: '課程評鑑' },
     ],
     bodies: {
       intro:
@@ -506,7 +508,7 @@ const zh: Messages = {
       external:
         'App 內可能連結至外部網站（NTUST 官網、Moodle 等）。這些網站有自己的隱私政策，TigerDuck 對其內容不負任何責任。',
       thirdParty:
-        '我們**不會販售或出租**你的個人資料給任何人。我們僅在以下功能所需範圍內使用第三方處理者：**Cloudflare**（api.tigerduck.app 的網路代理與防護、本網站與分享頁面的託管，以及加密備份的儲存）、**Apple APNs**（Apple 裝置推播）、**Google FCM**（Google Play Android 推播）、**Firebase Analytics**（Google Play，僅在你同意後啟用）用於彙整使用情境、本網站使用的 **Google Analytics**，以及首頁貢獻者名單載入頭像的 **GitHub** 與 **Gravatar**（見第 05 節）。推播通知的內容（例如課程名稱、教室與作業標題，以及公告的標題、摘要、來源連結與發布單位）會經由 APNs 或 FCM 送達你的裝置。F-Droid 版本不使用 APNs、FCM 與 Firebase，只會連線臺科大的服務與我們自己的伺服器。筆友功能會把你選擇分享的資料提供給與你配對的同學，有效的邀請連結也會讓持有者看到你的學號與姓名（第 08 節）。我們絕不會將資料用於廣告或行銷。',
+        '我們**不會販售或出租**你的個人資料給任何人。我們僅在以下功能所需範圍內使用第三方處理者：**Cloudflare**（api.tigerduck.app 的網路代理與防護、本網站與分享頁面的託管，以及加密備份的儲存）、**Apple APNs**（Apple 裝置推播）、**Google FCM**（Google Play Android 推播）、**Firebase Analytics**（Google Play，僅在你同意後啟用）用於彙整使用情境、本網站使用的 **Google Analytics**，以及首頁貢獻者名單載入頭像的 **GitHub** 與 **Gravatar**（見第 05 節）。在非 Apple 裝置的瀏覽器上，本網站會從 **Google Fonts** 載入字型，Google 會因此收到你的 IP 位址與瀏覽器資訊。推播通知的內容（例如課程名稱、教室與作業標題，以及公告的標題、摘要、來源連結與發布單位）會經由 APNs 或 FCM 送達你的裝置。F-Droid 版本不使用 APNs、FCM 與 Firebase，只會連線臺科大的服務與我們自己的伺服器。筆友功能會把你選擇分享的資料提供給與你配對的同學，有效的邀請連結也會讓持有者看到你的學號與姓名（第 08 節）。我們絕不會將資料用於廣告或行銷。',
       cookies:
         'App 不使用 Cookies 追蹤你。**Google Play 版本內建 Firebase Analytics SDK**，在你於初次設定或設定中開啟前不會啟用；App Store 與 F-Droid 版本不含任何分析 SDK。三個版本都不含當機回報 SDK；App Store 與 Google Play 版本會自行回報閃退診斷，內容見「診斷」段落。本網站（tigerduck.app）使用 Google Analytics 統計頁面瀏覽與下載按鈕的點擊，會在你的瀏覽器設定 Cookies，並已關閉廣告個人化；App 內嵌的說明頁面與分享課表的連結不會載入它。首頁的貢獻者名單由你的瀏覽器直接向 GitHub（github.com）載入每位貢獻者的頭像；GitHub 不再顯示的帳號，改向 Gravatar（gravatar.com）載入，使用的鍵是該貢獻者提交信箱的 SHA-256 雜湊值。這些請求由你的瀏覽器發出，因此這些服務會看到你的 IP 位址。',
       revisions: '我們保留隨時修訂本政策的權利。若有重大變更，會在本頁公告，並同步更新「最後更新日期」。',
@@ -539,6 +541,8 @@ const zh: Messages = {
         '配對後，你可以為每位筆友分別決定對方能看到什麼：**課表**（配對時預設開啟）是你各學期課表上的課號與你設定的顏色，筆友的 App 會用這些課號向學校查詢課程資料；**社團**（預設關閉）是你追蹤的社團與其顏色；**作業**（預設關閉，且課表也須開啟）是伺服器代你從 Moodle 取得、屬於你課表上課程的作業：作業編號、學期、課號、標題、轉成純文字的作業說明（移除圖片與超連結的網址，但原文中看得到的文字，包括寫成文字的網址，仍會保留）、截止與關閉繳交的時間，以及是否已完成，不含成績、評分狀態、你的筆記、Moodle 連結與延長期限，也不含你忽略或封存的作業。課表與社團來自你透過 TigerSync 同步的資料，作業只在你有裝置開啟 TigerSync 並同步作業時提供。任一方沒有任何裝置開啟 TigerSync 與「同步課程資訊」時，配對會暫停：伺服器停止提供新的課表、社團與作業，但雙方仍會在筆友清單中看到彼此的學號與姓名，對方裝置上先前下載的課表也會保留；你關閉課表分享時，對方裝置上的課表同樣會保留。',
         '伺服器為每組配對保存雙方的帳號、配對時間與雙方各自的分享開關，直到任一方結束配對或刪除帳號為止；你為筆友設定的暱稱、清單分組與排列透過 TigerSync 同步（第 01 節），配對結束時會一併移除。邀請代碼只以雜湊值保存，連同產生者、請求者、狀態與相關時間：沒有人用過的代碼在你產生新代碼時刪除，其餘的在過期滿 1 天後由例行清理刪除。配對結束後，還原日誌會記下這組配對的內部編號與結束時間，用來在從備份還原時再次結束它；指向這組配對的邀請代碼紀錄會在上述清理時刪除，由專案維護者結束的配對另有第 01 節所述的支援操作紀錄。專案維護者在管理後台只看得到你和誰配對、何時配對，看不到暱稱、清單分組、排列與分享開關。',
       ],
+      courseEvaluations:
+        '課程評鑑（App Store 版本 4.2.3 起）：App 直接連線學校的評鑑系統填寫與送出，填寫的內容不經過我們的伺服器。為了自動填入驗證碼，App 會把驗證碼圖片連同登入身分傳送到我們的伺服器，由我們自行架設的辨識服務讀取；圖片讀完即丟棄，伺服器只記下你的帳號與讀取時間，用來限制每個帳號 30 天內最多讀取 20 次，並在你之後再次使用時清除 30 天前的紀錄。App 讀不懂評鑑頁面時（4.2.4 起），會把該頁面的內容（移除學號、姓名與學校登入階段的值）連同你的帳號、學期別、平台與 App 版本傳送到我們的伺服器，用來修正判讀規則，保留 90 天。',
     },
     footnotes: [],
   },
@@ -965,6 +969,7 @@ const en: Messages = {
       { n: '06', title: 'Updates to this policy' },
       { n: '07', title: 'Push, announcements, and diagnostics (per platform)' },
       { n: '08', title: 'Pen pals' },
+      { n: '09', title: 'Course evaluations' },
     ],
     bodies: {
       intro:
@@ -1007,7 +1012,7 @@ const en: Messages = {
       external:
         'The app may link to external sites (NTUST portals, Moodle, etc.). Those sites have their own privacy policies, and TigerDuck takes no responsibility for their content.',
       thirdParty:
-        'We **do not sell or rent** your personal data to anyone. We only use third-party processors as required by specific features: **Cloudflare** (network proxy and protection for api.tigerduck.app, hosting for this website and the share page, and storage for encrypted backups), **Apple APNs** (Apple push), **Google FCM** (Google Play Android push), **Firebase Analytics** (Google Play, only if you opt in) for aggregate usage analytics, **Google Analytics** on this website, and **GitHub** and **Gravatar**, from which the home page loads contributors\' avatars (see Section 05). Notification content, such as course names, classrooms and homework titles, or an announcement\'s title, summary, source link and publishing office, reaches your device through APNs or FCM. The F-Droid build uses none of APNs, FCM or Firebase and talks only to NTUST services and our own server. The pen pals feature gives the data you choose to share to the classmates you pair with, and a valid invite link shows your student ID and name to whoever holds it (Section 08). We never use your data for advertising or marketing.',
+        'We **do not sell or rent** your personal data to anyone. We only use third-party processors as required by specific features: **Cloudflare** (network proxy and protection for api.tigerduck.app, hosting for this website and the share page, and storage for encrypted backups), **Apple APNs** (Apple push), **Google FCM** (Google Play Android push), **Firebase Analytics** (Google Play, only if you opt in) for aggregate usage analytics, **Google Analytics** on this website, and **GitHub** and **Gravatar**, from which the home page loads contributors\' avatars (see Section 05). In browsers on devices other than Apple\'s, this website loads its fonts from **Google Fonts**, so Google receives your IP address and browser information. Notification content, such as course names, classrooms and homework titles, or an announcement\'s title, summary, source link and publishing office, reaches your device through APNs or FCM. The F-Droid build uses none of APNs, FCM or Firebase and talks only to NTUST services and our own server. The pen pals feature gives the data you choose to share to the classmates you pair with, and a valid invite link shows your student ID and name to whoever holds it (Section 08). We never use your data for advertising or marketing.',
       cookies:
         'The app does not use cookies for tracking. **The Google Play build bundles the Firebase Analytics SDK**, which stays off until you enable analytics in first-time setup or in Settings; the App Store and F-Droid builds contain no analytics SDK. None of the three builds contains a crash-reporting SDK; the App Store and Google Play builds report crash diagnostics themselves, as the Diagnostics paragraphs say. This website (tigerduck.app) uses Google Analytics to count page views and download-button clicks, which sets cookies in your browser, with ad personalization turned off; pages embedded in the apps and shared class table links do not load it. The contributors list on the home page has your browser load each contributor\'s avatar straight from GitHub (github.com); for an account GitHub no longer shows, it loads one from Gravatar (gravatar.com), keyed by a SHA-256 hash of the contributor\'s commit email. Your browser makes these requests, so those services see your IP address.',
       revisions:
@@ -1041,6 +1046,8 @@ const en: Messages = {
         'Once paired, you choose for each pen pal what they can see: **timetable** (on when you pair) is the course numbers on your timetable for each term, with the colors you set, and your pen pal\'s app uses those course numbers to look up the courses from the school; **clubs** (off by default) is the clubs you follow and their colors; **homework** (off by default, and only with the timetable on) is the homework the server fetched from Moodle for you in the courses on your timetable: each assignment\'s ID, term, course number, title, its description as plain text (with images and link addresses removed, though any text visible in the original, including an address written out as text, stays), its due and cut-off times and whether it is done, but not grades, grading status, your notes, Moodle links or extensions, and not assignments you ignored or archived. The timetable and clubs come from what you synced through TigerSync, and homework is shared only while one of your devices has TigerSync on and syncs homework. While either of you has no device with TigerSync and Sync course information on, the pairing is paused: the server stops providing new timetable, club and homework data, but you both still see each other\'s student ID and name in your pen pal lists, and a timetable your pen pal\'s device already downloaded stays there; when you turn off timetable sharing, the timetable on your pen pal\'s device likewise stays.',
         'For each pairing the server keeps both accounts, when you paired and each side\'s sharing switches, until either of you ends the pairing or deletes the account; the nicknames, list groups and order you set for your pen pals sync through TigerSync (Section 01) and are removed when the pairing ends. An invite code is stored only as a hash, with who created it, who asked with it, its state and the related times: a code no one used is deleted when you create a new one, and the rest are deleted by a routine cleanup once they have been expired for 1 day. After a pairing ends, the restore log records its internal ID and the time it ended, so the pairing can be ended again after a restore from backup; invite code records that point to it are deleted by the cleanup above, and a pairing ended by a maintainer also leaves the support records described in Section 01. In the admin portal, maintainers see only whom you are paired with and since when, not nicknames, list groups, order or sharing switches.',
       ],
+      courseEvaluations:
+        'Course evaluations (App Store version 4.2.3 and later): the app fills in and submits evaluations directly with the school\'s system, and your answers never pass through our server. To fill in the captcha for you, the app sends the captcha image, with your sign-in, to our server, where a recognition service we host ourselves reads it. The image is discarded once read. The server keeps only your account and the time of the read, to limit each account to 20 reads in 30 days, and clears records older than 30 days the next time you use it. When the app cannot read an evaluation page (4.2.4 and later), it sends that page\'s content, with your student ID, name and the school session\'s values removed, together with your account, whether it is a midterm or final evaluation, your platform and the app version, to our server so we can correct the reading rules. These are kept for 90 days.',
     },
     footnotes: [],
   },
