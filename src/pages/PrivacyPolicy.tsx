@@ -138,6 +138,7 @@ export function PrivacyPolicy() {
         <p key={i}>{richText(p)}</p>
       ))}
     </>,
+    <p key="courseEvaluations">{richText(messages.bodies.courseEvaluations)}</p>,
   ];
 
   return (
