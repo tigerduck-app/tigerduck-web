@@ -9,7 +9,8 @@
 /download/testflight  https://testflight.apple.com/join/eVt9Gjkw 302
 
 # The guide moved to the wiki. Released apps still open /help/receive-mail/<platform>.
+# No /help/* here: once deployed it wins over /help/receive-mail/*, whatever their order.
 /help                 https://wiki.tigerduck.app/ 302
+/help/                https://wiki.tigerduck.app/ 302
 /help/receive-mail    https://wiki.tigerduck.app/mail 302
 /help/receive-mail/*  https://wiki.tigerduck.app/mail 302
-/help/*               https://wiki.tigerduck.app/ 302
