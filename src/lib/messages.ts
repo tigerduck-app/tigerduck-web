@@ -571,7 +571,7 @@ const zh: Messages = {
       },
       {
         label: '同步課程資訊',
-        body: '你的課表、自訂的課程顏色與名稱、作業清單與完成狀態、假日提醒例外，以及作業到期提醒與即時動態 / 即時更新的設定，會上傳並在你登入的裝置間同步。可以整體關閉，也可以在「同步內容」中逐項選擇。',
+        body: '你的課表（含自訂的課程顏色與名稱）、作業清單與忽略的作業、假日提醒例外，以及作業到期提醒與即時動態 / 即時更新的設定，會上傳並在你登入的裝置間同步。可以整體關閉，也可以在「同步內容」中逐項選擇。',
       },
       {
         label: '接收額外伺服器推播',
@@ -1038,7 +1038,7 @@ const en: Messages = {
       },
       {
         label: 'Sync course information',
-        body: 'Your timetable, custom course colors and names, homework list and completion state, holiday reminder exceptions, and your assignment due reminder and Live Activity / Live Updates settings are uploaded and shared between your signed-in devices. Turn it off as a whole, or choose items one by one under Synced content.',
+        body: 'Your timetable with its custom course colors and names, your homework list and ignored homework, holiday reminder exceptions, and your assignment due reminder and Live Activity / Live Updates settings are uploaded and shared between your signed-in devices. Turn it off as a whole, or choose items one by one under Synced content.',
       },
       {
         label: 'Receive additional server notifications',
