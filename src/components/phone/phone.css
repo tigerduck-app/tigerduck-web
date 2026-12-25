@@ -1,570 +1,285 @@
-/* The interactive TigerDuck app inside the phone frame. Colors follow the app's theme
-   (swift/TigerDuck/UI/Theme), sizes follow iOS's default text styles at 1 point = 1 px. */
-.td-ph-app {
-  --ph-bg: #f2f2f7;
-  --ph-card: #ffffff;
-  --ph-grouped: #ffffff;
-  --ph-text: #000000;
-  --ph-text-2: rgba(0, 0, 0, 0.6);
-  --ph-text-3: rgba(60, 60, 67, 0.3);
-  --ph-sep: rgba(60, 60, 67, 0.18);
-  --ph-fill: rgba(120, 120, 128, 0.12);
-  --ph-fill-2: rgba(120, 120, 128, 0.2);
-  --ph-empty-cell: rgba(0, 0, 0, 0.05);
-  --ph-accent: #007aff;
-  --ph-red: #ff3b30;
-  --ph-red-text: #d70015;
-  --ph-orange: #ff9500;
-  /* Orange and green deep enough for small text on the light page and on their own 16% fills (5:1 and more). */
-  --ph-orange-text: #b03000;
-  --ph-green-text: #1b6b2e;
-  --ph-green: #34c759;
-  --ph-gray: #8e8e93;
-  --ph-glass: rgba(255, 255, 255, 0.66);
-  --ph-glass-strong: rgba(255, 255, 255, 0.82);
-  --ph-glass-edge: rgba(255, 255, 255, 0.9);
-  --ph-glass-shade: rgba(0, 0, 0, 0.06);
-  --ph-lens: rgba(0, 0, 0, 0.07);
-  /* The tab bar's selected pill, opaque: the kit's lens takes its colour, and reads a translucent one as black. */
-  --ph-tab-lens: #e3e3e8;
-  --ph-bar: rgba(242, 242, 247, 0.72);
-  --ph-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.11);
-  --ph-float-shadow: 0 10px 30px rgba(0, 0, 0, 0.14), 0 2px 6px rgba(0, 0, 0, 0.06);
-  --ph-surface-shadow: 0 16px 40px rgba(0, 0, 0, 0.16), 0 2px 8px rgba(0, 0, 0, 0.06);
-  --ph-dim: rgba(0, 0, 0, 0.32);
-  --ph-change: #7c2d12;
-  --ph-assessment: #a8473f;
-  /* TigerDuckTheme.Tint. */
-  --ph-tint-green: #196f3d;
-  --ph-tint-blue: #216794;
-  --ph-tint-yellow: #785f00;
-  --ph-tint-coral: #af3427;
-  --ph-tint-cyan: #1b6984;
-  --ph-tint-teal: #0c6d67;
-  --ph-tint-grey: #576565;
-  --ph-tint-red: #af3427;
-  /* SwiftUI springs as CSS easings (exact samples of spring(response:dampingFraction:), see lib/springs.ts).
-     The app's smoothSpring (0.35, 0.8): 450 ms. */
-  --ph-ease-smooth: linear(0, 0.0473, 0.1576, 0.295, 0.4364, 0.5678, 0.6821, 0.7763, 0.8507, 0.9071, 0.9481, 0.9765, 0.9951, 1.0064, 1.0124, 1.0149, 1.015, 1.0138, 1.0119, 1.0097, 1.0076, 1.0057, 1.0041, 1.0029, 1);
-  /* An iOS 26 menu springing out of its button (0.4, 0.8): 520 ms. */
-  --ph-ease-menu: linear(0, 0.0482, 0.1604, 0.2998, 0.4425, 0.5747, 0.689, 0.7828, 0.8564, 0.9118, 0.9518, 0.9792, 0.997, 1.0075, 1.013, 1.015, 1.0149, 1.0135, 1.0115, 1.0093, 1.0072, 1.0053, 1.0038, 1.0026, 1);
-  /* An action sheet rising (0.42, critically damped): 570 ms, nearly all of it in the first 400. */
-  --ph-ease-dialog: linear(0, 0.05, 0.1595, 0.2885, 0.4155, 0.5301, 0.6285, 0.71, 0.776, 0.8285, 0.8696, 0.9015, 0.9259, 0.9446, 0.9587, 0.9693, 0.9773, 0.9832, 0.9877, 0.9909, 0.9934, 0.9951, 0.9964, 0.9974, 1);
-  --ph-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'PingFang TC', 'Noto Sans TC', system-ui,
-    sans-serif;
-
+/* The place of the interactive phone. The device and its app are the element of simulator.ts, 434 x 900
+   points scaled to fit its column; here are its light, its shadow and what opens it. */
+.td-phone-slot {
+  position: relative;
+  width: min(100%, 340px);
+  aspect-ratio: 434 / 900;
+  margin: 0 auto;
+}
+.td-phone-stage {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  background: var(--ph-bg);
-  color: var(--ph-text);
-  font-family: var(--ph-font);
-  font-size: 17px;
-  line-height: 1.29;
-  letter-spacing: -0.01em;
-  text-align: left;
-  user-select: none;
-  -webkit-user-select: none;
-  -webkit-touch-callout: none;
-  -webkit-tap-highlight-color: transparent;
-  font-feature-settings: normal;
 }
-.td-ph-app--dark {
-  --ph-bg: #000000;
-  --ph-card: #1c1c1e;
-  --ph-grouped: #1c1c1e;
-  --ph-text: #ffffff;
-  --ph-text-2: rgba(255, 255, 255, 0.6);
-  --ph-text-3: rgba(235, 235, 245, 0.3);
-  --ph-sep: rgba(84, 84, 88, 0.55);
-  --ph-fill: rgba(118, 118, 128, 0.24);
-  --ph-fill-2: rgba(118, 118, 128, 0.36);
-  --ph-empty-cell: rgba(255, 255, 255, 0.1);
-  --ph-accent: #0a84ff;
-  --ph-red: #ff453a;
-  --ph-red-text: #ff7a72;
-  --ph-orange: #ff9f0a;
-  --ph-orange-text: #ff9f0a;
-  --ph-green-text: #30d158;
-  --ph-green: #30d158;
-  --ph-glass: rgba(44, 44, 46, 0.6);
-  --ph-glass-strong: rgba(44, 44, 46, 0.86);
-  --ph-glass-edge: rgba(255, 255, 255, 0.16);
-  --ph-glass-shade: rgba(255, 255, 255, 0.04);
-  --ph-lens: rgba(255, 255, 255, 0.12);
-  --ph-tab-lens: #38383b;
-  --ph-bar: rgba(0, 0, 0, 0.66);
-  --ph-card-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
-  --ph-float-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-  --ph-surface-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-  --ph-dim: rgba(0, 0, 0, 0.5);
-  --ph-change: #fdba74;
-  --ph-assessment: #efaaa2;
-  --ph-tint-green: #2ecc71;
-  --ph-tint-blue: #3498db;
-  --ph-tint-yellow: #f7dc6f;
-  --ph-tint-coral: #ff6b6b;
-  --ph-tint-cyan: #45b7d1;
-  --ph-tint-teal: #4ecdc4;
-  --ph-tint-grey: #95a5a6;
-  --ph-tint-red: #e74c3c;
+/* Its button stays below the bar of the page. */
+.td-phone-stage:not(.td-phone-stage--full) {
+  isolation: isolate;
 }
-:where(.td-ph-app) *,
-:where(.td-ph-app) *::before,
-:where(.td-ph-app) *::after {
-  box-sizing: border-box;
+.td-phone-host {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 434 / 900;
+  transform-origin: 0 0;
 }
-:where(.td-ph-app) button {
-  font: inherit;
-  color: inherit;
-  letter-spacing: inherit;
-  background: none;
-  border: 0;
-  padding: 0;
-  margin: 0;
-  cursor: pointer;
-  text-align: inherit;
-}
-:where(.td-ph-app) :focus-visible {
-  outline: 2px solid var(--ph-accent);
-  outline-offset: 2px;
-}
-:where(.td-ph-app) :where(p, h1, h2, h3, ul, ol, dl) {
-  margin: 0;
-}
-/* An SF Symbol (ui/Icon.tsx), filled with the text colour. */
-.td-ph-icon {
-  display: inline-block;
-  flex: none;
-  overflow: visible;
-}
-
-/* ---------- Stage, status bar, home indicator ---------- */
-.td-ph-stage {
+/* The body of the device, without its keys. */
+.td-phone-device {
   position: absolute;
-  inset: 0;
-  overflow: hidden;
-  background: var(--ph-bg);
-  transform-origin: 50% 0;
-}
-.td-ph-statusbar {
-  position: absolute;
-  z-index: 40;
   top: 0;
-  left: 0;
-  right: 0;
-  height: 58px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 4px 0 0;
-  pointer-events: none;
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+  left: calc(3px * var(--td-phone-scale, 0.78));
+  width: 428px;
+  height: 900px;
+  transform: scale(var(--td-phone-scale, 0.78));
+  transform-origin: 0 0;
+  border-radius: 70px;
+  background: linear-gradient(145deg, #6d7078, #3b3e44 50%, #5d6068);
+  box-shadow:
+    0 40px 80px -20px rgba(15, 20, 30, 0.35),
+    0 18px 36px -18px rgba(15, 20, 30, 0.3);
 }
-.td-ph-statusbar > * {
-  width: 139px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-}
-.td-ph-statusbar time {
-  padding-left: 14px;
-  font-variant-numeric: tabular-nums;
-}
-.td-ph-statusbar svg {
-  display: block;
-}
-.td-ph-home-indicator {
+/* The black glass border between the metal band and the display. */
+.td-phone-glass {
   position: absolute;
-  z-index: 40;
-  left: 50%;
-  bottom: 8px;
-  width: 140px;
-  height: 5px;
-  margin-left: -70px;
-  border-radius: 3px;
-  background: var(--ph-text);
-  pointer-events: none;
+  inset: 4px;
+  border-radius: 66px;
+  background: #050506;
+}
+.td-phone-picture {
+  position: absolute;
+  inset: 13px;
+  width: 402px;
+  height: 874px;
+  border-radius: 57px;
+}
+.td-phone-island {
+  position: absolute;
+  top: 24px;
+  left: 152px;
+  width: 124px;
+  height: 36px;
+  border-radius: 18px;
+  background: #000;
+}
+.td-phone-app {
+  display: block;
+  position: relative;
+  aspect-ratio: 434 / 900;
+}
+@media (max-width: 768px) {
+  .td-phone-slot {
+    width: min(100%, 300px);
+  }
 }
 
-/* ---------- Tabs and navigation stack ---------- */
-.td-ph-tab {
+/* Narrow screens: a preview the page scrolls over; the whole frame is the button that opens it. */
+.td-phone-open {
   position: absolute;
   inset: 0;
+  z-index: 60;
+  padding: 0;
+  border: 0;
+  border-radius: 16.4%/7.8%;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
-.td-ph-tab[hidden] {
-  display: block;
-  visibility: hidden;
-  /* Off screen as well: the glass engine leaves alone what is not on screen. */
-  translate: -300% 0;
+.td-phone-open:active {
+  transform: scale(0.97);
 }
-.td-ph-nav {
+.td-phone-open:focus-visible {
+  outline: 3px solid var(--td-blue);
+  outline-offset: 4px;
+}
+.td-phone-open-badge {
   position: absolute;
-  inset: 0;
-  overflow: hidden;
+  right: -10px;
+  bottom: 12%;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(20, 22, 26, 0.55);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.35), 0 8px 20px rgba(0, 0, 0, 0.25);
+  animation: tdPhoneBadge 2.8s ease-in-out 1.2s infinite;
 }
-.td-ph-navpage {
-  position: absolute;
-  inset: 0;
-  background: var(--ph-bg);
-  will-change: transform;
+.td-phone-open-badge svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+@keyframes tdPhoneBadge {
+  0%,
+  70%,
+  100% {
+    transform: scale(1);
+  }
+  80% {
+    transform: scale(1.12);
+  }
+}
+
+/* Full screen: the stage owns the viewport and the phone fits under the close button. */
+.td-phone-stage--full {
+  position: fixed;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 12px 12px;
+  overscroll-behavior: contain;
   outline: none;
 }
-.td-ph-navpage--top {
-  box-shadow: -10px 0 30px rgba(0, 0, 0, 0.12);
-}
-.td-ph-navpage[data-hidden] {
-  visibility: hidden;
-  translate: -300% 0;
-}
-.td-ph-navdim {
+.td-phone-stage--full::before {
+  content: '';
   position: absolute;
   inset: 0;
-  background: #000;
+  background: color-mix(in srgb, var(--td-bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  backdrop-filter: blur(20px) saturate(140%);
+  animation: tdPhoneFade 0.3s ease-out;
+}
+.td-phone-stage--full .td-phone-host {
+  flex: none;
+  width: min(100%, calc((100vh - 72px) * 434 / 900));
+  width: min(100%, calc((100dvh - 72px) * 434 / 900));
+}
+.td-phone-close {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: var(--td-text);
+  background: color-mix(in srgb, var(--td-text) 10%, transparent);
+  cursor: pointer;
+  animation: tdPhoneFade 0.3s ease-out;
+}
+.td-phone-close svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.td-phone-close:focus-visible {
+  outline: 3px solid var(--td-blue);
+  outline-offset: 2px;
+}
+.td-phone-stage--closing::before,
+.td-phone-stage--closing .td-phone-close {
+  opacity: 0;
+  transition: opacity 0.3s ease-in;
+}
+@keyframes tdPhoneFade {
+  from {
+    opacity: 0;
+  }
+}
+/* The first-visit hint: a light running round the frame, and one touch that taps and swipes. */
+.td-phone-ring {
+  position: absolute;
+  inset: -9px;
+  overflow: hidden;
+  border-radius: 79px;
+  padding: 5px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.4s ease-out;
   pointer-events: none;
 }
-
-/* ---------- Page: scroller, bar, titles ---------- */
-.td-ph-page {
+/* Painted once and turned as a layer: a gradient whose angle moves is painted again in every frame, and the wide glow with it. */
+.td-phone-ring::before {
+  content: '';
   position: absolute;
-  inset: 0;
-}
-.td-ph-scroller {
-  position: absolute;
-  inset: 0;
-  overflow-y: auto;
-  overflow-x: hidden;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
-  scrollbar-width: none;
-}
-.td-ph-scroller::-webkit-scrollbar {
-  display: none;
-}
-.td-ph-content {
-  min-height: 100%;
-  padding-top: 122px;
-  padding-bottom: 120px;
+  /* As wide as the ring from corner to corner. */
+  width: 1022px;
+  height: 1022px;
+  top: calc(50% - 511px);
+  left: calc(50% - 511px);
+  background: conic-gradient(
+    rgba(255, 204, 0, 0.4) 0 55%,
+    var(--td-yellow) 75%,
+    #fff6c4 84%,
+    rgba(255, 204, 0, 0.4) 95%
+  );
+  animation: tdPhoneHintSpin 2.4s linear infinite paused;
   will-change: transform;
 }
-/* A title row starts the content where the bar's row is, and the rest follows where it would. */
-.td-ph-page--row .td-ph-content {
-  padding-top: 70px;
+.td-phone-device--hint .td-phone-ring {
+  opacity: var(--td-hint-strength);
 }
-.td-ph-title-row {
-  height: 52px;
-  padding: 0 16px 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.td-phone-device--hint .td-phone-ring::before {
+  animation-play-state: running;
 }
-.td-ph-title-row--after-back {
-  padding-left: 68px;
-}
-.td-ph-page--sheet .td-ph-content {
-  padding-top: 64px;
-  padding-bottom: 40px;
-}
-/* One row for every page's title and controls, centred 92 points down as the app's title bars. */
-.td-ph-bar {
-  position: absolute;
-  z-index: 5;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 118px;
-  padding: 70px 16px 4px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  pointer-events: none;
-}
-.td-ph-page--sheet .td-ph-bar {
-  height: 62px;
-  padding-top: 10px;
-  padding-bottom: 0;
-}
-.td-ph-bar > * {
-  pointer-events: auto;
-}
-.td-ph-bar-bg {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: var(--ph-bar);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-mask-image: linear-gradient(#000 72%, transparent);
-  mask-image: linear-gradient(#000 72%, transparent);
-}
-.td-ph-bar-title {
-  position: absolute;
-  left: 76px;
-  right: 76px;
-  bottom: 4px;
-  line-height: 44px;
-  text-align: center;
-  font-size: 17px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  pointer-events: none;
-}
-.td-ph-bar-heading {
-  min-width: 0;
-  font-size: 22px;
-  font-weight: 700;
-  line-height: 28px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.td-ph-bar-spacer {
-  flex: 1;
-}
-.td-ph-bar-tools {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.td-ph-large-title {
-  padding: 0 16px 8px;
-  font-size: 34px;
-  line-height: 41px;
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  transform-origin: 0 50%;
-  overflow-wrap: anywhere;
-}
-.td-ph-refresh {
-  position: absolute;
-  left: 50%;
-  top: 122px;
-  width: 30px;
-  height: 30px;
-  margin: 0 0 0 -15px;
-  pointer-events: none;
-  color: var(--ph-gray);
-}
-.td-ph-page--row .td-ph-refresh {
-  top: 70px;
-}
-.td-ph-refresh span {
-  position: absolute;
-  left: 13.5px;
-  top: 2px;
-  width: 3px;
-  height: 8px;
-  border-radius: 2px;
-  background: currentColor;
-  transform-origin: 1.5px 13px;
-}
-.td-ph-refresh--spinning {
-  animation: td-ph-spin 0.9s steps(8) infinite;
-}
-@keyframes td-ph-spin {
+@keyframes tdPhoneHintSpin {
   to {
     transform: rotate(360deg);
   }
 }
-
-/* ---------- Sheets ---------- */
-.td-ph-backdrop {
+/* Yellow light from the frame, spilling over the page; a shadow adds no scrollable overflow. */
+.td-phone-glow {
   position: absolute;
-  z-index: 30;
   inset: 0;
-  background: var(--ph-dim);
-}
-.td-ph-sheet {
-  position: absolute;
-  z-index: 31;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 810px;
-  overflow: hidden;
-  /* The look until the glass draws (and without WebGL2): the same frost in CSS. */
-  background: var(--ph-glass-strong);
-  -webkit-backdrop-filter: blur(30px) saturate(180%);
-  backdrop-filter: blur(30px) saturate(180%);
-  box-shadow: 0 -2px 30px rgba(0, 0, 0, 0.18);
-  will-change: transform;
-}
-/* The opaque background the sheet takes on as it grows to the large detent. */
-.td-ph-sheet-fill {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  border-radius: inherit;
-  background: var(--ph-bg);
+  border-radius: calc(70px * var(--td-phone-scale, 0.78));
+  box-shadow:
+    0 0 40px 10px rgba(255, 204, 0, 0.55),
+    0 0 160px 60px rgba(255, 204, 0, 0.3),
+    0 0 480px 200px rgba(255, 204, 0, 0.16);
+  opacity: 0;
+  transition: opacity 0.6s ease-out;
+  will-change: opacity;
   pointer-events: none;
 }
-/* Pages in a sheet show its glass; one being pushed or popped carries its own background. */
-.td-ph-sheet .td-ph-navpage {
-  background: transparent;
+.td-phone-glow--on {
+  opacity: var(--td-hint-strength);
 }
-.td-ph-sheet .td-ph-navpage--top {
-  background: var(--ph-bg);
-}
-.td-ph-sheet-grabber {
+.td-phone-hint {
   position: absolute;
-  z-index: 8;
-  top: 0;
+  inset: 0;
+  z-index: 61;
+  pointer-events: none;
+}
+.td-phone-hint-dot,
+.td-phone-hint-ripple {
+  position: absolute;
   left: 0;
-  right: 0;
-  height: 22px;
-  touch-action: none;
-  cursor: grab;
+  top: 0;
+  width: calc(48px * var(--td-phone-scale, 0.78));
+  height: calc(48px * var(--td-phone-scale, 0.78));
+  margin: calc(-24px * var(--td-phone-scale, 0.78)) 0 0 calc(-24px * var(--td-phone-scale, 0.78));
+  border-radius: 50%;
+  border: 2px solid rgba(18, 22, 30, 0.38);
+  opacity: 0;
 }
-.td-ph-sheet-grabber::after {
-  content: '';
+.td-phone-hint-dot {
+  background: rgba(255, 255, 255, 0.6);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+.td-phone-hint-trail {
   position: absolute;
-  top: 6px;
-  left: 50%;
-  width: 36px;
-  height: 5px;
-  margin-left: -18px;
-  border-radius: 3px;
-  background: var(--ph-fill-2);
+  height: calc(44px * var(--td-phone-scale, 0.78));
+  margin-top: calc(-22px * var(--td-phone-scale, 0.78));
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(18, 22, 30, 0), rgba(18, 22, 30, 0.16));
+  transform: scaleX(0);
+  transform-origin: right center;
 }
 
-/* ---------- Menus ---------- */
-.td-ph-menu-layer {
-  position: absolute;
-  z-index: 35;
-  inset: 0;
-}
-.td-ph-menu {
-  position: absolute;
-  min-width: 230px;
-  max-width: 290px;
-  padding: 8px 0;
-  border-radius: 26px;
-  /* It grows from its control by a transform from its top left (ui/Menu.tsx). */
-  transform-origin: 0 0;
-}
-.td-ph-menu hr {
-  border: 0;
-  height: 0.5px;
-  margin: 6px 20px;
-  background: var(--ph-sep);
-}
-.td-ph-menu-item {
-  width: 100%;
-  min-height: 44px;
-  padding: 10px 20px 10px 18px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 17px;
-}
-.td-ph-menu-item:hover,
-.td-ph-menu-item:focus-visible {
-  background: var(--ph-fill);
-  outline: none;
-}
-.td-ph-menu-item > .td-ph-icon {
-  font-size: 19px;
-}
-.td-ph-menu-item > .td-ph-check {
-  flex: none;
-  width: 19px;
-  font-size: 15px;
-}
-.td-ph-menu-item > span:not(.td-ph-icon, .td-ph-check) {
-  flex: 1;
-  text-align: start;
-  overflow-wrap: anywhere;
-}
-.td-ph-menu-item--destructive {
-  color: var(--ph-red);
-}
-
-.td-ph-confirm-background {
-  display: contents;
-}
-
-.td-ph-confirm-layer {
-  position: absolute;
-  z-index: 40;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 0 10px 28px;
-  background: var(--ph-dim);
-  animation: td-ph-dim-in 0.35s ease-out;
-}
-.td-ph-confirm-layer--closing {
-  animation: td-ph-dim-out 0.25s ease-in forwards;
-}
-.td-ph-confirm {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  outline: none;
-  animation: td-ph-confirm-in 570ms var(--ph-ease-dialog);
-}
-.td-ph-confirm-layer--closing .td-ph-confirm {
-  animation: td-ph-confirm-out 0.25s cubic-bezier(0.4, 0, 0.7, 0.2) forwards;
-}
-.td-ph-confirm-group {
-  border-radius: 28px;
-}
-.td-ph-confirm-head {
-  margin: 0;
-  padding: 16px 20px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  text-align: center;
-  font-size: 13px;
-  color: var(--ph-text-2);
-  border-bottom: 0.5px solid var(--ph-sep);
-}
-.td-ph-confirm-head b {
-  font-weight: 600;
-}
-.td-ph-confirm-action {
-  display: block;
-  width: 100%;
-  text-align: center;
-  min-height: 56px;
-  font-size: 18px;
-  color: var(--ph-accent);
-}
-.td-ph-confirm-action:focus-visible {
-  background: var(--ph-fill);
-  outline: none;
-}
-.td-ph-confirm-action--destructive {
-  color: var(--ph-red);
-}
-.td-ph-confirm-cancel {
-  font-weight: 600;
-}
-@keyframes td-ph-dim-in {
-  from {
-    background-color: transparent;
+@media (prefers-reduced-motion: reduce) {
+  .td-phone-open-badge {
+    animation: none;
   }
-}
-@keyframes td-ph-dim-out {
-  to {
-    background-color: transparent;
-  }
-}
-@keyframes td-ph-confirm-in {
-  from {
-    transform: translateY(calc(100% + 28px));
-  }
-}
-@keyframes td-ph-confirm-out {
-  to {
-    transform: translateY(calc(100% + 28px));
+  .td-phone-ring {
+    display: none;
   }
 }

@@ -1,7 +1,7 @@
 import { Link } from '@/components/Link';
 import { PlatformCTA } from '@/components/PlatformCTA';
 import { trackEvent } from '@/lib/analytics';
-import { PhoneHero } from '@/components/phone/PhoneHero';
+import { Phone } from '@/components/phone/Phone';
 import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';
 
@@ -46,7 +46,7 @@ export function HeroB() {
         </div>
 
         <div className="td-hero-visual">
-          <PhoneHero />
+          <Phone label={messages.phoneAriaLabel} hint />
         </div>
       </div>
     </section>
