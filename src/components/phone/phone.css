@@ -182,39 +182,46 @@
   }
 }
 /* The first-visit hint: a light running round the frame, and one touch that taps and swipes. */
-@property --td-hint-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 0deg;
-}
-.td-phone-device::after {
-  content: '';
+.td-phone-ring {
   position: absolute;
   inset: -9px;
+  overflow: hidden;
   border-radius: 79px;
   padding: 5px;
-  background: conic-gradient(
-    from var(--td-hint-angle),
-    rgba(255, 204, 0, 0.4) 0 55%,
-    var(--td-yellow) 75%,
-    #fff6c4 84%,
-    rgba(255, 204, 0, 0.4) 95%
-  );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   opacity: 0;
   transition: opacity 0.4s ease-out;
-  animation: tdPhoneHintSpin 2.4s linear infinite paused;
   pointer-events: none;
 }
-.td-phone-device--hint::after {
+/* Painted once and turned as a layer: a gradient whose angle moves is painted again in every frame, and the wide glow with it. */
+.td-phone-ring::before {
+  content: '';
+  position: absolute;
+  /* As wide as the ring from corner to corner. */
+  width: 1022px;
+  height: 1022px;
+  top: calc(50% - 511px);
+  left: calc(50% - 511px);
+  background: conic-gradient(
+    rgba(255, 204, 0, 0.4) 0 55%,
+    var(--td-yellow) 75%,
+    #fff6c4 84%,
+    rgba(255, 204, 0, 0.4) 95%
+  );
+  animation: tdPhoneHintSpin 2.4s linear infinite paused;
+  will-change: transform;
+}
+.td-phone-device--hint .td-phone-ring {
   opacity: var(--td-hint-strength);
+}
+.td-phone-device--hint .td-phone-ring::before {
   animation-play-state: running;
 }
 @keyframes tdPhoneHintSpin {
   to {
-    --td-hint-angle: 360deg;
+    transform: rotate(360deg);
   }
 }
 /* Yellow light from the frame, spilling over the page; a shadow adds no scrollable overflow. */
@@ -228,6 +235,7 @@
     0 0 480px 200px rgba(255, 204, 0, 0.16);
   opacity: 0;
   transition: opacity 0.6s ease-out;
+  will-change: opacity;
   pointer-events: none;
 }
 .td-phone-glow--on {
@@ -271,7 +279,7 @@
   .td-phone-open-badge {
     animation: none;
   }
-  .td-phone-device::after {
+  .td-phone-ring {
     display: none;
   }
 }

@@ -232,6 +232,7 @@ export function Phone({ screen = 'home', label, hint = false }: { screen?: strin
             {/* Asked for so that the sweep may read it. */}
             <img className="td-phone-picture" src={pictureOf(screen, locale, theme)} crossOrigin="anonymous" alt="" loading={hint ? 'eager' : 'lazy'} decoding="async" />
             <span className="td-phone-island" />
+            {hint ? <span className="td-phone-ring" aria-hidden="true" /> : null}
           </div>
           <tigerduck-simulator
             ref={phoneRef}
