@@ -43,10 +43,9 @@ src/
 │   ├── Footer.tsx
 │   ├── PlatformCTA.tsx        # iOS/Android/Desktop-aware download buttons
 │   ├── hero/
-│   │   ├── HeroB.tsx
-│   │   └── HeroPhonePlaceholder.tsx
+│   │   └── HeroB.tsx
 │   ├── sections/              # Why, Features, Tech, Roadmap, CTA
-│   └── phone/                 # Phone-frame mock screens for Features carousel
+│   └── phone/                 # Places the app's simulator (tigerduck-app/web-simulator)
 ├── hooks/useReveal.ts         # IntersectionObserver-based reveal
 └── lib/
     ├── constants.ts           # store URLs, repo URLs

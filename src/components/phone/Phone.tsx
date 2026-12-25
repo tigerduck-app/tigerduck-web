@@ -6,7 +6,7 @@ import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';
 import { PhoneHint } from './PhoneHint';
 import { DEVICE, loadSimulator, pictureOf, type SimulatorElement } from './simulator';
-import './phone-frame.css';
+import './phone.css';
 
 /** Below this width the 300px frame is over half the viewport, so most swipes would land on it. */
 const PREVIEW_QUERY = '(max-width: 600px)';
