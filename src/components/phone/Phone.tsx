@@ -91,7 +91,9 @@ export function Phone({ screen = 'home', label, hint = false }: { screen?: strin
   const preview = narrow && !full;
   // The hint runs until the visitor first touches, clicks, scrolls, types on or focuses the phone.
   const [hinting, setHinting] = useState(hint);
-  const showHint = hinting && !full;
+  // Its light would go on turning, frame after frame, with the phone scrolled away.
+  const [inView, setInView] = useState(false);
+  const showHint = hinting && !full && inView;
 
   // Read once, as the element is put on the page.
   const [loading] = useState<'tap' | 'visible'>(narrow ? 'tap' : 'visible');
@@ -123,6 +125,13 @@ export function Phone({ screen = 'home', label, hint = false }: { screen?: strin
       events.forEach((name) => slot.removeEventListener(name, stop, { capture: true }));
       slot.removeEventListener('touched', stop, { capture: true });
     };
+  }, [hinting]);
+
+  useEffect(() => {
+    if (!hinting) return;
+    const observer = new IntersectionObserver((entries) => setInView(entries[entries.length - 1].isIntersecting));
+    observer.observe(slotRef.current!);
+    return () => observer.disconnect();
   }, [hinting]);
 
   useLayoutEffect(() => {
