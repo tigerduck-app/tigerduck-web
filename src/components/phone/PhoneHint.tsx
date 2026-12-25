@@ -1,4 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react';
+import { DEVICE, SCREEN } from './simulator';
 
 interface Point {
   x: number;
@@ -11,22 +12,19 @@ const START_DELAY_MS = 400;
 const REPEAT_GAP_MS = 1200;
 /** The share of the phone, or of a viewport shorter than it, that must be on screen to play. */
 const SHOWN_RATIO = 0.6;
-const TARGET_POLL_MS = 150;
-const TARGET_POLL_LIMIT = 40;
 const EASE = 'cubic-bezier(0.45, 0.05, 0.3, 1)';
 
-/** An element's box on the page, for one inside the phone's frame too (its document is scaled with the device). */
-function boxOf(element: Element): DOMRect {
-  const box = element.getBoundingClientRect();
-  const frame = element.ownerDocument.defaultView?.frameElement;
-  if (!(frame instanceof HTMLIFrameElement) || element.ownerDocument === document) return box;
-  const outer = frame.getBoundingClientRect();
-  const scale = frame.offsetWidth ? outer.width / frame.offsetWidth : 1;
-  return new DOMRect(outer.left + box.left * scale, outer.top + box.top * scale, box.width * scale, box.height * scale);
+/** On Home, in points of the phone's screen: the Class Table tab, and a swipe across the first assignment. */
+const TAB = { x: 132, y: 822 };
+const SWIPE = { from: { x: 330, y: 460 }, to: { x: 145, y: 460 } };
+
+function onPhone({ x, y }: Point, host: DOMRect): Point {
+  const scale = host.width / DEVICE.width;
+  return { x: (SCREEN.x + x) * scale, y: (SCREEN.y + y) * scale };
 }
 
 function centre(element: Element, host: DOMRect): Point {
-  const box = boxOf(element);
+  const box = element.getBoundingClientRect();
   return { x: box.left + box.width / 2 - host.left, y: box.top + box.height / 2 - host.top };
 }
 
@@ -34,18 +32,18 @@ function at(point: Point, scale: number): string {
   return `translate(${point.x}px, ${point.y}px) scale(${scale})`;
 }
 
-/** A tap on `target`, then, when there is a row, a swipe across it, as Simulator draws a touch. */
-function play(layer: HTMLElement, host: HTMLElement, target: Element, row: Element | null): Animation[] {
+/** A tap on `button`, or without one on a tab and then a swipe across a row, as Simulator draws a touch. */
+function play(layer: HTMLElement, host: HTMLElement, button: Element | null): Animation[] {
   const dot = layer.querySelector<HTMLElement>('.td-phone-hint-dot')!;
   const ripple = layer.querySelector<HTMLElement>('.td-phone-hint-ripple')!;
   const trail = layer.querySelector<HTMLElement>('.td-phone-hint-trail')!;
   const box = host.getBoundingClientRect();
   const start = { x: box.width / 2, y: box.height * 0.62 };
-  const tap = centre(target, box);
+  const tap = button ? centre(button, box) : onPhone(TAB, box);
   ripple.style.left = `${tap.x}px`;
   ripple.style.top = `${tap.y}px`;
 
-  if (!row) {
+  if (button) {
     return [
       dot.animate(
         [
@@ -71,9 +69,8 @@ function play(layer: HTMLElement, host: HTMLElement, target: Element, row: Eleme
     ];
   }
 
-  const rowBox = boxOf(row);
-  const from = { x: rowBox.right - rowBox.width * 0.15 - box.left, y: rowBox.top + rowBox.height / 2 - box.top };
-  const to = { x: from.x - rowBox.width * 0.5, y: from.y };
+  const from = onPhone(SWIPE.from, box);
+  const to = onPhone(SWIPE.to, box);
   trail.style.left = `${to.x}px`;
   trail.style.top = `${to.y}px`;
   trail.style.width = `${from.x - to.x}px`;
@@ -123,12 +120,10 @@ function play(layer: HTMLElement, host: HTMLElement, target: Element, row: Eleme
  */
 export function PhoneHint({
   hostRef,
-  frameRef,
   preview,
   active,
 }: {
   hostRef: RefObject<HTMLDivElement | null>;
-  frameRef: RefObject<HTMLIFrameElement | null>;
   preview: boolean;
   active: boolean;
 }) {
@@ -142,7 +137,6 @@ export function PhoneHint({
 
     let animations: Animation[] = [];
     let timer = 0;
-    let tries = 0;
     let shown = false;
     let pending = false;
     const schedule = (delay: number) => {
@@ -150,22 +144,8 @@ export function PhoneHint({
       pending = true;
       timer = window.setTimeout(attempt, delay);
     };
-    const find = () => {
-      if (preview) return { target: host.querySelector('.td-phone-open-badge'), row: null };
-      const app = frameRef.current?.contentDocument;
-      if (!app) return { target: null, row: null };
-      const target = app.querySelectorAll('.td-ph-tabbar [role="tab"]')[1] ?? null;
-      const row = app.querySelector('.td-ph-tab:not([hidden]) .td-ph-swipe-face');
-      return { target, row };
-    };
     const attempt = () => {
-      const { target, row } = find();
-      if (!target) {
-        if (++tries < TARGET_POLL_LIMIT) timer = window.setTimeout(attempt, TARGET_POLL_MS);
-        else pending = false;
-        return;
-      }
-      animations = play(layer, host, target, row);
+      animations = play(layer, host, preview ? host.querySelector('.td-phone-open-badge') : null);
       // A cancelled animation rejects `finished`, which ends the loop.
       Promise.all(animations.map((animation) => animation.finished)).then(
         () => {
@@ -191,7 +171,7 @@ export function PhoneHint({
       window.clearTimeout(timer);
       animations.forEach((animation) => animation.cancel());
     };
-  }, [hostRef, frameRef, preview, active]);
+  }, [hostRef, preview, active]);
 
   return (
     <div ref={layerRef} className="td-phone-hint" aria-hidden="true">

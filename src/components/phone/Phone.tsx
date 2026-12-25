@@ -5,10 +5,9 @@ import closeIcon from '@phosphor-icons/core/assets/bold/x-bold.svg?raw';
 import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';
 import { PhoneHint } from './PhoneHint';
-import { PHONE_MESSAGE, phoneUrl, type PhoneMessage } from './frame';
+import { DEVICE, loadSimulator, pictureOf, type SimulatorElement } from './simulator';
 import './phone-frame.css';
 
-const DEVICE_WIDTH = 428;
 /** Below this width the 300px frame is over half the viewport, so most swipes would land on it. */
 const PREVIEW_QUERY = '(max-width: 600px)';
 const HISTORY_KEY = 'tdPhone';
@@ -73,55 +72,63 @@ function morph(host: HTMLElement, other: DOMRect, reverse: boolean): Animation {
 }
 
 /**
- * The device frame; the app inside it loads after the page's first paint. On narrow screens the
- * frame is a preview the page scrolls over, and a tap opens it full screen.
+ * The TigerDuck app in a device frame, open on `screen`; it goes to another one when that changes.
+ * On narrow screens it is a picture the page scrolls over, and a tap opens it full screen and runs
+ * the app. `hint` shows a visitor that it can be touched.
  */
-export function PhoneHero() {
+export function Phone({ screen = 'home', label, hint = false }: { screen?: string; label: string; hint?: boolean }) {
   const { locale } = useLocale();
   const messages = tFor(locale).hero;
-  const dark = useSiteIsDark();
+  const theme = useSiteIsDark() ? 'dark' : 'light';
   const slotRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<HTMLIFrameElement>(null);
-  // The phone's page loads after the hero's first paint, with the language and theme of that moment;
-  // later changes reach it as messages, so it never reloads.
-  const [src, setSrc] = useState<string | null>(null);
-  const [frameWindow, setFrameWindow] = useState<Window | null>(null);
+  const phoneRef = useRef<SimulatorElement>(null);
+  const [ready, setReady] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
-  const screenRef = useRef<HTMLDivElement>(null);
   const openRef = useRef<HTMLButtonElement>(null);
   const narrow = useMatches(PREVIEW_QUERY);
   const [full, setFull] = useState(false);
   const preview = narrow && !full;
   // The hint runs until the visitor first touches, clicks, scrolls, types on or focuses the phone.
-  const [hinting, setHinting] = useState(true);
+  const [hinting, setHinting] = useState(hint);
   const showHint = hinting && !full;
 
-  useEffect(() => {
-    // Only the first state goes into the URL.
-    setSrc(phoneUrl({ locale, dark }));
-  }, []);
+  // Read once, as the element is put on the page.
+  const [loading] = useState<'tap' | 'visible'>(narrow ? 'tap' : 'visible');
+  const wasPreview = useRef(preview);
 
   useEffect(() => {
-    const message: PhoneMessage = { type: PHONE_MESSAGE, locale, dark };
-    frameWindow?.postMessage(message, location.origin);
-  }, [frameWindow, locale, dark]);
+    void loadSimulator().catch(() => {});
+    const phone = phoneRef.current!;
+    const onReady = () => setReady(true);
+    phone.addEventListener('ready', onReady);
+    return () => phone.removeEventListener('ready', onReady);
+  }, []);
+
+  // The picture of a narrow screen becomes the app once it is opened, or the page has room for it.
+  useEffect(() => {
+    if (wasPreview.current && !preview) void loadSimulator().then(() => phoneRef.current?.start(), () => {});
+    wasPreview.current = preview;
+  }, [preview]);
 
   useEffect(() => {
     const slot = slotRef.current;
     if (!slot || !hinting) return;
     const stop = () => setHinting(false);
+    // What happens in the phone stays in its own document, which tells of its first use.
     const events = ['pointerdown', 'wheel', 'keydown', 'focusin'] as const;
-    // What happens in the phone stays in its own document: its window is listened to as well.
-    const targets: (HTMLElement | Window)[] = frameWindow ? [slot, frameWindow] : [slot];
-    targets.forEach((target) => events.forEach((name) => target.addEventListener(name, stop, { capture: true, passive: true })));
-    return () => targets.forEach((target) => events.forEach((name) => target.removeEventListener(name, stop, { capture: true })));
-  }, [hinting, frameWindow]);
+    events.forEach((name) => slot.addEventListener(name, stop, { capture: true, passive: true }));
+    slot.addEventListener('touched', stop, { capture: true });
+    return () => {
+      events.forEach((name) => slot.removeEventListener(name, stop, { capture: true }));
+      slot.removeEventListener('touched', stop, { capture: true });
+    };
+  }, [hinting]);
 
   useLayoutEffect(() => {
     const host = hostRef.current;
     if (!host) return;
-    const fit = () => host.style.setProperty('--td-phone-scale', String(host.clientWidth / DEVICE_WIDTH));
+    const fit = () => host.style.setProperty('--td-phone-scale', String(host.clientWidth / DEVICE.width));
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(host);
@@ -129,7 +136,7 @@ export function PhoneHero() {
   }, []);
 
   useLayoutEffect(() => {
-    if (screenRef.current) screenRef.current.inert = preview;
+    if (phoneRef.current) phoneRef.current.inert = preview;
   }, [preview]);
 
   // Shrinks the phone back into its slot; every way of closing ends here.
@@ -190,49 +197,44 @@ export function PhoneHero() {
     };
   }, [full]);
 
-  // Escape pressed in the phone's own document closes the full-screen phone too, once the app passed on it.
+  // Escape pressed in the phone closes the full-screen phone too, once the app passed on it.
   useEffect(() => {
-    if (!full || !frameWindow) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !event.defaultPrevented) close();
-    };
-    frameWindow.addEventListener('keydown', onKeyDown);
-    return () => frameWindow.removeEventListener('keydown', onKeyDown);
-  }, [full, frameWindow]);
+    const phone = phoneRef.current;
+    if (!full || !phone) return;
+    phone.addEventListener('escape', close);
+    return () => phone.removeEventListener('escape', close);
+  }, [full]);
 
   return (
-    <div ref={slotRef} className="td-phone-slot" role="region" aria-label={messages.phoneAriaLabel}>
+    <div ref={slotRef} className="td-phone-slot" role="region" aria-label={label}>
       <div
         ref={stageRef}
         className={full ? 'td-phone-stage td-phone-stage--full' : 'td-phone-stage'}
         role={full ? 'dialog' : undefined}
         aria-modal={full ? true : undefined}
-        aria-label={full ? messages.phoneAriaLabel : undefined}
+        aria-label={full ? label : undefined}
         tabIndex={full ? -1 : undefined}
       >
-        <div ref={hostRef} className="td-phone-host" style={{ '--td-phone-scale': 0.79 } as CSSProperties}>
+        <div ref={hostRef} className="td-phone-host" style={{ '--td-phone-scale': 0.78 } as CSSProperties}>
           <span className={showHint ? 'td-phone-glow td-phone-glow--on' : 'td-phone-glow'} aria-hidden="true" />
+          {/* Seen until the app stands over it, and by the sweep of a link (lib/linkSweep.ts), which cannot look into the app. */}
           <div className={showHint ? 'td-phone-device td-phone-device--hint' : 'td-phone-device'}>
-            <span className="td-phone-key td-phone-key--action" />
-            <span className="td-phone-key td-phone-key--up" />
-            <span className="td-phone-key td-phone-key--down" />
-            <span className="td-phone-key td-phone-key--power" />
-            <span className="td-phone-key td-phone-key--camera" />
-            <div ref={screenRef} className="td-phone-screen">
-              <div className="td-phone-boot" />
-              {src ? (
-                <iframe
-                  ref={frameRef}
-                  className="td-phone-frame"
-                  src={src}
-                  title={messages.phoneAriaLabel}
-                  onLoad={() => setFrameWindow(frameRef.current?.contentWindow ?? null)}
-                />
-              ) : null}
-              <div className="td-phone-island" />
-            </div>
+            <span className="td-phone-glass" />
+            {/* Asked for so that the sweep may read it. */}
+            <img className="td-phone-picture" src={pictureOf(screen, locale, theme)} crossOrigin="anonymous" alt="" loading={hint ? 'eager' : 'lazy'} decoding="async" />
+            <span className="td-phone-island" />
           </div>
-          <PhoneHint hostRef={hostRef} frameRef={frameRef} preview={preview} active={showHint && frameWindow !== null} />
+          <tigerduck-simulator
+            ref={phoneRef}
+            className="td-phone-app"
+            platform="ios"
+            screen={screen}
+            lang={locale}
+            theme={theme}
+            loading={loading}
+            label={label}
+          />
+          {hint ? <PhoneHint hostRef={hostRef} preview={preview} active={showHint && (preview || ready)} /> : null}
           {preview ? (
             <button
               ref={openRef}

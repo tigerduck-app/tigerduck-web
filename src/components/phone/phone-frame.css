@@ -1,111 +1,67 @@
-/* The device around the interactive phone: iPhone 18 Pro proportions, drawn in CSS.
-   The screen is 402 x 874 points; the whole device is scaled to fit its column. */
+/* The place of the interactive phone. The device and its app are the element of simulator.ts, 434 x 900
+   points scaled to fit its column; here are its light, its shadow and what opens it. */
 .td-phone-slot {
   position: relative;
   width: min(100%, 340px);
-  aspect-ratio: 428 / 900;
+  aspect-ratio: 434 / 900;
   margin: 0 auto;
 }
 .td-phone-stage {
   position: absolute;
   inset: 0;
 }
+/* Its button stays below the bar of the page. */
+.td-phone-stage:not(.td-phone-stage--full) {
+  isolation: isolate;
+}
 .td-phone-host {
-  --td-phone-w: 428px;
-  --td-phone-h: 900px;
   position: relative;
   width: 100%;
-  aspect-ratio: 428 / 900;
+  aspect-ratio: 434 / 900;
   transform-origin: 0 0;
 }
+/* The body of the device, without its keys. */
 .td-phone-device {
   position: absolute;
   top: 0;
-  left: 0;
-  width: var(--td-phone-w);
-  height: var(--td-phone-h);
-  transform: scale(var(--td-phone-scale, 0.79));
+  left: calc(3px * var(--td-phone-scale, 0.78));
+  width: 428px;
+  height: 900px;
+  transform: scale(var(--td-phone-scale, 0.78));
   transform-origin: 0 0;
   border-radius: 70px;
-  padding: 13px;
-  background: var(--td-phone-band);
+  background: linear-gradient(145deg, #6d7078, #3b3e44 50%, #5d6068);
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.22),
-    inset 0 0 0 3px #15171a,
     0 40px 80px -20px rgba(15, 20, 30, 0.35),
     0 18px 36px -18px rgba(15, 20, 30, 0.3);
 }
-.td-phone-device::before {
-  /* The black glass border between the metal band and the display. */
-  content: '';
+/* The black glass border between the metal band and the display. */
+.td-phone-glass {
   position: absolute;
   inset: 4px;
   border-radius: 66px;
   background: #050506;
-  pointer-events: none;
 }
-.td-phone-key {
+.td-phone-picture {
   position: absolute;
-  width: 4px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #2a2d33, #6a6f78 55%, #2a2d33);
-}
-.td-phone-key--action { left: -3px; top: 150px; height: 30px; }
-.td-phone-key--up { left: -3px; top: 212px; height: 58px; }
-.td-phone-key--down { left: -3px; top: 284px; height: 58px; }
-.td-phone-key--power { right: -3px; top: 232px; height: 94px; }
-.td-phone-key--camera {
-  right: -2px;
-  top: 470px;
-  height: 64px;
-  width: 3px;
-  background: linear-gradient(90deg, #1b1d21, #3a3e45);
-}
-.td-phone-screen {
-  position: relative;
+  inset: 13px;
   width: 402px;
   height: 874px;
   border-radius: 57px;
-  overflow: hidden;
-  /* Keeps every positioned layer of the app inside the display. */
-  contain: layout paint;
-  isolation: isolate;
-  background: var(--td-bg-soft);
 }
 .td-phone-island {
   position: absolute;
-  z-index: 50;
-  top: 11px;
-  left: 50%;
+  top: 24px;
+  left: 152px;
   width: 124px;
   height: 36px;
-  margin-left: -62px;
   border-radius: 18px;
   background: #000;
-  pointer-events: none;
 }
-.td-phone-boot {
-  position: absolute;
-  inset: 0;
-  background: var(--td-bg-soft);
-}
-/* The app, in its own document at the display's 402 x 874 points (see phone/frame.ts). */
-.td-phone-poster {
-  position: absolute;
-  inset: 0;
-  width: 402px;
-  height: 874px;
-  pointer-events: none;
-}
-.td-phone-frame {
-  position: absolute;
-  inset: 0;
-  width: 402px;
-  height: 874px;
-  border: 0;
+.td-phone-app {
   display: block;
-  background: transparent;
-  color-scheme: normal;
+  position: relative;
+  aspect-ratio: 434 / 900;
 }
 @media (max-width: 768px) {
   .td-phone-slot {
@@ -187,8 +143,8 @@
 }
 .td-phone-stage--full .td-phone-host {
   flex: none;
-  width: min(100%, calc((100vh - 72px) * 428 / 900));
-  width: min(100%, calc((100dvh - 72px) * 428 / 900));
+  width: min(100%, calc((100vh - 72px) * 434 / 900));
+  width: min(100%, calc((100dvh - 72px) * 434 / 900));
 }
 .td-phone-close {
   position: absolute;
@@ -265,7 +221,7 @@
 .td-phone-glow {
   position: absolute;
   inset: 0;
-  border-radius: calc(70px * var(--td-phone-scale, 0.79));
+  border-radius: calc(70px * var(--td-phone-scale, 0.78));
   box-shadow:
     0 0 40px 10px rgba(255, 204, 0, 0.55),
     0 0 160px 60px rgba(255, 204, 0, 0.3),
@@ -288,9 +244,9 @@
   position: absolute;
   left: 0;
   top: 0;
-  width: calc(48px * var(--td-phone-scale, 0.79));
-  height: calc(48px * var(--td-phone-scale, 0.79));
-  margin: calc(-24px * var(--td-phone-scale, 0.79)) 0 0 calc(-24px * var(--td-phone-scale, 0.79));
+  width: calc(48px * var(--td-phone-scale, 0.78));
+  height: calc(48px * var(--td-phone-scale, 0.78));
+  margin: calc(-24px * var(--td-phone-scale, 0.78)) 0 0 calc(-24px * var(--td-phone-scale, 0.78));
   border-radius: 50%;
   border: 2px solid rgba(18, 22, 30, 0.38);
   opacity: 0;
@@ -303,8 +259,8 @@
 }
 .td-phone-hint-trail {
   position: absolute;
-  height: calc(44px * var(--td-phone-scale, 0.79));
-  margin-top: calc(-22px * var(--td-phone-scale, 0.79));
+  height: calc(44px * var(--td-phone-scale, 0.78));
+  margin-top: calc(-22px * var(--td-phone-scale, 0.78));
   border-radius: 999px;
   background: linear-gradient(90deg, rgba(18, 22, 30, 0), rgba(18, 22, 30, 0.16));
   transform: scaleX(0);

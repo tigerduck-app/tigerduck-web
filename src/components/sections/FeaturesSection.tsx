@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { Phone } from '@/components/phone/Phone';
 import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';
 import { trackEvent } from '@/lib/analytics';
 
-const screenshots = [
-  'homework',
+/** The screen of the phone for each feature, an id of the simulator's fidelity/screens. */
+const SCREENS = [
+  'course-assignment',
   'class-table',
   'calendar',
   'course-announcements',
@@ -17,23 +19,8 @@ const screenshots = [
 
 const SWIPE_THRESHOLD_PX = 48;
 const LOCK_THRESHOLD_PX = 6;
-const WHEEL_QUIET_MS = 220;
-const WHEEL_LINE_PX = 16;
-const WHEEL_WINDOW = 6;
-const WHEEL_SLOWED_RATIO = 0.5;
-const WHEEL_RISE_RATIO = 1.5;
-const WHEEL_RISE_MIN_PX = 3;
-const MAX_BLUR_PX = 6;
-const MIN_OPACITY = 0.35;
-const VISIBLE_RANGE = 1.5;
-
-function shortestDelta(i: number, idx: number, total: number): number {
-  let delta = i - idx;
-  const half = total / 2;
-  if (delta > half) delta -= total;
-  else if (delta < -half) delta += total;
-  return delta;
-}
+/** How far the phone goes along with a finger that turns the page. */
+const TUG = 0.35;
 
 export function FeaturesSection() {
   const { locale } = useLocale();
@@ -45,150 +32,39 @@ export function FeaturesSection() {
 
   const go = (n: number) => setIdx((n + total) % total);
 
-  const [dragOffset, setDragOffset] = useState(0);
-  const [isDragging, setIsDragging] = useState(false);
-  const [pointerActive, setPointerActive] = useState(false);
+  // On a narrow screen the phone is a picture until it is opened: a swipe across it turns the page.
+  const [tug, setTug] = useState<number | null>(null);
+  const swipe = useRef<{ id: number; x: number; y: number } | null>(null);
+  const swiped = useRef(false);
 
-  const stackRef = useRef<HTMLDivElement | null>(null);
-  const pointerStartXRef = useRef(0);
-  const pointerStartYRef = useRef(0);
-  const pointerIdRef = useRef<number | null>(null);
-  const horizontalLockedRef = useRef<'h' | 'v' | null>(null);
-  const slideWidthRef = useRef(0);
-  const dragOffsetRef = useRef(0);
-
-  const endDrag = useCallback(() => {
-    if (pointerIdRef.current === null) return;
-    pointerIdRef.current = null;
-
-    const dx = dragOffsetRef.current;
-    dragOffsetRef.current = 0;
-    const wasHorizontal = horizontalLockedRef.current === 'h';
-    horizontalLockedRef.current = null;
-
-    setPointerActive(false);
-    setIsDragging(false);
-    setDragOffset(0);
-
-    if (wasHorizontal && Math.abs(dx) > SWIPE_THRESHOLD_PX) {
-      const step = dx < 0 ? 1 : -1;
-      setIdx((i) => (((i + step) % total) + total) % total);
-    }
-  }, [total]);
-
-  // A horizontal trackpad swipe over the phone turns one page. macOS keeps sending momentum events
-  // after the fingers lift, and Chrome coalesces events into deltas that alternate in size, so the
-  // speed is averaged: after a turn it must fall to half its peak (the fingers lifted or stopped)
-  // and then rise again before the next swipe counts.
-  useEffect(() => {
-    const stack = stackRef.current;
-    if (!stack) return;
-    let recent: number[] = [];
-    let travel = 0;
-    let phase: 'armed' | 'spent' | 'slowed' = 'armed';
-    let peak = 0;
-    let floor = 0;
-    let lastAt = -Infinity;
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
-      e.preventDefault();
-      const dx = e.deltaMode === WheelEvent.DOM_DELTA_LINE ? e.deltaX * WHEEL_LINE_PX : e.deltaX;
-      if (e.timeStamp - lastAt > WHEEL_QUIET_MS) {
-        recent = [];
-        travel = 0;
-        phase = 'armed';
-      }
-      lastAt = e.timeStamp;
-      recent = [...recent.slice(1 - WHEEL_WINDOW), Math.abs(dx)];
-      const speed = recent.reduce((sum, size) => sum + size, 0) / recent.length;
-      if (phase === 'spent') {
-        peak = Math.max(peak, speed);
-        if (speed > peak * WHEEL_SLOWED_RATIO) return;
-        phase = 'slowed';
-        floor = speed;
-      }
-      if (phase === 'slowed') {
-        floor = Math.min(floor, speed);
-        if (speed < floor * WHEEL_RISE_RATIO + WHEEL_RISE_MIN_PX) return;
-        phase = 'armed';
-        travel = 0;
-      }
-      travel += dx;
-      if (Math.abs(travel) < SWIPE_THRESHOLD_PX) return;
-      const step = travel > 0 ? 1 : -1;
-      travel = 0;
-      phase = 'spent';
-      peak = speed;
-      setIdx((i) => (((i + step) % total) + total) % total);
-    };
-    stack.addEventListener('wheel', onWheel, { passive: false });
-    return () => stack.removeEventListener('wheel', onWheel);
-  }, [total]);
-
-  useEffect(() => {
-    if (!pointerActive) return;
-    document.body.classList.add('td-swipe-active');
-    return () => {
-      document.body.classList.remove('td-swipe-active');
-    };
-  }, [pointerActive]);
-
-  useEffect(() => {
-    if (!pointerActive) return;
-
-    const matches = (e: PointerEvent) =>
-      pointerIdRef.current !== null && e.pointerId === pointerIdRef.current;
-
-    const onMove = (e: PointerEvent) => {
-      if (!matches(e)) return;
-      const dx = e.clientX - pointerStartXRef.current;
-      const dy = e.clientY - pointerStartYRef.current;
-
-      if (horizontalLockedRef.current === null) {
-        if (Math.abs(dx) < LOCK_THRESHOLD_PX && Math.abs(dy) < LOCK_THRESHOLD_PX) return;
-        horizontalLockedRef.current = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
-      }
-      if (horizontalLockedRef.current !== 'h') return;
-
-      if (e.cancelable) e.preventDefault();
-      setIsDragging(true);
-      dragOffsetRef.current = dx;
-      setDragOffset(dx);
-    };
-
-    const onEnd = (e: PointerEvent) => {
-      if (!matches(e)) return;
-      endDrag();
-    };
-
-    const onBlur = () => endDrag();
-
-    window.addEventListener('pointermove', onMove, { passive: false });
-    window.addEventListener('pointerup', onEnd);
-    window.addEventListener('pointercancel', onEnd);
-    window.addEventListener('blur', onBlur);
-    return () => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onEnd);
-      window.removeEventListener('pointercancel', onEnd);
-      window.removeEventListener('blur', onBlur);
-    };
-  }, [pointerActive, endDrag]);
-
-  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+  const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    swiped.current = false;
+    if (swipe.current || !(e.target as Element).closest('.td-phone-open')) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (pointerIdRef.current !== null) return;
-    pointerIdRef.current = e.pointerId;
-    pointerStartXRef.current = e.clientX;
-    pointerStartYRef.current = e.clientY;
-    horizontalLockedRef.current = null;
-    slideWidthRef.current = stackRef.current?.getBoundingClientRect().width ?? 0;
-    dragOffsetRef.current = 0;
-    setPointerActive(true);
+    swipe.current = { id: e.pointerId, x: e.clientX, y: e.clientY };
   };
-
-  const slideWidth = slideWidthRef.current || 1;
-  const dragPx = isDragging ? dragOffset : 0;
+  const onPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (swipe.current?.id !== e.pointerId) return;
+    const dx = e.clientX - swipe.current.x;
+    const dy = e.clientY - swipe.current.y;
+    if (tug === null) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < LOCK_THRESHOLD_PX) return;
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        swipe.current = null;
+        return;
+      }
+      swiped.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    setTug(dx * TUG);
+  };
+  const onPointerEnd = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (swipe.current?.id !== e.pointerId) return;
+    const dx = e.clientX - swipe.current.x;
+    swipe.current = null;
+    setTug(null);
+    if (tug !== null && e.type === 'pointerup' && Math.abs(dx) > SWIPE_THRESHOLD_PX) go(idx + (dx < 0 ? 1 : -1));
+  };
 
   const sectionRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
@@ -340,41 +216,16 @@ export function FeaturesSection() {
 
           <div className="td-feature-visual">
             <div
-              ref={stackRef}
-              className={`td-feature-stack${isDragging ? ' is-dragging' : ''}`}
+              className="td-feature-phone"
+              style={tug === null ? undefined : { transform: `translateX(${tug}px)`, transition: 'none' }}
               onPointerDown={onPointerDown}
-              role="group"
-              aria-roledescription="carousel"
-              aria-label={messages.title}
+              onPointerMove={onPointerMove}
+              onPointerUp={onPointerEnd}
+              onPointerCancel={onPointerEnd}
+              // The click that ends a swipe opens nothing.
+              onClickCapture={(e) => swiped.current && e.stopPropagation()}
             >
-              {features.map((feat, i) => {
-                const delta = shortestDelta(i, idx, total);
-                const effectiveDelta = delta + dragPx / slideWidth;
-                const absEffective = Math.abs(effectiveDelta);
-                const visible = absEffective < VISIBLE_RANGE;
-                const progress = Math.min(absEffective, 1);
-                const opacity = visible ? 1 - progress * (1 - MIN_OPACITY) : 0;
-                const blurPx = visible ? progress * MAX_BLUR_PX : 0;
-                return (
-                  <img
-                    key={i}
-                    src={`/screenshots/${locale}/${screenshots[i]}.webp`}
-                    alt={i === idx ? feat.alt : ''}
-                    className="td-feature-shot"
-                    style={{
-                      transform: `translate3d(calc(${delta * 100}% + ${dragPx}px), 0, 0)`,
-                      opacity,
-                      filter: blurPx > 0.05 ? `blur(${blurPx.toFixed(2)}px)` : 'none',
-                      visibility: visible ? 'visible' : 'hidden',
-                    }}
-                    loading={i === 0 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    width={1419}
-                    height={2796}
-                    draggable={false}
-                  />
-                );
-              })}
+              <Phone screen={SCREENS[idx % total]} label={f.alt} />
             </div>
           </div>
         </div>

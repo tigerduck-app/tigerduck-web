@@ -641,52 +641,18 @@
   align-items: center;
   width: 100%;
 }
-.td-feature-stack {
-  position: relative;
+/* At rest it has no transform: one would trap the full-screen phone inside it. */
+.td-feature-phone {
   width: 100%;
   max-width: 280px;
-  /* The hero phone's 428 x 900 frame around a 402 x 874 screen. */
-  aspect-ratio: 428 / 900;
-  container-type: inline-size;
-  overflow: hidden;
   touch-action: pan-y;
-  cursor: grab;
-  border-radius: 18px;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
-}
-.td-feature-stack:active {
-  cursor: grabbing;
-}
-.td-feature-shot {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: contain;
-  box-sizing: border-box;
-  border: calc(100cqw * 4 / 428) solid transparent;
-  padding: calc(100cqw * 9 / 428);
-  border-radius: calc(100cqw * 70 / 428);
-  background:
-    linear-gradient(#050506, #050506) padding-box,
-    var(--td-phone-band) border-box;
-  will-change: transform, opacity, filter;
-  transition:
-    transform 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-    filter 0.55s cubic-bezier(0.16, 1, 0.3, 1);
-  user-select: none;
-  pointer-events: none;
-  -webkit-user-drag: none;
-}
-.td-feature-stack.is-dragging .td-feature-shot {
-  transition: none;
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 @media (prefers-reduced-motion: reduce) {
-  .td-feature-shot {
+  .td-feature-phone {
     transition: none;
   }
 }
@@ -849,7 +815,7 @@
   .td-feature-visual {
     order: -1;
   }
-  .td-feature-stack {
+  .td-feature-phone {
     max-width: 220px;
   }
   .td-contributors-grid {
@@ -1197,16 +1163,6 @@
     font-size: 15.5px;
     line-height: 1.75;
   }
-}
-
-/* ============ Drag-active selection guard ============
-   Toggled by carousel components while a pointer drag is in progress to
-   prevent accidental text selection (especially when the cursor leaves the
-   carousel and travels over surrounding copy). */
-body.td-swipe-active,
-body.td-swipe-active * {
-  user-select: none !important;
-  -webkit-user-select: none !important;
 }
 
 /* ============ Embedded pages (?embed=1) ============
