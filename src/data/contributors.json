@@ -18,8 +18,8 @@
       "Android",
       "Translation"
     ],
-    "gravatar": "8f0f8d87bc533ec596a77cb3b73dfbfde1743179a8e8887c3faf916cc75864e4",
-    "unavailable": true
+    "unavailable": true,
+    "gravatar": "8f0f8d87bc533ec596a77cb3b73dfbfde1743179a8e8887c3faf916cc75864e4"
   },
   {
     "login": "stanleyowen",
@@ -32,7 +32,9 @@
   {
     "login": "apple246680",
     "roles": [
-      "Android"
+      "Android",
+      "Backend",
+      "Translation"
     ]
   },
   {
