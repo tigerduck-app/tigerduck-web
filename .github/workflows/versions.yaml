@@ -1,0 +1,63 @@
+name: Versions
+
+# Reads the version each store has now (scripts/sync-versions.mjs) and, when one changed, merges the
+# list into main through a pull request of its own; Cloudflare then deploys main.
+# It needs "Allow GitHub Actions to create and approve pull requests" on in the repo's Actions
+# settings, and main's ruleset to ask for no approvals.
+
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: versions
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Also when run by hand from another branch, whose own changes must not get into main.
+          ref: main
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Read the versions
+        id: read
+        run: node scripts/sync-versions.mjs
+
+      - name: Merge a new version into main
+        # What one store answered is still worth having when another did not.
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          READ: ${{ steps.read.outcome }}
+        run: |
+          if git diff --quiet -- src/data/versions.json; then
+            echo "No version changed."
+            # A pull request still open from a refused merge has a version no store has any more. Only
+            # when every store answered: one that did not may be the one whose new version it has.
+            [ "$READ" != success ] || gh pr close chore/versions --delete-branch || true
+            exit 0
+          fi
+          # One branch: a merge that was refused leaves one pull request, not one more every run.
+          branch="chore/versions"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "$branch"
+          git commit -m 'chore(versions): update the store versions' -- src/data/versions.json
+          git push --force origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title 'chore(versions): update the store versions' \
+            --body 'Read by scripts/sync-versions.mjs.' ||
+            gh pr view "$branch" --json state --jq .state | grep -qx OPEN
+          gh pr merge "$branch" --squash --delete-branch
