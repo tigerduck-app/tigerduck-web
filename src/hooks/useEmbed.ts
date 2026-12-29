@@ -3,9 +3,8 @@ import { isEmbedded } from '@/lib/embed';
 import { subscribe } from '@/lib/router';
 
 /**
- * Reactive `?embed=1`. Subscribes to the router because in-app navigation
- * pushes a bare path (no query string), which takes the page back out of
- * embed mode — the same thing a reload would do.
+ * Reactive `?embed=1`. Links inside an embedded page keep it (components/Link.tsx); Back can
+ * still reach an entry without it.
  */
 export function useEmbed(): boolean {
   const [embedded, setEmbedded] = useState<boolean>(() => isEmbedded());
