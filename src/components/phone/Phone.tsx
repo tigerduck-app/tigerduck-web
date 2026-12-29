@@ -225,7 +225,7 @@ export function Phone({ screen = 'home', label, hint = false }: { screen?: strin
         tabIndex={full ? -1 : undefined}
       >
         <div ref={hostRef} className="td-phone-host" style={{ '--td-phone-scale': 0.78 } as CSSProperties}>
-          <span className={showHint ? 'td-phone-glow td-phone-glow--on' : 'td-phone-glow'} aria-hidden="true" />
+          {hint ? <span className={showHint ? 'td-phone-glow td-phone-glow--on' : 'td-phone-glow'} aria-hidden="true" /> : null}
           {/* Seen until the app stands over it, and by the sweep of a link (lib/linkSweep.ts), which cannot look into the app. */}
           <div className={showHint ? 'td-phone-device td-phone-device--hint' : 'td-phone-device'}>
             <span className="td-phone-glass" />

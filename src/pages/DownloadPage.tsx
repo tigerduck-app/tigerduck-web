@@ -31,11 +31,7 @@ export function DownloadPage() {
   const { locale } = useLocale();
   const all = tFor(locale);
   const messages = all.download;
-  const [platform, setPlatform] = useState<Platform>('desktop');
-
-  useEffect(() => {
-    setPlatform(detectPlatform());
-  }, []);
+  const [platform] = useState<Platform>(detectPlatform);
 
   useEffect(() => {
     document.title = messages.documentTitle;
@@ -75,7 +71,7 @@ export function DownloadPage() {
               <a
                 ref={i === 0 ? firstStore : undefined}
                 href={`/download/${channel}`}
-                className={`td-btn td-btn--lg ${i === 0 ? 'td-btn--primary' : 'td-btn--ghost'}`}
+                className={`td-btn ${i === 0 ? 'td-btn--primary' : 'td-btn--ghost'}`}
                 {...link(channel, SUNSET)}
               >
                 {Icon ? <Icon /> : null}
@@ -88,7 +84,7 @@ export function DownloadPage() {
       </div>
 
       <nav className="td-download-others" aria-label={messages.others} style={step(4)}>
-        <h2 className="td-eyebrow">{messages.others}</h2>
+        <h2>{messages.others}</h2>
         <ul>
           {others.map((channel) => (
             <li key={channel}>

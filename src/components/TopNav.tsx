@@ -15,7 +15,8 @@ export function TopNav() {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     if (getPath() === '/') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
     } else {
       navigate('/');
     }
@@ -40,7 +41,7 @@ export function TopNav() {
           </a>
           <ThemeToggle />
           <LocaleToggle />
-          <a href={GITHUB_ORG_URL} className="td-nav-icon-link" aria-label={messages.github} title={messages.github}>
+          <a href={GITHUB_ORG_URL} className="td-nav-button" aria-label={messages.github} title={messages.github}>
             <GitHubIcon size={18} />
           </a>
         </div>

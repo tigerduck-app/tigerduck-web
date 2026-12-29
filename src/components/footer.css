@@ -137,17 +137,23 @@
 /* The install page, with F-Droid and TestFlight, now that the header has no Download button. */
 .td-footer-more {
   display: inline-block;
-  margin-top: 10px;
+  margin-top: 4px;
+  padding: 6px 0;
   font-size: 13px;
   color: var(--td-text-secondary);
   text-decoration: none;
 }
-.td-footer-more:hover,
+@media (hover: hover) {
+  .td-footer-more:hover {
+    color: var(--td-text);
+    text-decoration: underline;
+  }
+}
 .td-footer-more:focus-visible {
   color: var(--td-text);
   text-decoration: underline;
 }
-.td-footer-col.td-footer-col--stores h4 {
+.td-footer-col.td-footer-col--stores h2 {
   padding-left: 0;
 }
 .td-footer-store {
@@ -176,9 +182,11 @@
 .td-footer-store svg {
   flex: none;
 }
-.td-footer-store:hover {
-  background-color: var(--tdf-pill-hover);
-  box-shadow: var(--tdf-pill-inset), var(--tdf-glass-lit);
+@media (hover: hover) {
+  .td-footer-store:hover {
+    background-color: var(--tdf-pill-hover);
+    box-shadow: var(--tdf-pill-inset), var(--tdf-glass-lit);
+  }
 }
 .td-footer-store:active {
   transform: scale(0.97);
@@ -189,9 +197,11 @@
   background: var(--tdf-cta);
   box-shadow: var(--tdf-cta-shadow);
 }
-.td-footer-store--dark:hover {
-  background: var(--tdf-cta);
-  box-shadow: var(--tdf-cta-hover);
+@media (hover: hover) {
+  .td-footer-store--dark:hover {
+    background: var(--tdf-cta);
+    box-shadow: var(--tdf-cta-hover);
+  }
 }
 /* A band of light sweeps across the dark button under the pointer, as on the component's CTA. */
 .td-footer-store-sheen {
@@ -206,12 +216,14 @@
   transform: rotate(20deg);
   pointer-events: none;
   transition:
-    left 0.8s cubic-bezier(0.25, 0.1, 0.25, 1),
+    translate 0.8s cubic-bezier(0.25, 0.1, 0.25, 1),
     opacity 0.8s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
-.td-footer-store--dark:hover .td-footer-store-sheen {
-  left: 100%;
-  opacity: 1;
+@media (hover: hover) {
+  .td-footer-store--dark:hover .td-footer-store-sheen {
+    translate: 280px 0;
+    opacity: 1;
+  }
 }
 
 /* ---------- Link columns ---------- */
@@ -226,7 +238,7 @@
   gap: 4px;
   min-width: 0;
 }
-.td-footer-col h4 {
+.td-footer-col h2 {
   margin: 0;
   padding: 6px 12px;
   color: var(--tdf-title);
@@ -262,10 +274,12 @@
     box-shadow 0.35s var(--tdf-spring),
     color 0.35s var(--tdf-spring);
 }
-.td-footer-col ul a:hover {
-  color: var(--tdf-ink);
-  background-color: var(--tdf-hover);
-  box-shadow: var(--tdf-glass-lit);
+@media (hover: hover) {
+  .td-footer-col ul a:hover {
+    color: var(--tdf-ink);
+    background-color: var(--tdf-hover);
+    box-shadow: var(--tdf-glass-lit);
+  }
 }
 .td-footer-col ul a:focus-visible,
 .td-footer-store:focus-visible,

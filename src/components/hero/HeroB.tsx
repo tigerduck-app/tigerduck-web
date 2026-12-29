@@ -11,28 +11,17 @@ export function HeroB() {
   const messages = all.hero;
 
   return (
-    <section className="td-page td-hero" aria-labelledby="hero-heading">
+    <section className="td-hero" aria-labelledby="hero-heading">
       <div className="td-hero-grid">
-        <div>
-          <h1 id="hero-heading" className="td-display" style={{ marginBottom: 20 }}>
+        <div className="td-hero-copy">
+          <h1 id="hero-heading" className="td-display">
             TigerDuck
           </h1>
-          <p
-            className="td-lede"
-            style={{
-              marginBottom: 12,
-              fontSize: 'clamp(17px, 2vw, 19px)',
-              color: 'var(--td-text)',
-            }}
-          >
-            {messages.tagline}
+          <p className="td-lede td-hero-tagline">{messages.tagline}</p>
+          <p className="td-hero-text">
+            <span>{messages.desc1}</span>
+            <span>{messages.desc2}</span>
           </p>
-          <p className="td-body" style={{ marginBottom: 32, fontSize: 15, maxWidth: '46ch' }}>
-            {messages.desc1}
-            <br />
-            {messages.desc2}
-          </p>
-
           <div className="td-cta-row">
             <PlatformCTA placement="hero" />
           </div>
@@ -45,9 +34,7 @@ export function HeroB() {
           </Link>
         </div>
 
-        <div className="td-hero-visual">
-          <Phone label={messages.phoneAriaLabel} hint />
-        </div>
+        <Phone label={messages.phoneAriaLabel} hint />
       </div>
     </section>
   );

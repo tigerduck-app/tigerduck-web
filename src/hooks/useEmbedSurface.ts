@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { getEmbedSurface } from '@/lib/embed';
 
 /**
@@ -16,18 +16,17 @@ import { getEmbedSurface } from '@/lib/embed';
  */
 const DERIVED: ReadonlyArray<readonly [string, string]> = [
   ['--td-bg-soft', 'color-mix(in oklab, var(--td-text) 6%, var(--td-bg))'],
-  ['--td-bg-card', 'color-mix(in oklab, var(--td-text) 4%, var(--td-bg))'],
-  ['--td-bg-tint', 'color-mix(in oklab, var(--td-text) 3%, var(--td-bg))'],
   ['--td-border-soft', 'color-mix(in oklab, var(--td-text) 18%, var(--td-bg))'],
   ['--td-border-hairline', 'color-mix(in oklab, var(--td-text) 16%, transparent)'],
   ['--td-text-secondary', 'color-mix(in oklab, var(--td-text) 72%, var(--td-bg))'],
-  ['--td-text-tertiary', 'color-mix(in oklab, var(--td-text) 52%, var(--td-bg))'],
+  ['--td-text-tertiary', 'color-mix(in oklab, var(--td-text) 62%, var(--td-bg))'],
 ];
 
 export function useEmbedSurface(): void {
   const { bg, fg } = getEmbedSurface();
 
-  useEffect(() => {
+  // Before the first paint: the colours derived here would flash otherwise.
+  useLayoutEffect(() => {
     if (typeof document === 'undefined') return;
     if (!bg && !fg) return;
 

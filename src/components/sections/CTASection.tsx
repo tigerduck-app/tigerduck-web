@@ -14,26 +14,24 @@ export function CTASection() {
 
   return (
     <section className="td-section td-cta-band" aria-labelledby="cta-heading">
-      <div className="td-container" style={{ textAlign: 'center' }}>
+      <div className="td-container">
         <img
           src="/logo.png"
-          alt="TigerDuck logo"
+          alt=""
           className="td-cta-logo"
           width={96}
           height={96}
         />
-        <h2 id="cta-heading" className="td-h2" style={{ fontSize: 'clamp(32px, 5vw, 56px)' }}>
+        <h2 id="cta-heading" className="td-h2">
           {messages.title}
         </h2>
-        <p className="td-lede" style={{ margin: '12px auto 32px', maxWidth: '40ch' }}>
-          {messages.lede}
-        </p>
-        <div className="td-cta-row" style={{ justifyContent: 'center' }}>
+        <p className="td-lede">{messages.lede}</p>
+        <div className="td-cta-row">
           <PlatformCTA placement="final_cta" />
           {/* GitHub plays the sweep too, in Mono (the stores beside it in Sunset). */}
           <a
             href={GITHUB_ORG_URL}
-            className="td-btn td-btn--ghost td-btn--lg td-cta-github"
+            className="td-btn td-btn--ghost"
             ref={warmLinkSweep}
             onClick={(event) => onSweepLinkClick(event, MONO)}
             onPointerEnter={prefetchLinkSweep}
@@ -46,7 +44,7 @@ export function CTASection() {
         </div>
         <Link
           to="/download"
-          className="td-hero-more td-cta-more"
+          className="td-hero-more"
           onClick={() => trackEvent('cta_click', { store: 'download_page', placement: 'final_cta' })}
         >
           {all.download.others}

@@ -36,9 +36,9 @@ export function Footer() {
   const { locale } = useLocale();
   const all = tFor(locale);
   const messages = all.footer;
-  // The home page ends with the store buttons right above, so the footer leaves them out there.
+  // The home page ends with the store buttons right above, and the download page is made of them.
   const path = useSyncExternalStore(subscribe, getPath, () => '/');
-  const onHome = path === '/';
+  const showStores = path !== '/' && path !== '/download';
 
   return (
     <footer className="td-footer">
@@ -46,14 +46,14 @@ export function Footer() {
         <div className="td-footer-card">
           <div className="td-footer-top">
             <div className="td-footer-brand">
-              <a className="td-footer-logo" href="/#top">
+              <Link className="td-footer-logo" to="/">
                 <img src="/logo.png" alt="" width={30} height={30} />
                 <span>TigerDuck</span>
-              </a>
+              </Link>
               <p className="td-footer-tagline">{all.hero.tagline}</p>
-              {onHome ? null : (
+              {showStores ? (
                 <div className="td-footer-col td-footer-col--stores">
-                  <h4>{messages.download}</h4>
+                  <h2>{messages.download}</h2>
                   <div className="td-footer-stores">
                     <a className="td-footer-store td-footer-store--dark" href={APP_STORE_LINK} {...sweepLink}>
                       <span className="td-footer-store-sheen" aria-hidden="true" />
@@ -65,17 +65,15 @@ export function Footer() {
                       <span>{messages.links.androidApp}</span>
                     </a>
                   </div>
-                  {path === '/download' ? null : (
-                    <Link to="/download" className="td-footer-more">
-                      {all.download.others}
-                    </Link>
-                  )}
+                  <Link to="/download" className="td-footer-more">
+                    {all.download.others}
+                  </Link>
                 </div>
-              )}
+              ) : null}
             </div>
             <div className="td-footer-cols">
               <div className="td-footer-col">
-                <h4>{messages.openSource}</h4>
+                <h2>{messages.openSource}</h2>
                 <ul>
                   <li>
                     <a href={GITHUB_IOS_REPO}>{messages.links.iosRepo}</a>
@@ -92,7 +90,7 @@ export function Footer() {
                 </ul>
               </div>
               <div className="td-footer-col">
-                <h4>{messages.community}</h4>
+                <h2>{messages.community}</h2>
                 <ul>
                   <li>
                     <a href={DISCORD_URL}>{messages.links.discord}</a>
@@ -101,12 +99,12 @@ export function Footer() {
                     <a href={GDG_NTUST_URL}>{messages.links.gdg}</a>
                   </li>
                   <li>
-                    <a href="/#tech">{messages.links.contributors}</a>
+                    <Link to="/#contributors">{messages.links.contributors}</Link>
                   </li>
                 </ul>
               </div>
               <div className="td-footer-col">
-                <h4>{messages.support}</h4>
+                <h2>{messages.support}</h2>
                 <ul>
                   <li>
                     <a href={SUPPORT_FORM_URL}>{messages.links.feedbackForm}</a>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useRef } from 'react';
 import { TopNav } from '@/components/TopNav';
 import { Footer } from '@/components/Footer';
 import { HomePage } from '@/pages/HomePage';
@@ -6,7 +6,6 @@ import { PrivacyPolicy } from '@/pages/PrivacyPolicy';
 import { DeleteAccount } from '@/pages/DeleteAccount';
 import { TigerSync } from '@/pages/TigerSync';
 import { DownloadPage } from '@/pages/DownloadPage';
-import { useReveal } from '@/hooks/useReveal';
 import { useRoute } from '@/hooks/useRoute';
 import { useLocale } from '@/hooks/useLocale';
 import { useTheme } from '@/hooks/useTheme';
@@ -24,11 +23,6 @@ export default function App() {
   // the theme toggle that normally owns this — is not rendered.
   useTheme();
   useEmbedSurface();
-  useReveal([path, locale]);
-
-  useEffect(() => {
-    document.documentElement.setAttribute('data-density', 'spacious');
-  }, []);
 
   useEffect(() => {
     if (EXTERNAL_REDIRECTS[path]) return;
@@ -45,24 +39,36 @@ export default function App() {
     if (target) window.location.replace(target);
   }, [path]);
 
-  const page = useMemo(() => {
-    if (path === '/privacy-policy' || path.startsWith('/privacy-policy/')) return <PrivacyPolicy path={path} />;
+  // Every platform's privacy policy is one page: it stays as the reader goes from one to another.
+  const isPolicy = path === '/privacy-policy' || path.startsWith('/privacy-policy/');
+  const pageKey = isPolicy ? '/privacy-policy' : path;
+  const page = () => {
+    if (isPolicy) return <PrivacyPolicy path={path} />;
     if (path === '/delete-account') return <DeleteAccount />;
     // Older app versions link the TigerSync page by its former address.
     if (path === '/tigersync' || path === '/learn-more-about-backend') return <TigerSync />;
     if (path === '/download' || path.startsWith('/download/')) return <DownloadPage />;
     return <HomePage />;
-  }, [path]);
+  };
+
+  // The link that opened the page is gone with the last one: a screen reader goes on from the page.
+  const main = useRef<HTMLElement>(null);
+  const shownKey = useRef(pageKey);
+  useEffect(() => {
+    if (shownKey.current === pageKey) return;
+    shownKey.current = pageKey;
+    main.current?.focus({ preventScroll: true });
+  }, [pageKey]);
 
   if (EXTERNAL_REDIRECTS[path]) return null;
 
   // `?embed=1`: the app's WebView draws its own chrome, so the site nav,
   // footer and their theme/locale toggles are left out entirely.
   return (
-    <div id="top" className={embedded ? 'td-page td-page--embed' : 'td-page'}>
+    <div className={embedded ? 'td-page td-page--embed' : 'td-page'}>
       {embedded ? null : <TopNav />}
-      <main className="td-page-main" key={path}>
-        {page}
+      <main ref={main} tabIndex={-1} className="td-page-main" key={pageKey}>
+        {page()}
       </main>
       {embedded ? null : <Footer />}
     </div>

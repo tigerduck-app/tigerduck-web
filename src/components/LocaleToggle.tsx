@@ -11,7 +11,7 @@ export function LocaleToggle() {
     <button
       type="button"
       onClick={toggle}
-      className="td-locale-toggle"
+      className="td-nav-button"
       aria-label={messages.localeToggle.switchTo(targetLabel)}
       title={messages.localeToggle.switchTo(targetLabel)}
     >

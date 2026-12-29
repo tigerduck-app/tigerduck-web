@@ -27,9 +27,6 @@ interface WhyMessages {
 interface FeaturesMessages {
   title: string;
   lede: string;
-  prevAriaLabel: string;
-  nextAriaLabel: string;
-  goToAriaLabel: (n: number) => string;
   items: {
     tc: string;
     tagline: string;
@@ -177,9 +174,6 @@ const zh: Messages = {
   features: {
     title: '來看看介紹巴',
     lede: '每個功能都是原生實作，不是把網頁包一包就交差',
-    prevAriaLabel: '上一個功能',
-    nextAriaLabel: '下一個功能',
-    goToAriaLabel: (n) => `前往功能 ${n}`,
     items: [
       {
         tc: '作業',
@@ -379,9 +373,6 @@ const en: Messages = {
   features: {
     title: 'Take a look',
     lede: 'Every feature is built natively — not a wrapped-up web view.',
-    prevAriaLabel: 'Previous feature',
-    nextAriaLabel: 'Next feature',
-    goToAriaLabel: (n) => `Go to feature ${n}`,
     items: [
       {
         tc: 'Homework',

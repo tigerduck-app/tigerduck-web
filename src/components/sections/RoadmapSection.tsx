@@ -7,40 +7,28 @@ export function RoadmapSection() {
 
   return (
     <section id="roadmap" className="td-section" aria-labelledby="roadmap-heading">
-      <div className="td-container">
-        <div className="td-block-header td-block-header--lg">
-          <div style={{ maxWidth: 640 }}>
-            <h2 id="roadmap-heading" className="td-h2">
-              {messages.title}
-            </h2>
-            <p className="td-lede">{messages.lede}</p>
-          </div>
+      <div className="td-container td-roadmap">
+        <div>
+          <h2 id="roadmap-heading" className="td-h2">
+            {messages.title}
+          </h2>
           <a
             href="https://github.com/tigerduck-app/tigerduck-app/milestones"
             target="_blank"
-            className="td-btn td-btn--secondary td-block-cta"
+            rel="noreferrer"
+            className="td-more"
           >
-            {messages.cta}
-            <span style={{ fontSize: 14 }}>→</span>
+            {messages.cta} <span aria-hidden="true">→</span>
           </a>
         </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 16,
-          }}
-        >
+        <ul className="td-rows">
           {messages.items.map((it) => (
-            <div key={it.t} className="td-fcard td-reveal">
-              <h3 className="td-fcard-title">{it.t}</h3>
-              <p className="td-fcard-tag" style={{ lineHeight: 1.65 }}>
-                {it.d}
-              </p>
-            </div>
+            <li key={it.t}>
+              <h3>{it.t}</h3>
+              <p>{it.d}</p>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

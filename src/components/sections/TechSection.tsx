@@ -44,204 +44,95 @@ const ROLE_ICONS: Record<string, string> = {
   Translation: translationIcon,
 };
 
-const ShieldIcon = () => (
-  <svg
-    width="18"
-    height="18"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2.5"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-  </svg>
-);
-
 export function TechSection() {
   const { locale } = useLocale();
   const messages = tFor(locale).tech;
-  const privacy = messages.privacy;
 
   return (
     <section id="tech" className="td-section td-section--soft" aria-labelledby="tech-heading">
       <div className="td-container">
-        <div style={{ maxWidth: 720, marginBottom: 56 }}>
+        <div className="td-section-head">
           <h2 id="tech-heading" className="td-h2">
             {messages.title}
           </h2>
           <p className="td-lede">{messages.lede}</p>
         </div>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: 16,
-            marginBottom: 56,
-          }}
-        >
-          {privacy.map((p) => (
-            <div
-              key={p.t}
-              style={{
-                background: 'var(--td-bg-card)',
-                borderRadius: 'var(--td-radius-xl)',
-                padding: 24,
-                border: '1px solid var(--td-border-hairline)',
-                display: 'flex',
-                gap: 14,
-                alignItems: 'flex-start',
-              }}
-            >
-              <div
-                style={{
-                  width: 36,
-                  height: 36,
-                  borderRadius: 10,
-                  flexShrink: 0,
-                  background: 'var(--td-green)',
-                  color: 'white',
-                  display: 'grid',
-                  placeItems: 'center',
-                }}
-              >
-                <ShieldIcon />
-              </div>
-              <div>
-                <div style={{ fontWeight: 600, fontSize: 16, marginBottom: 6 }}>{p.t}</div>
-                <div style={{ fontSize: 14, color: 'var(--td-text-secondary)', lineHeight: 1.6 }}>
-                  {p.d}
-                </div>
-              </div>
-            </div>
+        <ul className="td-facts">
+          {messages.privacy.map((p) => (
+            <li key={p.t}>
+              <h3>{p.t}</h3>
+              <p>{p.d}</p>
+            </li>
           ))}
-        </div>
+        </ul>
 
-        <div
-          style={{
-            background: 'var(--td-bg-card)',
-            borderRadius: 'var(--td-radius-xl)',
-            padding: 32,
-            border: '1px solid var(--td-border-hairline)',
-          }}
-        >
-          <div className="td-block-header">
-            <div>
-              <h3
-                style={{
-                  fontSize: 24,
-                  fontWeight: 700,
-                  letterSpacing: '-0.015em',
-                  margin: 0,
-                }}
-              >
-                {messages.contributorsTitle}
-              </h3>
-              <p
-                style={{
-                  fontSize: 14,
-                  color: 'var(--td-text-secondary)',
-                  margin: '8px 0 0',
-                  maxWidth: '46ch',
-                }}
-              >
-                {messages.contributorsLede.map((line, i) => (
-                  <span key={i}>
-                    {line}
-                    {i < messages.contributorsLede.length - 1 ? <br /> : null}
-                  </span>
-                ))}
-              </p>
-            </div>
-            <a href={GITHUB_ORG_URL} className="td-btn td-btn--secondary td-block-cta">
-              GitHub
-              <span style={{ fontSize: 14 }}>→</span>
+        <div id="contributors" className="td-contributors">
+          <div className="td-contributors-head">
+            <h3>{messages.contributorsTitle}</h3>
+            <p>
+              {messages.contributorsLede.map((line) => (
+                <span key={line}>{line}</span>
+              ))}
+            </p>
+            <a href={GITHUB_ORG_URL} className="td-more">
+              GitHub <span aria-hidden="true">→</span>
             </a>
           </div>
-
-          <div className="td-contributors-grid">
-            {contributors.map((c, i) => {
+          <ul>
+            {contributors.map((c) => {
               const body = (
                 <>
-                  {c.avatar ? (
-                    <img
-                      src={c.avatar}
-                      alt={c.name}
-                      width={56}
-                      height={56}
-                      loading="lazy"
-                      style={{ borderRadius: '50%', background: 'var(--td-border-soft)' }}
-                      onError={(e) => {
-                        e.currentTarget.style.visibility = 'hidden';
-                      }}
-                    />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--td-border-soft)' }}
-                    />
-                  )}
-                  <div style={{ textAlign: 'center' }}>
-                    <div
-                      style={{
-                        fontSize: 14,
-                        fontWeight: 600,
-                        color: 'var(--td-text)',
-                        fontFamily: 'var(--td-font-mono)',
-                      }}
-                    >
-                      @{c.name}
-                    </div>
-                    <div className="td-contributor-roles">
-                      {c.roles.map((role) => {
-                        // Own keys only: a role named like an Object method is still shown as text.
-                        const label = Object.hasOwn(messages.contributorRoles, role)
-                          ? messages.contributorRoles[role]
-                          : role;
-                        const icon = Object.hasOwn(ROLE_ICONS, role) ? ROLE_ICONS[role] : undefined;
-                        return icon ? (
-                          <span
-                            key={role}
-                            role="img"
-                            aria-label={label}
-                            title={label}
-                            className="td-contributor-role"
-                            dangerouslySetInnerHTML={{ __html: icon }}
-                          />
-                        ) : (
-                          <span key={role} className="td-contributor-role td-contributor-role--text">
-                            {label}
-                          </span>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <span className="td-contributor-avatar">
+                    {c.avatar ? (
+                      <img
+                        src={c.avatar}
+                        alt=""
+                        width={48}
+                        height={48}
+                        loading="lazy"
+                        onError={(e) => {
+                          e.currentTarget.style.visibility = 'hidden';
+                        }}
+                      />
+                    ) : null}
+                  </span>
+                  <span className="td-contributor-name">{c.name}</span>
+                  <span className="td-contributor-roles">
+                    {c.roles.map((role) => {
+                      // Own keys only: a role named like an Object method is still shown as text.
+                      const label = Object.hasOwn(messages.contributorRoles, role)
+                        ? messages.contributorRoles[role]
+                        : role;
+                      const icon = Object.hasOwn(ROLE_ICONS, role) ? ROLE_ICONS[role] : undefined;
+                      return icon ? (
+                        <span
+                          key={role}
+                          role="img"
+                          aria-label={label}
+                          title={label}
+                          dangerouslySetInnerHTML={{ __html: icon }}
+                        />
+                      ) : (
+                        <span key={role}>{label}</span>
+                      );
+                    })}
+                  </span>
                 </>
               );
-              return c.url ? (
-                <a
-                  key={`${c.name}-${i}`}
-                  href={c.url}
-                  className="td-contributor-card"
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = 'translateY(-2px)';
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'translateY(0)';
-                  }}
-                >
-                  {body}
-                </a>
-              ) : (
-                <div key={`${c.name}-${i}`} className="td-contributor-card">
-                  {body}
-                </div>
+              return (
+                <li key={c.name}>
+                  {c.url ? (
+                    <a href={c.url} className="td-contributor">
+                      {body}
+                    </a>
+                  ) : (
+                    <div className="td-contributor">{body}</div>
+                  )}
+                </li>
               );
             })}
-          </div>
+          </ul>
         </div>
       </div>
     </section>

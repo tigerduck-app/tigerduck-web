@@ -145,6 +145,11 @@ export function PhoneHint({
       timer = window.setTimeout(attempt, delay);
     };
     const attempt = () => {
+      // Scrolled away in the meantime: the observer schedules it again.
+      if (!shown) {
+        pending = false;
+        return;
+      }
       animations = play(layer, host, preview ? host.querySelector('.td-phone-open-badge') : null);
       // A cancelled animation rejects `finished`, which ends the loop.
       Promise.all(animations.map((animation) => animation.finished)).then(
