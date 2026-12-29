@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
 import { DISCORD_URL, GDG_NTUST_URL, GITHUB_ORG_URL, SUPPORT_FORM_URL } from '@/lib/constants';
+import { AppIcon } from '@/components/AppIcon';
 import { GitHubIcon } from '@/components/GitHubIcon';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LocaleToggle } from '@/components/LocaleToggle';
@@ -26,7 +27,7 @@ export function TopNav() {
     <nav className="td-nav" aria-label={messages.ariaLabel}>
       <div className="td-nav-inner">
         <a href="/" className="td-nav-brand" onClick={handleBrandClick}>
-          <img src="/logo.webp" alt="" className="td-nav-brand-icon" width={28} height={28} />
+          <AppIcon className="td-nav-brand-icon" width={28} height={28} />
           <span className="td-wordmark">TigerDuck</span>
         </a>
         <div className="td-nav-links">

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { AppIcon } from '@/components/AppIcon';
 import { Link } from '@/components/Link';
 import { AppleIcon, GooglePlayIcon } from '@/components/PlatformCTA';
 import {
@@ -46,7 +47,7 @@ export function Footer() {
           <div className="td-footer-top">
             <div className="td-footer-brand">
               <Link className="td-footer-logo" to="/">
-                <img src="/logo.webp" alt="" width={30} height={30} />
+                <AppIcon width={30} height={30} />
                 <span className="td-wordmark">TigerDuck</span>
               </Link>
               <p className="td-footer-tagline">{all.hero.tagline}</p>

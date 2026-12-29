@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { AppIcon } from '@/components/AppIcon';
 import { useMatches } from '@/hooks/useMatches';
 import { contacts, step, type Body, type Box } from '@/lib/rigid';
 
@@ -346,7 +347,7 @@ export function FallingDuck() {
 
   return (
     <div ref={layerRef} className="td-duck-layer" aria-hidden="true">
-      <img ref={duckRef} src="/logo.webp" alt="" className="td-duck" draggable={false} />
+      <AppIcon ref={duckRef} className="td-duck" draggable={false} />
     </div>
   );
 }

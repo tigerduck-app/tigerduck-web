@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { AppIcon } from '@/components/AppIcon';
 import { VERSIONS } from '@/components/Versions';
 import { useLocale } from '@/hooks/useLocale';
 import { detectPlatform, type Platform } from '@/lib/detectPlatform';
@@ -56,7 +57,7 @@ export function DownloadPage() {
 
   return (
     <section className="td-download td-download-in" aria-labelledby="download-heading">
-      <img className="td-download-icon" src="/logo.webp" width={112} height={112} alt="" style={step(0)} />
+      <AppIcon className="td-download-icon" width={112} height={112} style={step(0)} />
       <h1 id="download-heading" className="td-display" style={step(1)}>
         {messages.title.replace('TigerDuck', '')}
         <span className="td-wordmark">TigerDuck</span>

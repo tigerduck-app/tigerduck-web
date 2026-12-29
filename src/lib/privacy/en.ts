@@ -783,6 +783,7 @@ const WEB: DocSection[] = [
       },
       { p: 'We have turned off ad personalization. Pages that the apps open inside themselves, and class table share links whose path is /T/, do not load Google Analytics.' },
       { p: 'The Website is hosted by Cloudflare, which processes the IP address and browser information of every request in order to deliver pages and defend against attacks.' },
+      { p: 'The Website asks our server api.tigerduck.app for the current icon of the app. The server records the IP address, time and URL of that request and keeps them for 1 year.' },
     ],
   },
   {
@@ -872,7 +873,7 @@ const WEB: DocSection[] = [
     title: 'How long is your data kept?',
     blocks: [
       {
-        p: 'We keep no record of your visits to the Website on our own servers (except for pen pal invite links, see above). Data held by Google Analytics and Cloudflare is kept according to the settings and policies of each service.',
+        p: 'Except for pen pal invite links and requests for the app’s icon (see above), we keep no record of your visits to the Website on our own servers. The records of icon requests are kept for 1 year. Data held by Google Analytics and Cloudflare is kept according to the settings and policies of each service.',
       },
     ],
   },

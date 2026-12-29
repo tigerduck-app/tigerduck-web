@@ -21,6 +21,9 @@ This is a **Vite + React + TypeScript** SPA, deployed to **Cloudflare Workers St
 - The icon that falls down the home page is `src/components/FallingDuck.tsx` over the small physics of `src/lib/rigid.ts`
   (tested in `scripts/rigid.test.mjs`): it leaves `[data-duck="home"]` in the hero and ends at `[data-duck="dock"]` in the
   closing call. What it lands on is the list `SOLID`; a new section adds its titles and cards there
+- The app's icon is `src/components/AppIcon.tsx` everywhere: it asks `https://api.tigerduck.app/v4/app-icons` for the
+  current default and shows the small copy in `src/assets/app-icons/`, or the API's own picture for an icon without one.
+  For a new icon: `cwebp -q 86 -resize 320 320 rounded.png -o src/assets/app-icons/<Name>.webp`
 - The pictures over the reasons (`WhyArt.tsx`) follow the app: the Live Activity of the Apple app and the reminder as the
   backend words it (`server/push/notification_copy.py`)
 - `src/data/contributors.json` and `src/data/versions.json` (the version each store has now) are written by

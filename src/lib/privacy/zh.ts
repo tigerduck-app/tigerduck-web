@@ -783,6 +783,7 @@ const WEB: DocSection[] = [
       },
       { p: '我們已關閉廣告個人化。由應用程式內嵌開啟的頁面，以及路徑為 /T/ 的課表分享連結，不會載入 Google Analytics。' },
       { p: '本網站由 Cloudflare 代管，Cloudflare 會處理每個請求的 IP 位址與瀏覽器資訊，用於傳送網頁與防護攻擊。' },
+      { p: '本網站會向我們的伺服器 api.tigerduck.app 查詢應用程式目前的圖示。伺服器會記錄該請求的 IP 位址、時間與網址，保存 1 年。' },
     ],
   },
   {
@@ -872,7 +873,7 @@ const WEB: DocSection[] = [
     title: '資料會保存多久？',
     blocks: [
       {
-        p: '我們不在自己的伺服器上保存您瀏覽本網站的紀錄（筆友邀請連結除外，見上文）。Google Analytics 與 Cloudflare 的資料，依各服務的設定與政策保存。',
+        p: '除筆友邀請連結與應用程式圖示的查詢（見上文）外，我們不在自己的伺服器上保存您瀏覽本網站的紀錄。圖示查詢的紀錄保存 1 年。Google Analytics 與 Cloudflare 的資料，依各服務的設定與政策保存。',
       },
     ],
   },
