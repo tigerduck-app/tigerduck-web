@@ -4,7 +4,13 @@
 .td-page {
   background: var(--td-bg);
   color: var(--td-text);
+  /* A short page puts the footer at the bottom of the window. */
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
+}
+.td-page-main {
+  flex: 1 0 auto;
 }
 /* Focused by the router as a page opens, for a screen reader to start there. */
 .td-page-main:focus {
@@ -29,12 +35,6 @@
   list-style: none;
   margin: 0;
   padding: 0;
-}
-/* A title on the left and its list on the right, one over the other on narrow screens. */
-.td-roadmap {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-  gap: 32px clamp(32px, 6vw, 80px);
 }
 .td-more {
   display: inline-block;
@@ -178,7 +178,7 @@
 .td-btn--ghost {
   background: var(--td-bg);
   color: var(--td-text);
-  border-color: var(--td-border-soft);
+  border-color: var(--td-border-strong);
 }
 @media (hover: hover) {
   .td-btn--primary:hover {
@@ -213,6 +213,34 @@
   .td-hero-more:hover {
     color: var(--td-text);
     text-decoration-color: currentColor;
+  }
+}
+
+/* The words of the text that show their screen on the phone. */
+.td-hero-text .td-hero-word {
+  display: inline;
+  white-space: nowrap;
+}
+.td-hero-text button {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--td-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--td-border-strong);
+  text-underline-offset: 6px;
+  cursor: pointer;
+  transition: text-decoration-color 0.2s;
+}
+.td-hero-text button[aria-pressed='true'] {
+  text-decoration-color: var(--td-yellow);
+}
+@media (hover: hover) {
+  .td-hero-text button:hover {
+    text-decoration-color: var(--td-yellow);
   }
 }
 
@@ -339,7 +367,7 @@
   gap: 16px;
 }
 .td-why li {
-  padding: clamp(22px, 2.4vw, 32px);
+  padding: 14px 14px 26px;
   border-radius: var(--td-radius-xl);
   background: var(--td-bg-card-raised);
   box-shadow: var(--td-edge);
@@ -351,19 +379,8 @@
   padding-top: 18px;
   border-top: 1px solid var(--td-border-strong);
 }
-.td-rows li {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 6px 32px;
-  padding: 22px 0;
-  border-top: 1px solid var(--td-border-hairline);
-}
-.td-rows li:last-child {
-  border-bottom: 1px solid var(--td-border-hairline);
-}
 .td-why h3,
-.td-facts h3,
-.td-rows h3 {
+.td-facts h3 {
   margin: 0;
   font-size: 18px;
   font-weight: 600;
@@ -372,8 +389,7 @@
   text-wrap: balance;
 }
 .td-why p,
-.td-facts p,
-.td-rows p {
+.td-facts p {
   margin: 0;
   font-size: 15px;
   line-height: 1.65;
@@ -388,20 +404,16 @@
 /* The scroll itself lifts them into place: nothing starts late, and nothing is hidden on the way. */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .td-why li,
-    .td-facts li,
-    .td-rows li {
+    .td-facts li {
       animation: tdLift linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 140%;
     }
   }
   @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
-    .td-why li:nth-child(2),
     .td-facts li:nth-child(2) {
       --lift: 44px;
     }
-    .td-why li:nth-child(3),
     .td-facts li:nth-child(3) {
       --lift: 64px;
     }
@@ -413,14 +425,294 @@
   }
 }
 
+/* What each reason looks like in the app, over its words. */
+.td-why :is(h3, p) {
+  padding-inline: 12px;
+}
+.td-why-art {
+  container-type: inline-size;
+  position: relative;
+  height: 168px;
+  margin-bottom: 20px;
+  overflow: clip;
+  border-radius: 18px;
+  background: var(--td-bg-soft);
+}
+/* The top of a phone, cut off by the picture. --u is one of its points. */
+.td-mini {
+  --u: min(100cqw / 396, 0.86px);
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  width: calc(382 * var(--u));
+  height: 400px;
+  padding: calc(3 * var(--u));
+  border-radius: calc(62 * var(--u));
+  background: linear-gradient(145deg, #7a7d85, #3b3e44 50%, #5d6068);
+  box-shadow: 0 10px 24px -8px rgba(15, 20, 30, 0.35);
+  transform: translateX(-50%);
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'PingFang TC', 'Noto Sans TC', sans-serif;
+}
+.td-mini-screen {
+  position: relative;
+  height: 100%;
+  border: calc(8 * var(--u)) solid #050506;
+  border-radius: calc(59 * var(--u));
+  overflow: clip;
+  background: var(--td-wallpaper);
+  color: #fff;
+}
+.td-mini-time,
+.td-mini-status {
+  position: absolute;
+  top: calc(17 * var(--u));
+}
+.td-mini-time {
+  left: 0;
+  width: calc(76 * var(--u));
+  font-size: calc(16 * var(--u));
+  font-weight: 600;
+  line-height: calc(20 * var(--u));
+  text-align: center;
+}
+.td-mini-status {
+  right: calc(9 * var(--u));
+  width: calc(56 * var(--u));
+  height: calc(20 * var(--u));
+}
+/* Gone while the island is open. */
+.td-mini :is(.td-mini-time, .td-mini-status) {
+  transition: opacity 0.2s;
+}
+.td-why-art--on .td-mini:has(.td-island-full) :is(.td-mini-time, .td-mini-status) {
+  opacity: 0;
+}
+/* One black shape that grows, as on the phone; what is in it changes on the way. */
+.td-island {
+  position: absolute;
+  z-index: 1;
+  top: calc(10 * var(--u));
+  left: 50%;
+  width: calc(112 * var(--u));
+  height: calc(33 * var(--u));
+  overflow: clip;
+  border-radius: calc(17 * var(--u));
+  background: #000;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+  transition: 0.45s cubic-bezier(0.3, 1.1, 0.4, 1);
+  transition-property: width, height, border-radius;
+}
+.td-island:has(*) {
+  width: calc(224 * var(--u));
+}
+.td-why-art--on .td-island:has(*) {
+  width: calc(342 * var(--u));
+  height: calc(118 * var(--u));
+  border-radius: calc(42 * var(--u));
+  transition-duration: 0.6s;
+  transition-timing-function: cubic-bezier(0.3, 1.35, 0.45, 1);
+}
+/* The camera, which stays where it is. */
+.td-island::after {
+  content: '';
+  position: absolute;
+  top: calc(11 * var(--u));
+  left: calc(50% + 34 * var(--u));
+  width: calc(11 * var(--u));
+  height: calc(11 * var(--u));
+  border-radius: 50%;
+  background: radial-gradient(circle at 42% 40%, #2b3a66 0 14%, #11162a 42%, #0a0b10 72%);
+}
+.td-island-compact,
+.td-island-full {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  translate: -50%;
+}
+.td-island-compact {
+  display: flex;
+  justify-content: space-between;
+  width: calc(224 * var(--u));
+  padding: 0 calc(13 * var(--u));
+  color: #e57373;
+  font-size: calc(12.5 * var(--u));
+  font-weight: 650;
+  line-height: calc(33 * var(--u));
+  transition: opacity 0.2s 0.2s;
+}
+.td-island-full {
+  width: calc(342 * var(--u));
+  padding: 0 calc(21 * var(--u));
+  opacity: 0;
+  filter: blur(6px);
+  transform: scale(0.8);
+  transform-origin: 50% 0;
+  transition:
+    opacity 0.15s,
+    filter 0.3s,
+    transform 0.45s;
+}
+.td-why-art--on .td-island-compact {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+.td-why-art--on .td-island-full {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition:
+    opacity 0.3s 0.12s,
+    filter 0.35s 0.1s,
+    transform 0.6s cubic-bezier(0.3, 1.35, 0.45, 1);
+}
+.td-island-head {
+  display: flex;
+  justify-content: space-between;
+  padding-top: calc(7 * var(--u));
+  font-size: calc(13.5 * var(--u));
+  font-weight: 600;
+  line-height: calc(37 * var(--u));
+}
+.td-island-head span:first-child::before {
+  content: '';
+  display: inline-block;
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  margin-right: calc(6 * var(--u));
+  border-radius: 50%;
+  background: #e57373;
+}
+.td-island-head span:last-child {
+  font-weight: 700;
+}
+.td-island strong {
+  display: block;
+  font-size: calc(22 * var(--u));
+  font-weight: 700;
+  line-height: calc(28 * var(--u));
+}
+.td-island-meta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(9 * var(--u));
+  color: rgba(235, 235, 245, 0.62);
+  font-size: calc(12.5 * var(--u));
+  line-height: calc(16 * var(--u));
+}
+.td-island-meta span {
+  display: flex;
+  align-items: center;
+  gap: calc(4 * var(--u));
+}
+.td-island-meta svg {
+  width: calc(12 * var(--u));
+  height: calc(12 * var(--u));
+  fill: currentColor;
+}
+/* A banner of iOS, under the island. */
+.td-push {
+  position: absolute;
+  top: calc(51 * var(--u));
+  left: calc(8 * var(--u));
+  right: calc(8 * var(--u));
+  display: grid;
+  grid-template-columns: calc(38 * var(--u)) minmax(0, 1fr);
+  gap: calc(11 * var(--u));
+  align-items: center;
+  padding: calc(12 * var(--u)) calc(16 * var(--u)) calc(13 * var(--u)) calc(14 * var(--u));
+  border-radius: calc(27 * var(--u));
+  background: var(--td-banner);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.28),
+    0 6px 18px rgba(10, 16, 28, 0.2);
+  color: var(--td-text);
+  font-size: calc(15 * var(--u));
+  line-height: calc(19.5 * var(--u));
+  transform: translateY(calc(-100% - 60 * var(--u)));
+  transition: transform 0.35s cubic-bezier(0.5, 0, 0.8, 0.4);
+}
+.td-why-art--on .td-push {
+  transform: none;
+  transition: transform 0.6s cubic-bezier(0.25, 1.25, 0.4, 1);
+}
+.td-push img {
+  width: 100%;
+  height: auto;
+}
+.td-push-level {
+  display: flex;
+  justify-content: space-between;
+  color: var(--td-text-secondary);
+  font-size: calc(12.5 * var(--u));
+  line-height: calc(16 * var(--u));
+}
+.td-push-level span:first-child {
+  font-weight: 600;
+}
+.td-push b {
+  display: block;
+  font-weight: 600;
+}
+.td-why .td-push p {
+  padding: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+.td-chat {
+  display: grid;
+  align-content: center;
+  gap: 8px;
+  width: min(250px, 90%);
+  height: 100%;
+  margin: 0 auto;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.td-chat span {
+  width: fit-content;
+  max-width: 85%;
+  padding: 9px 14px;
+  border-radius: 18px 18px 18px 5px;
+  background: var(--td-bg-card-raised);
+}
+.td-chat span + span {
+  justify-self: end;
+  border-radius: 18px 18px 5px;
+  background: var(--td-yellow);
+  color: #1c1c1e;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(14px) scale(0.7);
+  transform-origin: 100% 100%;
+  transition:
+    opacity 0.2s,
+    transform 0.3s;
+}
+.td-why-art--on .td-chat span + span {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.2s 0.25s,
+    transform 0.5s 0.25s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+
 /* ============ Features ============ */
 .td-features {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
   grid-template-areas:
     'names names'
-    'copy phone';
-  gap: 28px 56px;
+    '. phone'
+    'copy phone'
+    'play phone'
+    '. phone';
+  grid-template-rows: auto 1fr auto auto 1fr;
+  gap: 14px 56px;
   align-items: center;
   padding: 20px 48px 28px 20px;
   border-radius: 28px;
@@ -563,13 +855,13 @@
   }
 }
 .td-feature-play {
-  grid-area: copy;
-  place-self: end start;
+  grid-area: play;
+  place-self: start;
   display: grid;
   place-items: center;
   width: 40px;
   height: 40px;
-  margin: 0 0 8px 28px;
+  margin: 6px 0 0 28px;
   padding: 0;
   border: 1px solid var(--td-border-soft);
   border-radius: 50%;
@@ -742,11 +1034,45 @@
   }
 }
 
+/* One of a few to choose from. */
+.td-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 28px;
+}
+.td-chips button {
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--td-border-strong);
+  border-radius: 980px;
+  background: none;
+  color: var(--td-text-secondary);
+  font-size: 14px;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    border-color 0.15s;
+}
+.td-chips button[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--td-chosen);
+  color: var(--td-on-chosen);
+  font-weight: 600;
+}
+@media (hover: hover) {
+  .td-chips button:not([aria-pressed='true']):hover {
+    color: var(--td-text);
+    border-color: var(--td-text-tertiary);
+  }
+}
+
 /* Everyone, on a page of their own. */
 .td-people {
   max-width: 1120px;
   margin: 0 auto;
-  padding: clamp(40px, 7vw, 96px) 24px clamp(72px, 10vw, 136px);
+  padding: clamp(40px, 7vw, 96px) 24px clamp(48px, 6vw, 80px);
 }
 .td-people .td-display {
   font-size: clamp(34px, 5vw, 52px);
@@ -761,7 +1087,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 8px;
-  margin: clamp(28px, 4vw, 48px) -10px 0;
+  margin: clamp(20px, 3vw, 32px) -10px 0;
   padding: 0;
   list-style: none;
 }
@@ -796,90 +1122,46 @@
   align-self: start;
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-top: 2px;
+  gap: 8px;
+  margin-top: 3px;
   font-size: 12px;
   /* Secondary, not tertiary: the outlines carry the role alone and need 3:1. */
   color: var(--td-text-secondary);
 }
 .td-person-roles svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
 }
 
-/* ============ Closing call ============
-   The face of the app's icon: the card is its yellow in both themes. */
-.td-cta-card {
-  --td-text: #1c1c1e;
-  --td-text-secondary: #3d3517;
-  --td-primary: #1c1c1e;
-  --td-primary-hover: #000000;
-  --td-on-primary: #ffffff;
-  /* The quieter buttons. */
-  --td-bg: transparent;
-  --td-border-soft: rgba(28, 28, 30, 0.55);
-  --td-border-strong: rgba(28, 28, 30, 0.4);
-  --td-text-tertiary: #1c1c1e;
-  overflow: hidden;
-  padding: clamp(48px, 7vw, 88px) 20px 0;
-  border-radius: clamp(28px, 3.4vw, 44px);
-  text-align: center;
-  color: var(--td-text);
-  background: var(--td-yellow);
+/* ============ Closing call ============ */
+.td-cta {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 24px 28px;
+  align-items: center;
 }
-.td-cta-card :focus-visible {
-  outline-color: var(--td-text);
+.td-cta-logo {
+  width: 88px;
+  height: 88px;
 }
-.td-cta-card .td-h2 {
-  font-size: clamp(30px, 5vw, 56px);
+.td-cta .td-hero-more {
+  margin-bottom: 0;
 }
-.td-cta-card .td-lede {
-  margin: 12px auto 32px;
-}
-.td-cta-card .td-cta-row {
-  justify-content: center;
-}
-.td-duck {
-  display: block;
-  width: min(460px, 78vw);
-  margin: clamp(20px, 4vw, 44px) auto clamp(-26px, -2.4vw, -12px);
-}
-.td-duck-eyes,
-.td-duck-freckles {
-  fill: #54575c;
-}
-.td-duck-eyes {
-  transform: var(--look, none);
-  transition: transform 0.18s ease-out;
-}
-.td-duck-eyes ellipse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: tdBlink 5.2s 1.6s infinite paused;
-}
-.td-duck--awake .td-duck-eyes ellipse {
-  animation-play-state: running;
-}
-.td-duck-beak {
-  fill: #e0893a;
-}
-.td-duck-smile {
-  fill: none;
-  stroke: #a85c1c;
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.td-duck-nose {
-  fill: #a85c1c;
-}
-@keyframes tdBlink {
-  0%,
-  95%,
-  100% {
-    transform: none;
+@media (max-width: 1000px) {
+  .td-cta {
+    grid-template-columns: auto minmax(0, 1fr);
   }
-  97.5% {
-    transform: scaleY(0.08);
+  .td-cta-act {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 600px) {
+  .td-cta {
+    gap: 24px 16px;
+  }
+  .td-cta-logo {
+    width: 64px;
+    height: 64px;
   }
 }
 
@@ -889,7 +1171,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: clamp(72px, 12vh, 140px) 16px clamp(72px, 12vh, 128px);
+  padding: clamp(72px, 12vh, 140px) 16px clamp(48px, 7vh, 72px);
   background: radial-gradient(ellipse 70% 55% at 50% 0%, var(--td-download-glow), transparent 70%);
 }
 .td-download-icon {
@@ -1032,16 +1314,12 @@
   .td-facts {
     gap: 24px;
   }
-  .td-roadmap {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .td-roadmap,
   .td-hero-grid {
     gap: 32px;
   }
   .td-features {
     grid-template-columns: minmax(0, 1fr) 260px;
-    gap: 24px 32px;
+    gap: 12px 32px;
     padding: 16px 32px 24px 16px;
   }
   .td-feature-names {
@@ -1082,16 +1360,13 @@
     flex-direction: column;
     align-items: stretch;
   }
-  .td-rows li {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 18px 0;
-  }
   .td-features {
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
       'names'
       'phone'
       'copy';
+    grid-template-rows: none;
     gap: 24px;
     margin: 0 -8px;
     padding: 12px 12px 24px;
@@ -1113,7 +1388,10 @@
   .td-feature-copy h3 {
     padding-right: 52px;
   }
+  /* Beside the title, whose box reaches under it. */
   .td-feature-play {
+    z-index: 1;
+    grid-area: copy;
     place-self: start end;
     margin: 0 4px 0 0;
   }

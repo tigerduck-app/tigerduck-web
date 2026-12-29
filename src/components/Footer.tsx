@@ -28,8 +28,7 @@ import { getPath, subscribe } from '@/lib/router';
 import './footer.css';
 
 /**
- * The site footer: a card of liquid glass in a polished metal rim, after the Framer "Liquid Glass
- * Footer". The brand and the store links sit on the left, three columns of links on the right,
+ * The site footer, after the Framer "Liquid Glass Footer". The brand and the store links sit on the left, three columns of links on the right,
  * and the copyright under a hairline. Each link is a glass pill that lights up under the pointer.
  */
 export function Footer() {
@@ -93,13 +92,13 @@ export function Footer() {
                 <h2>{messages.community}</h2>
                 <ul>
                   <li>
+                    <Link to="/contributors">{messages.links.contributors}</Link>
+                  </li>
+                  <li>
                     <a href={DISCORD_URL}>{messages.links.discord}</a>
                   </li>
                   <li>
                     <a href={GDG_NTUST_URL}>{messages.links.gdg}</a>
-                  </li>
-                  <li>
-                    <Link to="/contributors">{messages.links.contributors}</Link>
                   </li>
                 </ul>
               </div>
@@ -107,13 +106,10 @@ export function Footer() {
                 <h2>{messages.support}</h2>
                 <ul>
                   <li>
-                    <a href={SUPPORT_FORM_URL}>{messages.links.feedbackForm}</a>
-                  </li>
-                  <li>
                     <a href={locale === 'en' ? `${WIKI_URL}/en/` : WIKI_URL}>{messages.links.help}</a>
                   </li>
                   <li>
-                    <Link to="/tigersync">{messages.links.tigersync}</Link>
+                    <a href={SUPPORT_FORM_URL}>{messages.links.feedbackForm}</a>
                   </li>
                   <li>
                     <Link to="/privacy-policy">{messages.links.privacy}</Link>

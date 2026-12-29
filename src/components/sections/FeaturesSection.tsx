@@ -8,13 +8,13 @@ import { trackEvent } from '@/lib/analytics';
 
 /** The screen of the phone for each feature, an id of the simulator's fidelity/screens. */
 const SCREENS = [
-  'course-assignment',
+  'home-all',
   'class-table',
-  'calendar',
-  'course-announcements',
+  'course-full',
+  'mail',
   'library',
   'scores',
-  'mail',
+  'course-evaluation',
   'empty-classrooms',
   'clubs',
 ];

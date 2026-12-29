@@ -213,13 +213,14 @@
     transform: rotate(360deg);
   }
 }
-/* Yellow light from the frame, spilling over the page (.td-hero cuts it off at the window's edge). */
+/* Yellow light from the frame, spilling over the page (.td-hero cuts it off at the window's edge):
+   it says that the phone can be used, and goes out once it was. */
 .td-phone-glow {
   position: absolute;
   inset: 0;
   border-radius: calc(70px * var(--td-phone-scale, 0.78));
   box-shadow: var(--td-phone-halo);
-  opacity: var(--td-hint-rest);
+  opacity: 0;
   transition: opacity 0.6s ease-out;
   will-change: opacity;
   pointer-events: none;
@@ -243,35 +244,6 @@
 @media (max-width: 768px) {
   .td-phone-glow::before {
     inset-block: -38%;
-  }
-}
-/* In the dark a light would only muddy the blue: the phone stands in front of a full moon. */
-.td-phone-glow::after {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: min(calc(780px * var(--td-phone-scale)), 100vw - 24px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--td-yellow);
-  display: var(--td-moon);
-  translate: -50% -50%;
-}
-/* Two columns with little between them: it stays off the text. */
-@media (min-width: 601px) and (max-width: 1000px) {
-  .td-phone-glow::after {
-    width: calc(100% + 48px);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .td-phone-glow::after {
-    animation: tdMoonRise 1s cubic-bezier(0.16, 1, 0.3, 1) backwards;
-  }
-}
-@keyframes tdMoonRise {
-  from {
-    transform: translateY(90px);
   }
 }
 .td-phone-glow--on {

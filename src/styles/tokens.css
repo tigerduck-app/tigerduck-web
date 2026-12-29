@@ -12,15 +12,12 @@
   --td-red: #ff3b30;
   --td-orange: #ff9500;
   --td-yellow: #ffcc00;
-  /* What is behind the phone of the hero: a light, or in the dark a full moon. */
+  /* The hero's phone: whether its light reaches over the page, and the light at its edge. */
   --td-sun: block;
-  --td-moon: none;
   --td-phone-halo: 0 0 40px 10px rgba(255, 204, 0, 0.55);
   /* The edge of a card, which only the dark needs. */
   --td-edge: 0 0 transparent;
   --td-hint-strength: 1;
-  /* What is left of the phone's light once the visitor has touched it. */
-  --td-hint-rest: 0;
   --td-download-glow: rgba(255, 204, 0, 0.3);
   --td-green: #34c759;
   --td-cyan: #5ac8fa;
@@ -51,9 +48,16 @@
   /* The same while it fills up (the features of the home page). */
   --td-segment-rest: #ffffff;
   --td-on-segment: var(--td-text);
+  /* One of a few on the page itself, where the segment's white would not show. */
+  --td-chosen: var(--td-text);
+  --td-on-chosen: #ffffff;
   /* Marks the place the reader is at. */
   --td-mark: var(--td-text);
   --td-segment-track: rgba(118, 118, 128, 0.14);
+
+/* The small phones over the reasons. */
+  --td-wallpaper: linear-gradient(165deg, #8fa9bd, #b9c9d2 60%, #d5dcdc);
+  --td-banner: rgba(247, 249, 252, 0.94);
 
   --td-nav-height: 61px;
 }
@@ -61,6 +65,8 @@
 /* Dark: ink blue in layers, never plain black, with the brand's yellow for light and for what is chosen. */
 [data-theme='dark'] {
   color-scheme: dark;
+  --td-wallpaper: linear-gradient(165deg, #22324a, #31465f 60%, #48617a);
+  --td-banner: rgba(38, 44, 58, 0.95);
   --td-bg: #171b26;
   --td-bg-soft: #1f2431;
   --td-bg-card-raised: #2a3041;
@@ -75,16 +81,16 @@
   --td-text-secondary: #c4cad8;
   --td-text-tertiary: #a8b0c3;
   --td-link: #ffd24a;
+  --td-chosen: #ffcc00;
+  --td-on-chosen: #1c1c1e;
   --td-mark: #ffcc00;
   --td-primary: #ffcc00;
   --td-primary-hover: #ffda47;
   --td-on-primary: #1c1c1e;
   --td-hint-strength: 1;
-  --td-hint-rest: 1;
   --td-download-glow: transparent;
   --td-sun: none;
-  --td-moon: block;
-  --td-phone-halo: none;
+  --td-phone-halo: 0 0 30px 5px rgba(255, 204, 0, 0.6), 0 0 110px 14px rgba(255, 214, 92, 0.3);
   --td-edge: inset 0 0 0 1px rgba(215, 225, 255, 0.1);
 }
 
@@ -92,6 +98,8 @@
 @media (prefers-color-scheme: dark) {
   [data-theme='auto'] {
     color-scheme: dark;
+    --td-wallpaper: linear-gradient(165deg, #22324a, #31465f 60%, #48617a);
+    --td-banner: rgba(38, 44, 58, 0.95);
     --td-bg: #171b26;
     --td-bg-soft: #1f2431;
     --td-bg-card-raised: #2a3041;
@@ -106,16 +114,16 @@
     --td-text-secondary: #c4cad8;
     --td-text-tertiary: #a8b0c3;
     --td-link: #ffd24a;
+    --td-chosen: #ffcc00;
+    --td-on-chosen: #1c1c1e;
     --td-mark: #ffcc00;
     --td-primary: #ffcc00;
     --td-primary-hover: #ffda47;
     --td-on-primary: #1c1c1e;
     --td-hint-strength: 1;
-    --td-hint-rest: 1;
     --td-download-glow: transparent;
     --td-sun: none;
-    --td-moon: block;
-    --td-phone-halo: none;
+    --td-phone-halo: 0 0 30px 5px rgba(255, 204, 0, 0.6), 0 0 110px 14px rgba(255, 214, 92, 0.3);
     --td-edge: inset 0 0 0 1px rgba(215, 225, 255, 0.1);
   }
 }

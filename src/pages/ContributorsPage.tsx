@@ -1,8 +1,8 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Avatar } from '@/components/Avatar';
 import { useLocale } from '@/hooks/useLocale';
 import { GITHUB_ORG_URL } from '@/lib/constants';
-import { contributors } from '@/lib/contributors';
+import { contributors, ROLES } from '@/lib/contributors';
 import { tFor } from '@/lib/messages';
 
 import appleIcon from '@tabler/icons/outline/brand-apple.svg?raw';
@@ -21,10 +21,18 @@ const ROLE_ICONS: Record<string, string> = {
   Translation: translationIcon,
 };
 
+const ROLE_KEY = 'tdRole';
+
 /** Everyone who worked on TigerDuck. The home page shows the first of them and links here. */
 export function ContributorsPage() {
   const { locale } = useLocale();
   const messages = tFor(locale).contributors;
+  // Kept in the history entry, for the way back to the page.
+  const [role, setRole] = useState<string | undefined>(() => (history.state as Record<string, string> | null)?.[ROLE_KEY]);
+  const choose = (next: string | undefined) => {
+    history.replaceState({ ...(history.state as object | null), [ROLE_KEY]: next }, '');
+    setRole(next);
+  };
   useEffect(() => {
     document.title = messages.documentTitle;
   }, [messages.documentTitle]);
@@ -40,8 +48,15 @@ export function ContributorsPage() {
       <a href={GITHUB_ORG_URL} className="td-more">
         GitHub <span aria-hidden="true">→</span>
       </a>
+      <div className="td-chips" role="group" aria-label={messages.filter}>
+        {[undefined, ...ROLES].map((r) => (
+          <button key={r ?? ''} type="button" aria-pressed={r === role} onClick={() => choose(r)}>
+            {r ? messages.roles[r] : messages.all}
+          </button>
+        ))}
+      </div>
       <ul>
-        {contributors.map((c) => {
+        {contributors.filter((c) => !role || c.roles.includes(role)).map((c) => {
           const body = (
             <>
               <Avatar src={c.avatar} />

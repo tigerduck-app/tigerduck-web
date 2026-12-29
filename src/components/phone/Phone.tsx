@@ -244,7 +244,7 @@ export function Phone({ screen = 'home', label, hint = false }: { screen?: strin
             loading={loading}
             label={label}
           />
-          {hint ? <PhoneHint hostRef={hostRef} preview={preview} active={showHint && (preview || ready)} /> : null}
+          {hint ? <PhoneHint hostRef={hostRef} preview={preview} active={showHint && (preview || (ready && screen === 'home'))} /> : null}
           {preview ? (
             <button
               ref={openRef}

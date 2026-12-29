@@ -1,4 +1,3 @@
-import { DuckFace } from '@/components/DuckFace';
 import { GitHubIcon } from '@/components/GitHubIcon';
 import { Link } from '@/components/Link';
 import { PlatformCTA } from '@/components/PlatformCTA';
@@ -15,36 +14,35 @@ export function CTASection() {
 
   return (
     <section className="td-section" aria-labelledby="cta-heading">
-      <div className="td-container">
-        <div className="td-cta-card">
+      <div className="td-container td-cta">
+        <img src="/logo.png" alt="" className="td-cta-logo" width={88} height={88} />
         <h2 id="cta-heading" className="td-h2">
           {messages.title}
         </h2>
-        <p className="td-lede">{messages.lede}</p>
-        <div className="td-cta-row">
-          <PlatformCTA placement="final_cta" />
-          {/* GitHub plays the sweep too, in Mono (the stores beside it in Sunset). */}
-          <a
-            href={GITHUB_ORG_URL}
-            className="td-btn td-btn--ghost"
-            ref={warmLinkSweep}
-            onClick={(event) => onSweepLinkClick(event, MONO)}
-            onPointerEnter={prefetchLinkSweep}
-            onPointerDown={prefetchLinkSweep}
-            onFocus={prefetchLinkSweep}
+        <div className="td-cta-act">
+          <div className="td-cta-row">
+            <PlatformCTA placement="final_cta" />
+            {/* GitHub plays the sweep too, in Mono (the stores beside it in Sunset). */}
+            <a
+              href={GITHUB_ORG_URL}
+              className="td-btn td-btn--ghost"
+              ref={warmLinkSweep}
+              onClick={(event) => onSweepLinkClick(event, MONO)}
+              onPointerEnter={prefetchLinkSweep}
+              onPointerDown={prefetchLinkSweep}
+              onFocus={prefetchLinkSweep}
+            >
+              <GitHubIcon />
+              <span>GitHub</span>
+            </a>
+          </div>
+          <Link
+            to="/download"
+            className="td-hero-more"
+            onClick={() => trackEvent('cta_click', { store: 'download_page', placement: 'final_cta' })}
           >
-            <GitHubIcon />
-            <span>GitHub</span>
-          </a>
-        </div>
-        <Link
-          to="/download"
-          className="td-hero-more"
-          onClick={() => trackEvent('cta_click', { store: 'download_page', placement: 'final_cta' })}
-        >
-          {all.download.others}
-        </Link>
-          <DuckFace />
+            {all.download.others}
+          </Link>
         </div>
       </div>
     </section>

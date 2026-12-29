@@ -11,14 +11,31 @@ interface NavMessages {
 
 interface HeroMessages {
   tagline: string;
+  /** `[words]` that show their screen on the phone, in the order of HeroB's SCREENS. */
   desc1: string;
-  desc2: string;
+  /** After a word, for a screen reader: what pressing it does. */
+  wordAction: string;
   phoneAriaLabel: string;
   phoneOpenLabel: string;
   phoneCloseLabel: string;
 }
 
+/** The words in the pictures of the reasons; the reminder's are the app's own. */
+export interface WhyArtMessages {
+  soon: string;
+  course: string;
+  teacher: string;
+  /** iOS's own word over a time sensitive notification. */
+  level: string;
+  reminder: string;
+  urgent: string;
+  now: string;
+  wish: string;
+  done: string;
+}
+
 interface WhyMessages {
+  art: WhyArtMessages;
   title: string;
   lede: string;
   items: { pain: string; sol: string }[];
@@ -47,20 +64,14 @@ interface ContributorsMessages {
   documentTitle: string;
   title: string;
   lede: string[];
+  all: string;
+  filter: string;
   /** Each role's name, read out for its icon and shown on hover. */
   roles: Record<string, string>;
 }
 
-interface RoadmapMessages {
-  title: string;
-  lede: string;
-  cta: string;
-  items: { t: string; d: string }[];
-}
-
 interface CTAMessages {
   title: string;
-  lede: string;
 }
 
 interface FooterMessages {
@@ -82,7 +93,6 @@ interface FooterMessages {
     help: string;
     privacy: string;
     deleteAccount: string;
-    tigersync: string;
   };
   copyright: string;
   org: string;
@@ -132,7 +142,6 @@ export interface Messages {
   features: FeaturesMessages;
   tech: TechMessages;
   contributors: ContributorsMessages;
-  roadmap: RoadmapMessages;
   cta: CTAMessages;
   footer: FooterMessages;
   privacy: PrivacyMessages;
@@ -143,7 +152,7 @@ export interface Messages {
 }
 
 const zh: Messages = {
-  documentTitle: 'TigerDuck — 為臺科大學生打造的校園助手',
+  documentTitle: 'TigerDuck — 臺科大學生的校園助手',
   htmlLang: 'zh-Hant',
   nav: {
     ariaLabel: '主導覽',
@@ -153,134 +162,158 @@ const zh: Messages = {
     feedback: '回饋',
   },
   hero: {
-    tagline: '為臺科大學生打造的校園助手',
-    desc1: '作業、課表、行事曆、公告、圖書館、成績都整合起來',
-    desc2: '功能不夠？你提出我們都會做！',
+    tagline: '臺科大學生的校園助手',
+    desc1: '整合了 [作業]、[課表]、[成績]、[信箱]、[空教室]、[圖書館] 還有更多',
+    wordAction: '，在手機上顯示',
     phoneAriaLabel: 'TigerDuck App 互動示範',
     phoneOpenLabel: '開啟互動示範',
     phoneCloseLabel: '關閉',
   },
   why: {
-    title: '為什麼要做這個？',
-    lede: '一定是資工系學生閒著無聊，想把生活過得更懶才開發出來的',
+    title: '為啥要做這個？',
+    art: {
+      soon: '即將上課',
+      course: '資料結構',
+      teacher: '王小明',
+      level: '具時效性',
+      reminder: '作業提醒：還有 30 分鐘',
+      urgent: '快來不及了！資料結構「Homework\u00a03」',
+      now: '現在',
+      wish: '可以共享課表嗎？',
+      done: 'OK！可以了',
+    },
+    lede: '時間太多花不完，總想著怎麼過得更懶',
     items: [
       {
-        pain: '常翹課？總是記不住上課地點時間',
-        sol: '動態島常駐於手機畫面，下一堂課幾點、在哪間教室一眼就看到，想翹課都難（？',
+        pain: '上課時間和地點通知',
+        sol: '停課、換教室、考試都會即時更新註記！',
       },
       {
-        pain: '死到臨頭的 Moodle 作業通知？',
-        sol: '客製化的通知時間，像你的起床鬧鐘一樣準時叫你交作業！',
+        pain: 'Moodle 作業通知',
+        sol: '2 天、8 小時還是 30 分鐘前，都可以自由調整通知時間！',
       },
       {
-        pain: '小朋友才做選擇，我全部都要！',
-        sol: '完整開源，有想要的功能儘管說。有能力的話，也歡迎一起盡一份力！',
+        pain: '有少功能？我全部都要！',
+        sol: '完整開源，歡迎大家許願與共同盡一份力！',
       },
     ],
   },
   features: {
-    title: '來看看介紹巴',
-    lede: '每個功能都是原生實作，不是把網頁包一包就交差',
+    title: '手機模擬器',
+    lede: '是時候展現真正的技術了',
     pause: '暫停輪播',
     resume: '繼續輪播',
     items: [
       {
         tc: '作業',
-        tagline: '還記得截止時間是 23:59 還是 00:00 嗎？',
-        bullets: ['自動同步 Moodle 作業', '通知推播即時提醒', 'Live Activity 顯示倒數'],
+        tagline: '不再被 23:59 與 00:00 困擾',
+        bullets: [
+          '查看所有作業',
+          '倒數通知',
+          '不必等 Moodle 轉圈，真的超快',
+        ],
         alt: '作業列表畫面',
       },
       {
         tc: '課表',
-        tagline: '三個資料來源自動判斷，選課期間 0 延遲',
-        bullets: ['課名太長自己調', '加課 / 刪課隨便你', 'Live Activity 提醒下一節課'],
+        tagline: '即時自動更新，選課期間也是',
+        bullets: [
+          '課名、顏色、加課、刪課自己調',
+          '顯示當週訂閱的社團活動',
+          '與筆友共享課表',
+        ],
         alt: '課表畫面',
       },
       {
-        tc: '行事曆',
-        tagline: '好像不能沒有的行事曆，但你真的會看嗎',
-        bullets: ['訂閱學期行事曆', '作業截止時間', '聽說這次寒假比上課時間長'],
-        alt: '行事曆畫面',
+        tc: '課程資訊',
+        tagline: '公告、教材、作業、成績、成員、討論區',
+        bullets: [
+          '透過關鍵字搜尋內容',
+          '成員列表整理得很漂亮',
+          '再次強調超快，不用等 Moodle 轉圈',
+        ],
+        alt: '課程資訊畫面',
       },
       {
-        tc: '課程公告',
-        tagline: '老師說公告都有發，這次是真的看到了',
-        bullets: ['課程公告、討論區直接看', '教材、作業、成績都在同一頁', '修課成員一覽'],
-        alt: '課程公告畫面',
+        tc: '信箱',
+        tagline: '應該沒有人還在用網頁版吧',
+        bullets: [
+          '新郵件通知',
+          '搭配課程資訊的成員列表，直接點擊寄信',
+          '可疑連結與附件安全提醒',
+        ],
+        alt: '信箱畫面',
       },
       {
         tc: '圖書館',
-        tagline: '隨點即開，不再被擋在圖書館門口',
+        tagline: '隨點即開，學生證掰掰',
         bullets: [
-          '一鍵生成入館 QR Code',
+          '討論小間要交學生證，甭擔心臨時出去',
           '手錶也能刷進館',
-          '翻轉手機直接開啟（iPhone）',
+          '手機一翻，自動開啟',
         ],
         alt: '圖書館 QR 畫面',
       },
       {
         tc: '歷年成績',
         tagline: '不想面對，不想面對，不想面對',
-        bullets: ['完整學期 GPA 與系 / 班排名', '各科成績查詢', 'GPA 與排名走勢圖'],
+        bullets: [
+          '各科成績查詢',
+          '完整學期 GPA 與系 / 班排名',
+          '手動選擇成績並提前試算',
+        ],
         alt: '歷年成績畫面',
       },
       {
-        tc: '信箱',
-        tagline: '學校信箱終於不用開網頁版',
-        bullets: ['直接收發學校信箱', '外部寄件人、可疑連結與附件提醒', '字級隨你調整'],
-        alt: '信箱畫面',
+        tc: '教學評量',
+        tagline: '填完才可以參加抽獎，線上查成績',
+        bullets: [
+          '紅點通知，不再忘記',
+          '一些省時間的小技巧',
+          '低調',
+        ],
+        alt: '教學評量畫面',
       },
       {
         tc: '空教室',
-        tagline: '空堂不想回宿舍？找間空教室待著',
-        bullets: ['依節次查各大樓空教室', '每間教室空到幾點一眼看', '依前後兩堂課推薦最近的空教室'],
+        tagline: '想找個最近的地方待著',
+        bullets: [
+          '視覺化預覽',
+          '依節次推薦各大樓空教室',
+          '每間教室空到幾點一眼看',
+        ],
         alt: '空教室畫面',
       },
       {
         tc: '社團',
-        tagline: '社課到底星期幾？',
-        bullets: ['訂閱想關注的社團', '社課排進課表', '首頁時光機也看得到'],
+        tagline: '社課是什麼時候？',
+        bullets: [
+          '訂閱想關注的社團',
+          '與筆友共同分享',
+        ],
         alt: '社團訂閱畫面',
       },
     ],
   },
   tech: {
-    title: '完整開源，工程與安全細節看光光',
-    lede: '還在擔心嗎，連資安社幹部們都在用呢！',
+    title: '開源與安全',
+    lede: '資安社的幹部們也在用！',
     privacy: [
-      { t: '資料由你作主', d: '密碼只存在你的裝置上；課程同步可隨時在設定中關閉。' },
-      { t: '無收費、無廣告', d: '自己也天天在用，才不會放廣告惹自己生氣' },
-      { t: '原始碼公開', d: 'AGPL-3.0 授權，每一行程式碼都看得到' },
+      { t: '資料由你作主', d: '密碼只存在你的裝置上' },
+      { t: '無收費、無廣告', d: '只希望能給我們五星好評！' },
+      { t: '公開原始碼', d: '在 GitHub 每行程式都可以看到' },
     ],
   },
   contributors: {
     documentTitle: '貢獻者 — TigerDuck',
     title: '貢獻者',
-    lede: ['主要來自開源技術開發研究社', 'Google Developer Groups on Campus | NTUST'],
-    roles: { Apple: 'Apple', Android: 'Android', Backend: '後端', Web: '網站', Translation: '翻譯' },
-  },
-  roadmap: {
-    title: '接下來會做的事',
-    lede: '挑了幾個我們最想做的',
-    cta: '查看完整規劃',
-    items: [
-      {
-        t: '畢業門檻試算',
-        d: '要延畢了啊！！！優先針對使用者較多的科系實作，目前依序為資工系、電子系...',
-      },
-      {
-        t: '選課',
-        d: '告別每次都開一堆分頁。直接告訴你還缺哪些課，排進課表後長什麼樣子，並且志願序該怎麼排機率最高，直接在手機上選！',
-      },
-      {
-        t: '討論小間借用',
-        d: '預約系統超難用，那我們自己來做巴！',
-      },
-    ],
+    lede: ['主要來自「開源技術開發研究社」', 'Google Developer Groups on Campus | NTUST'],
+    all: '全部',
+    filter: '依分工篩選',
+    roles: { Apple: 'Apple', Android: 'Android', Backend: 'Backend', Web: 'Website', Translation: 'Translation' },
   },
   cta: {
     title: '試用一學期看看？',
-    lede: '既然都看到這了，就按下去巴！',
   },
   footer: {
     download: '下載',
@@ -301,7 +334,6 @@ const zh: Messages = {
       help: '使用說明',
       privacy: '隱私權政策',
       deleteAccount: '刪除帳號',
-      tigersync: 'TigerSync',
     },
     copyright: '© 2026 TigerDuck · 開源技術開發研究社',
     org: 'Google Developer Groups on Campus | NTUST',
@@ -332,8 +364,8 @@ const zh: Messages = {
     channels: {
       apple: { name: 'App Store', note: 'iPhone、iPad、Mac、Apple Watch' },
       android: { name: 'Google Play', note: 'Android、Wear OS' },
-      fdroid: { name: 'F-Droid', note: 'Android，不含 Google 服務' },
-      testflight: { name: 'TestFlight', note: 'iOS 測試版' },
+      fdroid: { name: 'F-Droid', note: 'Android' },
+      testflight: { name: 'TestFlight', note: 'iOS Beta' },
     },
   },
   themeToggle: {
@@ -358,83 +390,94 @@ const en: Messages = {
   },
   hero: {
     tagline: 'A campus companion for NTUST students',
-    desc1: 'Homework, timetable, calendar, announcements, library, and grades — all in one place.',
-    desc2: 'Missing a feature? Tell us, and we\'ll build it.',
+    desc1: '[Homework], [timetable], [grades], [mail], [empty rooms], [library] and more in one app.',
+    wordAction: ', show on the phone',
     phoneAriaLabel: 'Interactive TigerDuck app demo',
     phoneOpenLabel: 'Open the interactive demo',
     phoneCloseLabel: 'Close',
   },
   why: {
-    title: 'Why we built this',
-    lede: 'A few CS students with too much free time wanted a lazier campus life.',
+    title: 'Why even build this?',
+    art: {
+      soon: 'Class starting soon',
+      course: 'Data Structures',
+      teacher: 'Wang Hsiao-Ming',
+      level: 'TIME SENSITIVE',
+      reminder: 'Assignment reminder: 30 min left',
+      urgent: 'Running out of time! Data Structures "Homework\u00a03"',
+      now: 'now',
+      wish: 'Can we share timetables?',
+      done: 'OK! Now you can.',
+    },
+    lede: 'Too much time on our hands, and always looking for a lazier way.',
     items: [
       {
-        pain: 'Skipping class? Can never remember where or when it starts.',
-        sol: 'Live Activity keeps the time and room of your next class on screen. Try skipping now.',
+        pain: 'When and where your next class is',
+        sol: 'Cancelled classes, room changes and exams are marked as they come in!',
       },
       {
-        pain: 'Last-minute Moodle homework alerts?',
-        sol: 'Set your own reminder times, and they go off like an alarm clock.',
+        pain: 'Moodle homework reminders',
+        sol: '2 days, 8 hours or 30 minutes ahead: set them however you like!',
       },
       {
-        pain: 'Why pick? I want all of it.',
-        sol: 'Fully open source. Got a feature in mind? Tell us — or send a PR.',
+        pain: 'Something missing? I want it all!',
+        sol: 'Fully open source. Make a wish, or lend a hand!',
       },
     ],
   },
   features: {
-    title: 'Take a look',
-    lede: 'Every feature is built natively — not a wrapped-up web view.',
+    title: 'Phone simulator',
+    lede: 'Time to show some real skill.',
     pause: 'Pause the slideshow',
     resume: 'Resume the slideshow',
     items: [
       {
         tc: 'Homework',
-        tagline: 'Was it 23:59 or 00:00? Stop guessing.',
+        tagline: 'No more confusion over 23:59 and 00:00.',
         bullets: [
-          'Auto-syncs from Moodle',
-          'Push notifications keep you on track',
-          'Live Activity counts down for you',
+          'See all your homework',
+          'Countdown notifications',
+          'No waiting for Moodle to load. It really is fast',
         ],
         alt: 'Homework list',
       },
       {
         tc: 'Timetable',
-        tagline: 'Three sources merged automatically. Zero lag during course selection.',
+        tagline: 'Updates by itself right away, even during course selection.',
         bullets: [
-          'Rename overly long course titles',
-          'Add or drop courses freely',
-          'Live Activity hints the next class',
+          'Names, colors, added and dropped courses: your call',
+          'This week\'s meetings of the clubs you follow',
+          'Share timetables with pen pals',
         ],
         alt: 'Timetable',
       },
       {
-        tc: 'Calendar',
-        tagline: 'You probably need it — even if you rarely look at it.',
+        tc: 'Course Info',
+        tagline: 'Announcements, materials, homework, grades, members and forums.',
         bullets: [
-          'Subscribe to the academic calendar',
-          'Homework deadlines on the same view',
-          'Heard winter break is longer than the term',
+          'Search the content by keyword',
+          'A member list that looks good',
+          'Again: really fast, no waiting for Moodle',
         ],
-        alt: 'Calendar',
+        alt: 'Course information',
       },
       {
-        tc: 'Course Announcements',
-        tagline: '"It was announced." This time you actually saw it.',
+        tc: 'Mail',
+        tagline: 'Surely nobody still uses the webmail.',
         bullets: [
-          'Announcements and forums, right in the app',
-          'Materials, assignments and grades on one page',
-          'See who is in the class',
+          'Notifications for new mail',
+          'Write to someone straight from a course\'s member list',
+          'Warnings for suspicious links and attachments',
         ],
-        alt: 'Course announcements',
+        alt: 'School mail',
       },
       {
         tc: 'Library',
-        tagline: 'One tap, and the library lets you in.',
+        tagline: 'Opens in a tap. Bye-bye, student ID card.',
         bullets: [
-          'One-tap entry QR code',
+          'Card left at the desk for a study room? You can still go out and come back',
           'Works from your watch too',
-          'Turn the phone over to open it (iPhone)',
+          'Turn the phone over and it opens',
         ],
         alt: 'Library QR code',
       },
@@ -442,60 +485,50 @@ const en: Messages = {
         tc: 'Grades',
         tagline: 'Not ready to look. Still not ready. Never ready.',
         bullets: [
-          'Full GPA, plus department / class rank',
-          'Search any course\'s grade',
-          'GPA and rank over time',
+          'Grades of every course',
+          'GPA of every term, with department / class rank',
+          'Pick a grade yourself and work out your GPA early',
         ],
         alt: 'Grades history',
       },
       {
-        tc: 'Mail',
-        tagline: 'School mail, finally without the webmail.',
+        tc: 'Course Evaluations',
+        tagline: 'Fill them in to enter the prize draw and see your grades online.',
         bullets: [
-          'Read and send school mail in the app',
-          'Warnings for outside senders, risky links and attachments',
-          'Text size your way',
+          'A red dot, so you never forget',
+          'A few tricks that save time',
+          'Keep it quiet',
         ],
-        alt: 'School mail',
+        alt: 'Course evaluations',
       },
       {
         tc: 'Empty Rooms',
-        tagline: 'A long gap between classes? Find a room to sit in.',
+        tagline: 'Looking for the closest place to sit?',
         bullets: [
-          'Free rooms by period, building by building',
+          'A visual preview',
+          'Free rooms in every building, suggested by period',
           'See how long each room stays free',
-          'The closest free room between your classes',
         ],
         alt: 'Empty classrooms',
       },
       {
         tc: 'Clubs',
-        tagline: 'Which day was club meeting again?',
+        tagline: 'When is the club meeting?',
         bullets: [
           'Subscribe to the clubs you follow',
-          'Club meetings join your timetable',
-          'Also on the home time slider',
+          'Share them with pen pals',
         ],
         alt: 'Club subscriptions',
       },
     ],
   },
   tech: {
-    title: 'Fully open source. Engineering and security on display.',
-    lede: 'Even campus security club leaders use it — what are you waiting for?',
+    title: 'Open source and security',
+    lede: 'The officers of the campus security club use it too!',
     privacy: [
-      {
-        t: 'Your data, your call',
-        d: 'Passwords are stored only on your device. Course sync can be switched off in Settings at any time.',
-      },
-      {
-        t: 'No fees, no ads',
-        d: 'We use it every day too. Ads would only annoy ourselves.',
-      },
-      {
-        t: 'Public source code',
-        d: 'AGPL-3.0 licensed. Every line is on GitHub.',
-      },
+      { t: 'Your data, your call', d: 'Passwords are stored only on your device.' },
+      { t: 'No fees, no ads', d: 'A five-star review is all we ask!' },
+      { t: 'Public source code', d: 'Every line is on GitHub.' },
     ],
   },
   contributors: {
@@ -505,30 +538,12 @@ const en: Messages = {
       'Mostly from the Open Source Technology Development Research Club',
       'Google Developer Groups on Campus | NTUST',
     ],
-    roles: { Apple: 'Apple', Android: 'Android', Backend: 'Backend', Web: 'Web', Translation: 'Translation' },
-  },
-  roadmap: {
-    title: 'What\'s next',
-    lede: 'A handful of things we\'re most excited to build.',
-    cta: 'View full roadmap',
-    items: [
-      {
-        t: 'Graduation requirement check',
-        d: 'Avoid the extra year. Rolling out by department demand: CS first, then EE, and so on.',
-      },
-      {
-        t: 'Course selection',
-        d: 'No more juggling tabs. See what\'s missing, preview your timetable, and rank picks for best odds — all on your phone.',
-      },
-      {
-        t: 'Study room booking',
-        d: 'The official portal is painful. So we\'re building our own.',
-      },
-    ],
+    all: 'All',
+    filter: 'Filter by role',
+    roles: { Apple: 'Apple', Android: 'Android', Backend: 'Backend', Web: 'Website', Translation: 'Translation' },
   },
   cta: {
     title: 'Try it for a semester?',
-    lede: 'You made it this far — just tap one of these.',
   },
   footer: {
     download: 'Download',
@@ -549,7 +564,6 @@ const en: Messages = {
       help: 'Guide',
       privacy: 'Privacy policy',
       deleteAccount: 'Delete account',
-      tigersync: 'TigerSync',
     },
     copyright: '© 2026 TigerDuck · Open Source Technology Development Research Club',
     org: 'Google Developer Groups on Campus | NTUST',
@@ -580,7 +594,7 @@ const en: Messages = {
     channels: {
       apple: { name: 'App Store', note: 'iPhone, iPad, Mac, Apple Watch' },
       android: { name: 'Google Play', note: 'Android, Wear OS' },
-      fdroid: { name: 'F-Droid', note: 'Android, without Google services' },
+      fdroid: { name: 'F-Droid', note: 'Android' },
       testflight: { name: 'TestFlight', note: 'iOS beta' },
     },
   },
