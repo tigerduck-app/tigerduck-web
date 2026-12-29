@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { FallingDuck } from '@/components/FallingDuck';
 import { HeroB } from '@/components/hero/HeroB';
 import { WhySection } from '@/components/sections/WhySection';
 import { FeaturesSection } from '@/components/sections/FeaturesSection';
@@ -20,6 +21,7 @@ export function HomePage() {
       <FeaturesSection />
       <TechSection />
       <CTASection />
+      <FallingDuck />
     </>
   );
 }

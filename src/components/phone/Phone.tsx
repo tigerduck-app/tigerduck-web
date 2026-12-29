@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import expandIcon from '@phosphor-icons/core/assets/bold/arrows-out-simple-bold.svg?raw';
 import closeIcon from '@phosphor-icons/core/assets/bold/x-bold.svg?raw';
 import { useLocale } from '@/hooks/useLocale';
+import { useMatches } from '@/hooks/useMatches';
 import { tFor } from '@/lib/messages';
 import { PhoneHint } from './PhoneHint';
 import { DEVICE, loadSimulator, pictureOf, type SimulatorElement } from './simulator';
@@ -11,18 +12,6 @@ import './phone.css';
 /** Below this width the 300px frame is over half the viewport, so most swipes would land on it. */
 const PREVIEW_QUERY = '(max-width: 600px)';
 const HISTORY_KEY = 'tdPhone';
-
-function useMatches(query: string): boolean {
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const update = () => setMatches(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, [query]);
-  return matches;
-}
 
 /** The site's own light or dark choice, which the phone follows. */
 function useSiteIsDark(): boolean {

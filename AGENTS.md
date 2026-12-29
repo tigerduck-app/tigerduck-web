@@ -18,6 +18,11 @@ This is a **Vite + React + TypeScript** SPA, deployed to **Cloudflare Workers St
   loaded on demand); they must stay real links. Store links on the site go through `/download/apple` and `/download/android`
   (`public/_redirects`), never straight to a store
 
+- The icon that falls down the home page is `src/components/FallingDuck.tsx` over the small physics of `src/lib/rigid.ts`
+  (tested in `scripts/rigid.test.mjs`): it leaves `[data-duck="home"]` in the hero and ends at `[data-duck="dock"]` in the
+  closing call. What it lands on is the list `SOLID`; a new section adds its titles and cards there
+- The pictures over the reasons (`WhyArt.tsx`) follow the app: the Live Activity of the Apple app and the reminder as the
+  backend words it (`server/push/notification_copy.py`)
 - `src/data/contributors.json` and `src/data/versions.json` (the version each store has now) are written by
   `scripts/sync-*.mjs`, which the workflows of the same names run on a schedule; do not edit them by hand
 - The privacy policies are `src/lib/privacy/`, one text per language with what differs per platform; the contact

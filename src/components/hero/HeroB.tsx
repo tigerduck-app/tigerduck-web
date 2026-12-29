@@ -31,6 +31,7 @@ export function HeroB() {
     <section ref={heroRef} className="td-hero" aria-labelledby="hero-heading">
       <div className="td-hero-grid">
         <div className="td-hero-copy">
+          <img src="/logo.webp" alt="" className="td-hero-duck" data-duck="home" width={104} height={104} draggable={false} />
           <h1 id="hero-heading" className="td-display">
             <span className="td-wordmark">TigerDuck</span>
           </h1>

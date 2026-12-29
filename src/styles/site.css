@@ -311,6 +311,52 @@
   margin: 0 auto;
   width: 100%;
 }
+/* The icon that falls down the page (FallingDuck.tsx): its place here, and itself on the way. */
+.td-hero-duck {
+  display: block;
+  width: 104px;
+  height: 104px;
+  margin: 0 0 20px -4px;
+  rotate: -8deg;
+}
+.td-page-main:has(.td-duck-layer) {
+  position: relative;
+}
+.td-duck-layer {
+  position: absolute;
+  z-index: 30;
+  inset: 0;
+  overflow: clip;
+  pointer-events: none;
+}
+.td-duck {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  filter: drop-shadow(0 8px 14px rgba(15, 20, 30, 0.28));
+  pointer-events: auto;
+  will-change: transform;
+}
+.td-duck,
+[data-duck] {
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-duck] {
+    cursor: auto;
+  }
+}
+.td-dragging,
+.td-dragging .td-duck {
+  cursor: grabbing;
+}
+/* Over the page, for the app in the phone is a frame of another site: it would keep the moves and the release. */
+.td-dragging .td-duck-layer {
+  pointer-events: auto;
+}
 /* Over the light of the phone, which spills across the page. */
 .td-hero + .td-section > .td-container {
   position: relative;
@@ -350,13 +396,13 @@
   .td-hero-copy > * {
     animation: tdHeroRise 0.5s cubic-bezier(0.16, 1, 0.3, 1) calc(var(--i, 0) * 45ms) backwards;
   }
-  .td-hero-copy > :nth-child(2) {
+  .td-hero-copy > :nth-child(3) {
     --i: 1;
   }
-  .td-hero-copy > :nth-child(3) {
+  .td-hero-copy > :nth-child(4) {
     --i: 2;
   }
-  .td-hero-copy > :nth-child(n + 4) {
+  .td-hero-copy > :nth-child(n + 5) {
     --i: 3;
   }
   /* On the host, not the slot around it: a transform there would trap the full-screen phone. */
@@ -1363,6 +1409,16 @@
   .td-hero-grid {
     grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+  }
+  /* Beside the name, where it takes no height from the buttons. */
+  .td-hero-duck {
+    position: absolute;
+    top: -10px;
+    right: 8px;
+    width: 68px;
+    height: 68px;
+    margin: 0;
+    rotate: 8deg;
   }
   .td-cta-row {
     flex-direction: column;
