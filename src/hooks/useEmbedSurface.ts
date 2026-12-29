@@ -16,6 +16,7 @@ import { getEmbedSurface } from '@/lib/embed';
  */
 const DERIVED: ReadonlyArray<readonly [string, string]> = [
   ['--td-bg-soft', 'color-mix(in oklab, var(--td-text) 6%, var(--td-bg))'],
+  ['--td-bg-card-raised', 'color-mix(in oklab, var(--td-text) 10%, var(--td-bg))'],
   ['--td-border-soft', 'color-mix(in oklab, var(--td-text) 18%, var(--td-bg))'],
   ['--td-border-hairline', 'color-mix(in oklab, var(--td-text) 16%, transparent)'],
   ['--td-text-secondary', 'color-mix(in oklab, var(--td-text) 72%, var(--td-bg))'],

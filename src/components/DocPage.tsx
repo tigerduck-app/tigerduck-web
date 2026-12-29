@@ -108,6 +108,50 @@ function useCurrentSection(ids: string): string {
   return current;
 }
 
+/** Where the reader is, in the bar at the top; it opens the list of the sections. */
+function Here({ title, count, children }: { title: string; count: string; children: ReactNode }) {
+  const ref = useRef<HTMLDetailsElement>(null);
+  const openedAt = useRef(0);
+  const close = () => {
+    const here = ref.current;
+    if (!here?.open) return;
+    // The focus would go with the list.
+    if (here.contains(document.activeElement)) here.querySelector('summary')?.focus({ preventScroll: true });
+    here.open = false;
+  };
+  // Reading on is done with the list; the page moving a little under a finger or the focus is not.
+  useEffect(() => {
+    const onScroll = () => Math.abs(window.scrollY - openedAt.current) > 60 && close();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return (
+    <details
+      ref={ref}
+      className="td-doc-here"
+      onToggle={() => {
+        openedAt.current = window.scrollY;
+        const list = ref.current?.querySelector('ol');
+        if (!list || !ref.current?.open) return;
+        // At the top of the page the bar is lower than where it stays.
+        list.style.maxHeight = `min(60vh, ${Math.max(120, window.innerHeight - list.getBoundingClientRect().top - 12)}px)`;
+        const link = list.querySelector<HTMLElement>('[aria-current]');
+        if (link) list.scrollTop = link.offsetTop - list.clientHeight / 2;
+      }}
+      onClick={(e) => (e.target as Element).closest('a') && close()}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') close();
+      }}
+    >
+      <summary>
+        <span>{title}</span>
+        <span>{count}</span>
+      </summary>
+      {children}
+    </details>
+  );
+}
+
 type Props = Doc & {
   updated: string;
   updatedLabel?: string;
@@ -120,7 +164,8 @@ type Props = Doc & {
 
 /**
  * A page to read: its title, a line under it, and its sections, in one column in the middle of the
- * window. Their list is in the margin to its right, or folded above them where that is too narrow.
+ * window. Their list is in the margin to its right; where that is too narrow, a page with a bar has
+ * it there, under the title of the section being read.
  * Nothing in it waits for the scroll.
  */
 export function DocPage({ documentTitle, title, lede, sections, updated, updatedLabel, appliesTo, bar, changing }: Props) {
@@ -131,6 +176,7 @@ export function DocPage({ documentTitle, title, lede, sections, updated, updated
   }, [documentTitle]);
 
   const current = useCurrentSection(sections.map((s) => s.id).join(' '));
+  const at = Math.max(0, sections.findIndex((s) => s.id === current));
   const contents = useRef<HTMLElement>(null);
   useEffect(() => {
     // Not scrollIntoView, which would scroll the page too.
@@ -159,19 +205,20 @@ export function DocPage({ documentTitle, title, lede, sections, updated, updated
           <h1 className="td-display">{title}</h1>
           <p className="td-lede">{lede}</p>
         </header>
-        {bar ? <div className="td-doc-bar">{bar}</div> : null}
+        {bar ? (
+          <div className="td-doc-bar">
+            {bar}
+            <Here title={sections[at].title} count={`${at + 1}/${sections.length}`}>
+              <ol aria-label={t.contents}>{links}</ol>
+            </Here>
+          </div>
+        ) : null}
         <p className="td-doc-date">
           {appliesTo ? <span>{appliesTo}</span> : null}
           <span>
             {updatedLabel ?? t.updated} <time dateTime={updated}>{updated}</time>
           </span>
         </p>
-        {sections.length > 8 ? (
-          <details className="td-doc-fold">
-            <summary>{t.contents}</summary>
-            <ol>{links}</ol>
-          </details>
-        ) : null}
         <div className={changing ? 'td-doc-body td-doc-body--changing' : 'td-doc-body'}>
           {sections.map((s) => (
             <section key={s.id} aria-labelledby={s.id}>
