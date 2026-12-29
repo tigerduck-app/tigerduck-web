@@ -31,8 +31,7 @@
   padding: 0;
 }
 /* A title on the left and its list on the right, one over the other on narrow screens. */
-.td-roadmap,
-.td-contributors {
+.td-roadmap {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   gap: 32px clamp(32px, 6vw, 80px);
@@ -173,8 +172,8 @@
   transform: scale(0.98);
 }
 .td-btn--primary {
-  background: var(--td-blue-fill);
-  color: #fff;
+  background: var(--td-primary);
+  color: var(--td-on-primary);
 }
 .td-btn--ghost {
   background: var(--td-bg);
@@ -183,7 +182,7 @@
 }
 @media (hover: hover) {
   .td-btn--primary:hover {
-    background: var(--td-blue-fill-hover);
+    background: var(--td-primary-hover);
   }
   .td-btn--ghost:hover {
     border-color: var(--td-text-tertiary);
@@ -212,6 +211,20 @@
     color: var(--td-text);
     text-decoration: underline;
   }
+}
+
+/* The version in each store, in small print. */
+.td-versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+  margin: -6px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--td-text-tertiary);
+  font-variant-numeric: tabular-nums;
 }
 
 /* ============ Type ============ */
@@ -407,7 +420,7 @@
   align-items: center;
   padding: 20px 48px 28px 20px;
   border-radius: 28px;
-  background: var(--td-bg-soft);
+  background: var(--td-stage);
 }
 .td-feature-names {
   grid-area: names;
@@ -461,7 +474,7 @@
     background 0.2s;
 }
 .td-feature-names button[aria-pressed='true'] {
-  color: var(--td-text);
+  color: var(--td-on-segment);
   font-weight: 600;
   background: var(--td-segment);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
@@ -557,32 +570,120 @@
 }
 
 /* ============ Contributors ============ */
-.td-contributors {
-  scroll-margin-top: calc(var(--td-nav-height) + 32px);
-  margin-top: clamp(48px, 7vw, 88px);
+.td-avatar {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--td-border-soft);
 }
-.td-contributors-head h3 {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
+/* On the home page: one row, as high with a hundred people as with nine. */
+.td-pile {
+  --face: 48px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-top: clamp(40px, 6vw, 72px);
+  padding: 20px clamp(20px, 3vw, 32px);
+  border-radius: 28px;
+  background: var(--td-bg-card-raised);
+  color: var(--td-text);
 }
-.td-contributors-head p {
-  margin: 8px 0 6px;
+.td-pile-text {
+  flex: 1 1 240px;
   font-size: 15px;
-  line-height: 1.6;
+  line-height: 1.5;
   color: var(--td-text-secondary);
 }
-.td-contributors-head p span {
+.td-pile-text strong {
+  display: block;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--td-text);
+}
+.td-pile-faces {
+  display: flex;
+  isolation: isolate;
+}
+.td-pile-faces .td-avatar {
+  position: relative;
+  width: var(--face);
+  height: var(--face);
+  box-shadow: 0 0 0 3px var(--td-bg-card-raised);
+  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.td-pile-faces .td-avatar + .td-avatar {
+  margin-left: calc(var(--face) * -0.24);
+}
+.td-pile-faces img {
+  width: 100%;
+  height: 100%;
+}
+.td-pile-more {
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.td-pile-go {
+  font-size: 20px;
+  transition: transform 0.2s;
+}
+@media (hover: hover) {
+  .td-pile:hover .td-avatar:nth-child(odd) {
+    transform: translateY(-4px);
+  }
+  .td-pile:hover .td-avatar:nth-child(even) {
+    transform: translateY(3px);
+  }
+  .td-pile:hover .td-pile-go {
+    transform: translateX(4px);
+  }
+}
+@media (max-width: 600px) {
+  .td-pile {
+    /* Nine of them and the padding fill the narrowest window. */
+    --face: min(48px, calc((100vw - 100px) / 7.08));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .td-pile-faces {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .td-pile-go {
+    align-self: start;
+  }
+}
+
+/* Everyone, on a page of their own. */
+.td-people {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(40px, 7vw, 96px) 24px clamp(72px, 10vw, 136px);
+}
+.td-people .td-display {
+  font-size: clamp(34px, 5vw, 52px);
+}
+.td-people .td-lede {
+  margin: 16px 0 8px;
+}
+.td-people .td-lede span {
   display: block;
 }
-.td-contributors ul {
+.td-people ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
   gap: 8px;
+  margin: clamp(28px, 4vw, 48px) -10px 0;
+  padding: 0;
+  list-style: none;
 }
-.td-contributor {
+.td-person {
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr);
   column-gap: 14px;
@@ -593,19 +694,14 @@
   transition: background 0.15s;
 }
 @media (hover: hover) {
-  a.td-contributor:hover {
-    background: color-mix(in oklab, var(--td-text) 6%, transparent);
+  a.td-person:hover {
+    background: var(--td-bg-soft);
   }
 }
-.td-contributor-avatar {
+.td-person .td-avatar {
   grid-row: span 2;
-  width: 48px;
-  height: 48px;
-  overflow: hidden;
-  border-radius: 50%;
-  background: var(--td-border-soft);
 }
-.td-contributor-name {
+.td-person-name {
   align-self: end;
   overflow: hidden;
   font-size: 15px;
@@ -614,7 +710,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.td-contributor-roles {
+.td-person-roles {
   align-self: start;
   display: flex;
   flex-wrap: wrap;
@@ -624,15 +720,28 @@
   /* Secondary, not tertiary: the outlines carry the role alone and need 3:1. */
   color: var(--td-text-secondary);
 }
-.td-contributor-roles svg {
+.td-person-roles svg {
   width: 16px;
   height: 16px;
 }
 
-/* ============ Closing call ============ */
+/* ============ Closing call ============
+   The face of the app's icon: the band is its yellow in both themes. */
 .td-cta-band {
+  --td-text: #1c1c1e;
+  --td-text-secondary: #3d3517;
+  --td-primary: #1c1c1e;
+  --td-primary-hover: #000000;
+  --td-on-primary: #ffffff;
+  /* The quieter buttons. */
+  --td-bg: #ffe066;
+  --td-border-soft: transparent;
+  --td-text-tertiary: transparent;
+  overflow: hidden;
+  padding-bottom: 0;
   text-align: center;
-  background: linear-gradient(180deg, var(--td-band-from), var(--td-band-to));
+  color: var(--td-text);
+  background: var(--td-yellow);
 }
 .td-cta-band .td-h2 {
   font-size: clamp(30px, 5vw, 56px);
@@ -643,10 +752,48 @@
 .td-cta-band .td-cta-row {
   justify-content: center;
 }
-.td-cta-logo {
-  width: 96px;
-  height: 96px;
-  margin: 0 auto 28px;
+.td-duck {
+  display: block;
+  width: min(460px, 78vw);
+  margin: clamp(20px, 4vw, 44px) auto clamp(-26px, -2.4vw, -12px);
+}
+.td-duck-eyes,
+.td-duck-freckles {
+  fill: #54575c;
+}
+.td-duck-eyes {
+  transform: var(--look, none);
+  transition: transform 0.18s ease-out;
+}
+.td-duck-eyes ellipse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tdBlink 5.2s 1.6s infinite paused;
+}
+.td-duck--awake .td-duck-eyes ellipse {
+  animation-play-state: running;
+}
+.td-duck-beak {
+  fill: #e0893a;
+}
+.td-duck-smile {
+  fill: none;
+  stroke: #a85c1c;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.td-duck-nose {
+  fill: #a85c1c;
+}
+@keyframes tdBlink {
+  0%,
+  95%,
+  100% {
+    transform: none;
+  }
+  97.5% {
+    transform: scaleY(0.08);
+  }
 }
 
 /* ============ Download page ============ */
@@ -686,7 +833,12 @@
 }
 .td-download-note {
   font-size: 13px;
+  line-height: 1.6;
   color: var(--td-text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+.td-download-note span {
+  display: block;
 }
 .td-download-others {
   width: min(480px, 100%);
@@ -793,9 +945,6 @@
     gap: 24px;
   }
   .td-roadmap,
-  .td-contributors {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .td-hero-grid {
     gap: 32px;
   }
@@ -821,6 +970,9 @@
   .td-nav-inner,
   .td-container {
     padding: 0 20px;
+  }
+  .td-versions {
+    margin-bottom: 20px;
   }
   .td-hero {
     min-height: 0;
@@ -863,27 +1015,6 @@
   .td-feature-copy {
     align-items: start;
     padding: 0 8px;
-  }
-  .td-contributors ul {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 4px;
-    margin: 0 -8px;
-  }
-  .td-contributor {
-    grid-template-columns: 40px minmax(0, 1fr);
-    column-gap: 10px;
-    padding: 8px;
-  }
-  .td-contributor-avatar {
-    width: 40px;
-    height: 40px;
-  }
-  .td-contributor-name {
-    font-size: 14px;
-  }
-  .td-contributor-roles svg {
-    width: 14px;
-    height: 14px;
   }
 }
 /* The narrowest phones: the brand, both toggles and GitHub on one row. */

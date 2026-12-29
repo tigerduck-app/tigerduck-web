@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { VERSIONS } from '@/components/Versions';
 import { useLocale } from '@/hooks/useLocale';
 import { detectPlatform, type Platform } from '@/lib/detectPlatform';
 import { tFor, type DownloadChannel } from '@/lib/messages';
@@ -77,7 +78,10 @@ export function DownloadPage() {
                 {Icon ? <Icon /> : null}
                 <span>{messages.channels[channel].name}</span>
               </a>
-              <span className="td-download-note">{messages.channels[channel].note}</span>
+              <span className="td-download-note">
+                {messages.channels[channel].note}
+                <span>{VERSIONS[channel]}</span>
+              </span>
             </div>
           );
         })}
@@ -90,7 +94,10 @@ export function DownloadPage() {
             <li key={channel}>
               <a href={`/download/${channel}`} {...link(channel, MONO)}>
                 <span className="td-download-other-name">{messages.channels[channel].name}</span>
-                <span className="td-download-note">{messages.channels[channel].note}</span>
+                <span className="td-download-note">
+                  {messages.channels[channel].note}
+                  <span>{VERSIONS[channel]}</span>
+                </span>
               </a>
             </li>
           ))}

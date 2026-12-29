@@ -1,3 +1,4 @@
+import { DuckFace } from '@/components/DuckFace';
 import { GitHubIcon } from '@/components/GitHubIcon';
 import { Link } from '@/components/Link';
 import { PlatformCTA } from '@/components/PlatformCTA';
@@ -15,13 +16,6 @@ export function CTASection() {
   return (
     <section className="td-section td-cta-band" aria-labelledby="cta-heading">
       <div className="td-container">
-        <img
-          src="/logo.png"
-          alt=""
-          className="td-cta-logo"
-          width={96}
-          height={96}
-        />
         <h2 id="cta-heading" className="td-h2">
           {messages.title}
         </h2>
@@ -50,6 +44,7 @@ export function CTASection() {
           {all.download.others}
         </Link>
       </div>
+      <DuckFace />
     </section>
   );
 }

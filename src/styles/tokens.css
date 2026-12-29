@@ -3,15 +3,19 @@
   /* Brand Accents */
   --td-blue: #007aff;
   /* Under white text: the system blue holds it at 4:1 only. */
-  --td-blue-fill: #0071e3;
-  --td-blue-fill-hover: #0064ca;
+  --td-primary: #0071e3;
+  --td-primary-hover: #0064ca;
+  --td-on-primary: #ffffff;
   --td-link: #0066cc;
   --td-purple: #af52de;
   --td-pink: #ff2d55;
   --td-red: #ff3b30;
   --td-orange: #ff9500;
   --td-yellow: #ffcc00;
+  --td-light: 255, 204, 0;
   --td-hint-strength: 1;
+  /* What is left of the phone's light once the visitor has touched it. */
+  --td-hint-rest: 0;
   --td-download-glow: rgba(255, 204, 0, 0.3);
   --td-green: #34c759;
   --td-cyan: #5ac8fa;
@@ -35,55 +39,72 @@
   --td-border-hairline: rgba(60, 60, 67, 0.12);
   --td-border-strong: rgba(60, 60, 67, 0.3);
   --td-bg-card-raised: #ffffff;
-  --td-band-from: #f0f6ff;
-  --td-band-to: #e8f1ff;
+  --td-stage: var(--td-bg-soft);
   --td-text: #1c1c1e;
   --td-text-secondary: #5b5f68;
   --td-text-tertiary: #6e6e73;
   --td-segment: #ffffff;
+  --td-on-segment: var(--td-text);
+  /* Marks the place the reader is at. */
+  --td-mark: var(--td-text);
   --td-segment-track: rgba(118, 118, 128, 0.14);
 
   --td-nav-height: 61px;
 }
 
+/* Dark: ink blue in layers, never plain black, with the brand's yellow for light and for what is chosen. */
 [data-theme='dark'] {
-  --td-border-strong: rgba(235, 235, 245, 0.32);
-  --td-bg-card-raised: #2c2c2e;
-  --td-band-from: #0a1a2f;
-  --td-band-to: #061224;
-  --td-link: #4da3ff;
-  --td-segment: #48484a;
-  --td-segment-track: rgba(118, 118, 128, 0.28);
-  --td-bg: #000000;
-  --td-bg-soft: #1c1c1e;
-  --td-border-soft: #2c2c2e;
-  --td-border-hairline: rgba(235, 235, 245, 0.16);
-  --td-text: #ffffff;
-  --td-text-secondary: #aeaeb2;
-  --td-text-tertiary: #98989f;
-  --td-hint-strength: 0.6;
-  --td-download-glow: rgba(255, 204, 0, 0.16);
+  color-scheme: dark;
+  --td-bg: #171b26;
+  --td-bg-soft: #1f2431;
+  --td-bg-card-raised: #2a3041;
+  --td-segment: #ffcc00;
+  --td-on-segment: #1c1c1e;
+  --td-segment-track: rgba(200, 215, 255, 0.1);
+  --td-border-soft: #394156;
+  --td-border-hairline: rgba(215, 225, 255, 0.15);
+  --td-border-strong: rgba(215, 225, 255, 0.34);
+  --td-text: #f5f6fa;
+  --td-text-secondary: #b9bfce;
+  --td-text-tertiary: #9ea6b9;
+  --td-link: #ffd24a;
+  --td-mark: #ffcc00;
+  --td-primary: #ffcc00;
+  --td-primary-hover: #ffda47;
+  --td-on-primary: #1c1c1e;
+  --td-light: 255, 172, 38;
+  --td-hint-strength: 0.8;
+  --td-hint-rest: 0.45;
+  --td-download-glow: rgba(255, 172, 38, 0.32);
+  --td-stage: radial-gradient(70% 85% at 84% 55%, rgba(255, 172, 38, 0.2), transparent 72%), var(--td-bg-soft);
 }
 
 /* Auto theme follows system preference */
 @media (prefers-color-scheme: dark) {
   [data-theme='auto'] {
-    --td-border-strong: rgba(235, 235, 245, 0.32);
-    --td-bg-card-raised: #2c2c2e;
-    --td-band-from: #0a1a2f;
-    --td-band-to: #061224;
-    --td-link: #4da3ff;
-    --td-segment: #48484a;
-    --td-segment-track: rgba(118, 118, 128, 0.28);
-    --td-bg: #000000;
-    --td-bg-soft: #1c1c1e;
-    --td-border-soft: #2c2c2e;
-    --td-border-hairline: rgba(235, 235, 245, 0.16);
-    --td-text: #ffffff;
-    --td-text-secondary: #aeaeb2;
-    --td-text-tertiary: #98989f;
-    --td-hint-strength: 0.6;
-    --td-download-glow: rgba(255, 204, 0, 0.16);
+    color-scheme: dark;
+    --td-bg: #171b26;
+    --td-bg-soft: #1f2431;
+    --td-bg-card-raised: #2a3041;
+    --td-segment: #ffcc00;
+    --td-on-segment: #1c1c1e;
+    --td-segment-track: rgba(200, 215, 255, 0.1);
+    --td-border-soft: #394156;
+    --td-border-hairline: rgba(215, 225, 255, 0.15);
+    --td-border-strong: rgba(215, 225, 255, 0.34);
+    --td-text: #f5f6fa;
+    --td-text-secondary: #b9bfce;
+    --td-text-tertiary: #9ea6b9;
+    --td-link: #ffd24a;
+    --td-mark: #ffcc00;
+    --td-primary: #ffcc00;
+    --td-primary-hover: #ffda47;
+    --td-on-primary: #1c1c1e;
+    --td-light: 255, 172, 38;
+    --td-hint-strength: 0.8;
+    --td-hint-rest: 0.45;
+    --td-download-glow: rgba(255, 172, 38, 0.32);
+    --td-stage: radial-gradient(70% 85% at 84% 55%, rgba(255, 172, 38, 0.2), transparent 72%), var(--td-bg-soft);
   }
 }
 

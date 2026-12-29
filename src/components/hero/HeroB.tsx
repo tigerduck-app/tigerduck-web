@@ -2,6 +2,7 @@ import { Link } from '@/components/Link';
 import { PlatformCTA } from '@/components/PlatformCTA';
 import { trackEvent } from '@/lib/analytics';
 import { Phone } from '@/components/phone/Phone';
+import { Versions } from '@/components/Versions';
 import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';
 
@@ -32,6 +33,7 @@ export function HeroB() {
           >
             {all.download.others}
           </Link>
+          <Versions />
         </div>
 
         <Phone label={messages.phoneAriaLabel} hint />

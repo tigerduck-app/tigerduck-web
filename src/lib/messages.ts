@@ -39,10 +39,14 @@ interface TechMessages {
   title: string;
   lede: string;
   privacy: { t: string; d: string }[];
-  contributorsTitle: string;
-  contributorsLede: string[];
-  /** Each contributor role's name, read out for its icon and shown on hover. */
-  contributorRoles: Record<string, string>;
+}
+
+interface ContributorsMessages {
+  documentTitle: string;
+  title: string;
+  lede: string[];
+  /** Each role's name, read out for its icon and shown on hover. */
+  roles: Record<string, string>;
 }
 
 interface RoadmapMessages {
@@ -125,6 +129,7 @@ export interface Messages {
   why: WhyMessages;
   features: FeaturesMessages;
   tech: TechMessages;
+  contributors: ContributorsMessages;
   roadmap: RoadmapMessages;
   cta: CTAMessages;
   footer: FooterMessages;
@@ -243,9 +248,12 @@ const zh: Messages = {
       { t: '無收費、無廣告', d: '自己也天天在用，才不會放廣告惹自己生氣' },
       { t: '原始碼公開', d: 'AGPL-3.0 授權，每一行程式碼都看得到' },
     ],
-    contributorsTitle: '貢獻者',
-    contributorsLede: ['主要來自開源技術開發研究社', 'Google Developer Groups on Campus | NTUST'],
-    contributorRoles: { Apple: 'Apple', Android: 'Android', Backend: '後端', Web: '網站', Translation: '翻譯' },
+  },
+  contributors: {
+    documentTitle: '貢獻者 — TigerDuck',
+    title: '貢獻者',
+    lede: ['主要來自開源技術開發研究社', 'Google Developer Groups on Campus | NTUST'],
+    roles: { Apple: 'Apple', Android: 'Android', Backend: '後端', Web: '網站', Translation: '翻譯' },
   },
   roadmap: {
     title: '接下來會做的事',
@@ -483,12 +491,15 @@ const en: Messages = {
         d: 'AGPL-3.0 licensed. Every line is on GitHub.',
       },
     ],
-    contributorsTitle: 'Contributors',
-    contributorsLede: [
+  },
+  contributors: {
+    documentTitle: 'Contributors — TigerDuck',
+    title: 'Contributors',
+    lede: [
       'Mostly from the Open Source Technology Development Research Club',
       'Google Developer Groups on Campus | NTUST',
     ],
-    contributorRoles: { Apple: 'Apple', Android: 'Android', Backend: 'Backend', Web: 'Web', Translation: 'Translation' },
+    roles: { Apple: 'Apple', Android: 'Android', Backend: 'Backend', Web: 'Web', Translation: 'Translation' },
   },
   roadmap: {
     title: 'What\'s next',

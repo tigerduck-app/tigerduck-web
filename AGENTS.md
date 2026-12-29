@@ -18,6 +18,11 @@ This is a **Vite + React + TypeScript** SPA, deployed to **Cloudflare Workers St
   loaded on demand); they must stay real links. Store links on the site go through `/download/apple` and `/download/android`
   (`public/_redirects`), never straight to a store
 
+- `src/data/contributors.json` and `src/data/versions.json` (the version each store has now) are written by
+  `scripts/sync-*.mjs`, which the workflows of the same names run on a schedule; do not edit them by hand
+- The privacy policies are `src/lib/privacy/`, one text per language with what differs per platform; the contact
+  address is `CONTACT_EMAIL` in `src/lib/constants.ts`
+
 ## Conventions
 
 - Path alias: `@/*` → `src/*`

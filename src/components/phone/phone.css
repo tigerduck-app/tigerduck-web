@@ -218,8 +218,8 @@
   position: absolute;
   inset: 0;
   border-radius: calc(70px * var(--td-phone-scale, 0.78));
-  box-shadow: 0 0 40px 10px rgba(255, 204, 0, 0.55);
-  opacity: 0;
+  box-shadow: 0 0 40px 10px rgba(var(--td-light), 0.55);
+  opacity: var(--td-hint-rest);
   transition: opacity 0.6s ease-out;
   will-change: opacity;
   pointer-events: none;
@@ -231,11 +231,11 @@
   inset: -62% -135%;
   background: radial-gradient(
     closest-side,
-    rgba(255, 204, 0, 0.5),
-    rgba(255, 204, 0, 0.43) 22%,
-    rgba(255, 204, 0, 0.3) 42%,
-    rgba(255, 204, 0, 0.14) 64%,
-    rgba(255, 204, 0, 0.04) 84%,
+    rgba(var(--td-light), 0.5),
+    rgba(var(--td-light), 0.43) 22%,
+    rgba(var(--td-light), 0.3) 42%,
+    rgba(var(--td-light), 0.14) 64%,
+    rgba(var(--td-light), 0.04) 84%,
     transparent
   );
 }

@@ -99,7 +99,7 @@ export function Footer() {
                     <a href={GDG_NTUST_URL}>{messages.links.gdg}</a>
                   </li>
                   <li>
-                    <Link to="/#contributors">{messages.links.contributors}</Link>
+                    <Link to="/contributors">{messages.links.contributors}</Link>
                   </li>
                 </ul>
               </div>
