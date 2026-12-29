@@ -7,7 +7,7 @@ import { DeleteAccount } from '@/pages/DeleteAccount';
 import { TigerSync } from '@/pages/TigerSync';
 import { DownloadPage } from '@/pages/DownloadPage';
 import { ContributorsPage } from '@/pages/ContributorsPage';
-import { useRoute } from '@/hooks/useRoute';
+import { pageOf, useRoute } from '@/hooks/useRoute';
 import { useLocale } from '@/hooks/useLocale';
 import { useTheme } from '@/hooks/useTheme';
 import { useEmbed } from '@/hooks/useEmbed';
@@ -40,11 +40,9 @@ export default function App() {
     if (target) window.location.replace(target);
   }, [path]);
 
-  // Every platform's privacy policy is one page: it stays as the reader goes from one to another.
-  const isPolicy = path === '/privacy-policy' || path.startsWith('/privacy-policy/');
-  const pageKey = isPolicy ? '/privacy-policy' : path;
+  const pageKey = pageOf(path);
   const page = () => {
-    if (isPolicy) return <PrivacyPolicy path={path} />;
+    if (pageKey === '/privacy-policy') return <PrivacyPolicy path={path} />;
     if (path === '/contributors') return <ContributorsPage />;
     if (path === '/delete-account') return <DeleteAccount />;
     // Older app versions link the TigerSync page by its former address.

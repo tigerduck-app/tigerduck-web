@@ -262,7 +262,7 @@ export function navigate(to: string, opts: { replace?: boolean; inPlace?: boolea
   window.dispatchEvent(new Event(NAV_EVENT));
 }
 
-export function subscribe(cb: () => void): () => void {
+export function subscribe(cb: (event: Event) => void): () => void {
   window.addEventListener('popstate', cb);
   window.addEventListener(NAV_EVENT, cb);
   return () => {
