@@ -32,7 +32,7 @@ export function HeroB() {
       <div className="td-hero-grid">
         <div className="td-hero-copy">
           <h1 id="hero-heading" className="td-display">
-            TigerDuck
+            <span className="td-wordmark">TigerDuck</span>
           </h1>
           <p className="td-lede td-hero-tagline">{messages.tagline}</p>
           <p className="td-hero-text">

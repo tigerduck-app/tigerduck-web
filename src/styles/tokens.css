@@ -1,4 +1,12 @@
 /* TigerDuck Design Tokens */
+
+/* Only the letters of the name: Jua-Regular.ttf of google/fonts through
+   pyftsubset --text=TigerDuck --layout-features='*' --flavor=woff2 */
+@font-face {
+  font-family: 'Jua';
+  src: url('../assets/jua-tigerduck.woff2') format('woff2');
+  font-display: swap;
+}
 :root {
   /* Brand Accents */
   --td-blue: #007aff;
@@ -33,6 +41,7 @@
   /* Typography */
   --td-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --td-font-tc: 'Noto Sans TC', 'Inter', system-ui, sans-serif;
+  --td-font-name: 'Jua', var(--td-font-sans);
 
   /* Surface — Light (default) */
   --td-bg: #ffffff;

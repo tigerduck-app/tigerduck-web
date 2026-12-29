@@ -26,6 +26,8 @@ This is a **Vite + React + TypeScript** SPA, deployed to **Cloudflare Workers St
 ## Conventions
 
 - Path alias: `@/*` → `src/*`
+- The name TigerDuck, where it stands as a name (bar, hero, footer, download page, `og-image.png`), is set in Jua:
+  class `td-wordmark`. The font file holds those nine letters only
 - All visible class names use the `td-*` prefix (mirrors the design bundle)
 - Inline styles are acceptable for one-off layout — design tokens (`var(--td-*)`) are the source of truth for colors/spacing/typography
 - No global state; sections are pure presentational components

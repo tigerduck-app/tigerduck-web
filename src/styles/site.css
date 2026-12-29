@@ -268,6 +268,14 @@
   color: var(--td-text);
   text-wrap: balance;
 }
+/* The name where it stands as a name, not inside a text. Jua has one weight, and smaller capitals than Inter. */
+.td-wordmark {
+  font-size: 1.15em;
+  line-height: 1;
+  font-family: var(--td-font-name);
+  font-weight: 400;
+  letter-spacing: 0;
+}
 .td-h2 {
   margin: 0 0 14px;
   font-size: clamp(27px, 3.6vw, 44px);

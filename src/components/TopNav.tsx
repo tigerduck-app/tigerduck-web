@@ -27,7 +27,7 @@ export function TopNav() {
       <div className="td-nav-inner">
         <a href="/" className="td-nav-brand" onClick={handleBrandClick}>
           <img src="/logo.webp" alt="" className="td-nav-brand-icon" width={28} height={28} />
-          <span>TigerDuck</span>
+          <span className="td-wordmark">TigerDuck</span>
         </a>
         <div className="td-nav-links">
           <a href={GDG_NTUST_URL} className="td-nav-link">

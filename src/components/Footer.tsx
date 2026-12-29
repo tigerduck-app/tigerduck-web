@@ -47,7 +47,7 @@ export function Footer() {
             <div className="td-footer-brand">
               <Link className="td-footer-logo" to="/">
                 <img src="/logo.webp" alt="" width={30} height={30} />
-                <span>TigerDuck</span>
+                <span className="td-wordmark">TigerDuck</span>
               </Link>
               <p className="td-footer-tagline">{all.hero.tagline}</p>
               {showStores ? (

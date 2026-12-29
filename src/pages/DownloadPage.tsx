@@ -58,7 +58,8 @@ export function DownloadPage() {
     <section className="td-download td-download-in" aria-labelledby="download-heading">
       <img className="td-download-icon" src="/logo.webp" width={112} height={112} alt="" style={step(0)} />
       <h1 id="download-heading" className="td-display" style={step(1)}>
-        {messages.title}
+        {messages.title.replace('TigerDuck', '')}
+        <span className="td-wordmark">TigerDuck</span>
       </h1>
       <p className="td-lede td-download-lede" style={step(2)}>
         {all.hero.tagline}
