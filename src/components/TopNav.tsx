@@ -26,7 +26,7 @@ export function TopNav() {
     <nav className="td-nav" aria-label={messages.ariaLabel}>
       <div className="td-nav-inner">
         <a href="/" className="td-nav-brand" onClick={handleBrandClick}>
-          <img src="/logo.png" alt="" className="td-nav-brand-icon" width={28} height={28} />
+          <img src="/logo.webp" alt="" className="td-nav-brand-icon" width={28} height={28} />
           <span>TigerDuck</span>
         </a>
         <div className="td-nav-links">

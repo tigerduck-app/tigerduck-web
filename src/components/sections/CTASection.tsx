@@ -15,7 +15,7 @@ export function CTASection() {
   return (
     <section className="td-section" aria-labelledby="cta-heading">
       <div className="td-container td-cta">
-        <img src="/logo.png" alt="" className="td-cta-logo" width={88} height={88} />
+        <img src="/logo.webp" alt="" className="td-cta-logo" width={88} height={88} />
         <h2 id="cta-heading" className="td-h2">
           {messages.title}
         </h2>

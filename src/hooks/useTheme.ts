@@ -20,6 +20,11 @@ function readStored(): Theme {
 function applyTheme(theme: Theme) {
   if (typeof document === 'undefined') return;
   document.documentElement.setAttribute('data-theme', theme);
+  // The browser's own bars: --td-bg of the theme (tokens.css).
+  document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+    const dark = theme === 'auto' ? meta.media.includes('dark') : theme === 'dark';
+    meta.content = dark ? '#171b26' : '#ffffff';
+  });
 }
 
 export function useTheme(): { theme: Theme; setTheme: (t: Theme) => void; cycle: () => void } {

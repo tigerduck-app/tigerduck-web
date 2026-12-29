@@ -56,7 +56,7 @@ export function DownloadPage() {
 
   return (
     <section className="td-download td-download-in" aria-labelledby="download-heading">
-      <img className="td-download-icon" src="/logo.png" width={112} height={112} alt="" style={step(0)} />
+      <img className="td-download-icon" src="/logo.webp" width={112} height={112} alt="" style={step(0)} />
       <h1 id="download-heading" className="td-display" style={step(1)}>
         {messages.title}
       </h1>

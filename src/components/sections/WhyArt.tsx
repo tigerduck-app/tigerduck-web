@@ -98,7 +98,7 @@ export function WhyArt({ index, text }: { index: number; text: WhyArtMessages })
           <div className="td-island" />
           {/* The push as the backend words it 30 minutes before the due time (server/push/notification_copy.py). */}
           <div className="td-push">
-            <img src="/logo.png" alt="" width={38} height={38} />
+            <img src="/logo.webp" alt="" width={38} height={38} />
             <div>
               <div className="td-push-level">
                 <span>{text.level}</span>
