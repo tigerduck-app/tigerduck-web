@@ -14,6 +14,7 @@ export const LICENSE_URL = 'https://www.gnu.org/licenses/agpl-3.0.en.html';
 
 export const GDG_NTUST_URL = 'https://gdg-ntust.org';
 
+export const CONTACT_EMAIL = 'service@tigerduck.app';
 export const SUPPORT_FORM_URL = 'https://forms.gle/SDQTK59C1TSwgbUX8';
 export const DISCORD_URL = 'https://discord.gg/6kh8qFJmBZ';
 export const WIKI_URL = 'https://wiki.tigerduck.app';
