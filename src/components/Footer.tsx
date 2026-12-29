@@ -5,12 +5,12 @@ import { AppleIcon, GooglePlayIcon } from '@/components/PlatformCTA';
 import {
   APP_STORE_LINK,
   GOOGLE_PLAY_LINK,
-  DISCORD_URL,
+  DISCORD_LINK,
+  FEEDBACK_LINK,
   GDG_NTUST_URL,
   GITHUB_ANDROID_REPO,
   GITHUB_IOS_REPO,
   LICENSE_URL,
-  SUPPORT_FORM_URL,
   WIKI_URL,
 } from '@/lib/constants';
 import { onSweepLinkClick, prefetchLinkSweep, SUNSET, warmLinkSweep } from '@/lib/linkSweep';
@@ -96,7 +96,7 @@ export function Footer() {
                     <Link to="/contributors">{messages.links.contributors}</Link>
                   </li>
                   <li>
-                    <a href={DISCORD_URL}>{messages.links.discord}</a>
+                    <a href={DISCORD_LINK}>{messages.links.discord}</a>
                   </li>
                   <li>
                     <a href={GDG_NTUST_URL}>{messages.links.gdg}</a>
@@ -110,7 +110,7 @@ export function Footer() {
                     <a href={locale === 'en' ? `${WIKI_URL}/en/` : WIKI_URL}>{messages.links.help}</a>
                   </li>
                   <li>
-                    <a href={SUPPORT_FORM_URL}>{messages.links.feedbackForm}</a>
+                    <a href={FEEDBACK_LINK}>{messages.links.feedbackForm}</a>
                   </li>
                   <li>
                     <Link to="/privacy-policy">{messages.links.privacy}</Link>

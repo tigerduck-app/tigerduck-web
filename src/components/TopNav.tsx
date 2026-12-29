@@ -1,5 +1,5 @@
 import type { MouseEvent } from 'react';
-import { DISCORD_URL, GDG_NTUST_URL, GITHUB_ORG_URL, SUPPORT_FORM_URL } from '@/lib/constants';
+import { DISCORD_LINK, FEEDBACK_LINK, GDG_NTUST_URL, GITHUB_ORG_URL } from '@/lib/constants';
 import { AppIcon } from '@/components/AppIcon';
 import { GitHubIcon } from '@/components/GitHubIcon';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -34,10 +34,10 @@ export function TopNav() {
           <a href={GDG_NTUST_URL} className="td-nav-link">
             {messages.gdg}
           </a>
-          <a href={DISCORD_URL} className="td-nav-link">
+          <a href={DISCORD_LINK} className="td-nav-link">
             {messages.discord}
           </a>
-          <a href={SUPPORT_FORM_URL} className="td-nav-link">
+          <a href={FEEDBACK_LINK} className="td-nav-link">
             {messages.feedback}
           </a>
           <ThemeToggle />

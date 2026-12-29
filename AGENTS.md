@@ -16,7 +16,7 @@ This is a **Vite + React + TypeScript** SPA, deployed to **Cloudflare Workers St
   It is used for one effect: the links of the hero, the final call (stores and
   GitHub) and the download page play its `sweepPage` before they open (`src/lib/linkSweep.ts`,
   loaded on demand); they must stay real links. Store links on the site go through `/download/apple` and `/download/android`
-  (`public/_redirects`), never straight to a store
+  (`public/_redirects`), never straight to a store; likewise `/feedback` for the feedback form and `/discord`
 
 - The icon that falls down the home page is `src/components/FallingDuck.tsx` over the small physics of `src/lib/rigid.ts`
   (tested in `scripts/rigid.test.mjs`): it leaves `[data-duck="home"]` in the hero and ends at `[data-duck="dock"]` in the

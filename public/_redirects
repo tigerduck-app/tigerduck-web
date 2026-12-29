@@ -8,6 +8,11 @@
 /download/fdroid      https://f-droid.org/packages/org.ntust.app.tigerduck.fdroid 302
 /download/testflight  https://testflight.apple.com/join/eVt9Gjkw 302
 
+# The feedback form and the Discord community, as in src/lib/constants.ts.
+/feedback             https://forms.gle/SDQTK59C1TSwgbUX8 302
+/support-form         https://forms.gle/SDQTK59C1TSwgbUX8 302
+/discord              https://discord.gg/6kh8qFJmBZ 302
+
 # The guide moved to the wiki. Released apps still open /help/receive-mail/<platform>.
 # No /help/* here: once deployed it wins over /help/receive-mail/*, whatever their order.
 /help                 https://wiki.tigerduck.app/ 302

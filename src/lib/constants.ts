@@ -15,11 +15,16 @@ export const LICENSE_URL = 'https://www.gnu.org/licenses/agpl-3.0.en.html';
 export const GDG_NTUST_URL = 'https://gdg-ntust.org';
 
 export const CONTACT_EMAIL = 'service@tigerduck.app';
-export const SUPPORT_FORM_URL = 'https://forms.gle/SDQTK59C1TSwgbUX8';
-export const DISCORD_URL = 'https://discord.gg/6kh8qFJmBZ';
+const FEEDBACK_FORM_URL = 'https://forms.gle/SDQTK59C1TSwgbUX8';
+const DISCORD_URL = 'https://discord.gg/6kh8qFJmBZ';
+/** The site's own addresses of the two, which every link goes through, as those to the stores do. */
+export const FEEDBACK_LINK = '/feedback';
+export const DISCORD_LINK = '/discord';
 export const WIKI_URL = 'https://wiki.tigerduck.app';
 
+/** `public/_redirects` answers these first; the page itself does where it does not run, as on the dev server. */
 export const EXTERNAL_REDIRECTS: Readonly<Record<string, string>> = {
-  '/support-form': SUPPORT_FORM_URL,
-  '/discord': DISCORD_URL,
+  [FEEDBACK_LINK]: FEEDBACK_FORM_URL,
+  '/support-form': FEEDBACK_FORM_URL,
+  [DISCORD_LINK]: DISCORD_URL,
 };

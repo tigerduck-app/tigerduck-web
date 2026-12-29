@@ -1,10 +1,10 @@
-import { CONTACT_EMAIL, DISCORD_URL } from '../constants.ts';
+import { CONTACT_EMAIL, DISCORD_LINK } from '../constants.ts';
 import type { DocSection } from '../doc.ts';
 import type { PolicyPlatform } from './platforms.ts';
 import { on } from './platforms.ts';
 
 const EMAIL = `[${CONTACT_EMAIL}](mailto:${CONTACT_EMAIL})`;
-const DISCORD = `[Discord](${DISCORD_URL})`;
+const DISCORD = `[Discord](https://tigerduck.app${DISCORD_LINK})`;
 
 const PRODUCT: Record<Exclude<PolicyPlatform, 'web'>, string> = {
   ios: '在 App Store 提供的 TigerDuck iPhone、iPad 與 Apple Watch 版本',
