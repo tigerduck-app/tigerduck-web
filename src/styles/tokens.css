@@ -12,7 +12,12 @@
   --td-red: #ff3b30;
   --td-orange: #ff9500;
   --td-yellow: #ffcc00;
-  --td-light: 255, 204, 0;
+  /* What is behind the phone of the hero: a light, or in the dark a full moon. */
+  --td-sun: block;
+  --td-moon: none;
+  --td-phone-halo: 0 0 40px 10px rgba(255, 204, 0, 0.55);
+  /* The edge of a card, which only the dark needs. */
+  --td-edge: 0 0 transparent;
   --td-hint-strength: 1;
   /* What is left of the phone's light once the visitor has touched it. */
   --td-hint-rest: 0;
@@ -39,11 +44,12 @@
   --td-border-hairline: rgba(60, 60, 67, 0.12);
   --td-border-strong: rgba(60, 60, 67, 0.3);
   --td-bg-card-raised: #ffffff;
-  --td-stage: var(--td-bg-soft);
   --td-text: #1c1c1e;
   --td-text-secondary: #5b5f68;
   --td-text-tertiary: #6e6e73;
   --td-segment: #ffffff;
+  /* The same while it fills up (the features of the home page). */
+  --td-segment-rest: #ffffff;
   --td-on-segment: var(--td-text);
   /* Marks the place the reader is at. */
   --td-mark: var(--td-text);
@@ -59,24 +65,27 @@
   --td-bg-soft: #1f2431;
   --td-bg-card-raised: #2a3041;
   --td-segment: #ffcc00;
+  --td-segment-rest: rgba(255, 204, 0, 0.22);
   --td-on-segment: #1c1c1e;
   --td-segment-track: rgba(200, 215, 255, 0.1);
   --td-border-soft: #394156;
   --td-border-hairline: rgba(215, 225, 255, 0.15);
   --td-border-strong: rgba(215, 225, 255, 0.34);
   --td-text: #f5f6fa;
-  --td-text-secondary: #b9bfce;
-  --td-text-tertiary: #9ea6b9;
+  --td-text-secondary: #c4cad8;
+  --td-text-tertiary: #a8b0c3;
   --td-link: #ffd24a;
   --td-mark: #ffcc00;
   --td-primary: #ffcc00;
   --td-primary-hover: #ffda47;
   --td-on-primary: #1c1c1e;
-  --td-light: 255, 172, 38;
-  --td-hint-strength: 0.8;
-  --td-hint-rest: 0.45;
-  --td-download-glow: rgba(255, 172, 38, 0.32);
-  --td-stage: radial-gradient(70% 85% at 84% 55%, rgba(255, 172, 38, 0.2), transparent 72%), var(--td-bg-soft);
+  --td-hint-strength: 1;
+  --td-hint-rest: 1;
+  --td-download-glow: transparent;
+  --td-sun: none;
+  --td-moon: block;
+  --td-phone-halo: none;
+  --td-edge: inset 0 0 0 1px rgba(215, 225, 255, 0.1);
 }
 
 /* Auto theme follows system preference */
@@ -87,24 +96,27 @@
     --td-bg-soft: #1f2431;
     --td-bg-card-raised: #2a3041;
     --td-segment: #ffcc00;
+    --td-segment-rest: rgba(255, 204, 0, 0.22);
     --td-on-segment: #1c1c1e;
     --td-segment-track: rgba(200, 215, 255, 0.1);
     --td-border-soft: #394156;
     --td-border-hairline: rgba(215, 225, 255, 0.15);
     --td-border-strong: rgba(215, 225, 255, 0.34);
     --td-text: #f5f6fa;
-    --td-text-secondary: #b9bfce;
-    --td-text-tertiary: #9ea6b9;
+    --td-text-secondary: #c4cad8;
+    --td-text-tertiary: #a8b0c3;
     --td-link: #ffd24a;
     --td-mark: #ffcc00;
     --td-primary: #ffcc00;
     --td-primary-hover: #ffda47;
     --td-on-primary: #1c1c1e;
-    --td-light: 255, 172, 38;
-    --td-hint-strength: 0.8;
-    --td-hint-rest: 0.45;
-    --td-download-glow: rgba(255, 172, 38, 0.32);
-    --td-stage: radial-gradient(70% 85% at 84% 55%, rgba(255, 172, 38, 0.2), transparent 72%), var(--td-bg-soft);
+    --td-hint-strength: 1;
+    --td-hint-rest: 1;
+    --td-download-glow: transparent;
+    --td-sun: none;
+    --td-moon: block;
+    --td-phone-halo: none;
+    --td-edge: inset 0 0 0 1px rgba(215, 225, 255, 0.1);
   }
 }
 

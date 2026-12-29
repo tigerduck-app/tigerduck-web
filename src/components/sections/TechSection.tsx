@@ -33,7 +33,7 @@ export function TechSection() {
           ))}
         </ul>
 
-        <Link to="/contributors" className="td-pile">
+        <Link to="/contributors" id="contributors" className="td-pile">
           <span className="td-pile-text">
             <strong>{all.contributors.title}</strong>
             {all.contributors.lede[0]}

@@ -269,6 +269,10 @@
   }
   .td-doc-body table {
     font-size: 16px;
+    line-height: 1.65;
+  }
+  .td-doc-body :is(tbody th, td) {
+    padding-block: 15px;
   }
   .td-doc-contents {
     display: block;
@@ -294,10 +298,10 @@
   }
   .td-doc-contents a {
     display: block;
-    padding: 5px 0;
+    padding: 6px 0;
     font-size: 14px;
     line-height: 1.45;
-    color: var(--td-text-tertiary);
+    color: var(--td-text-secondary);
     text-wrap: pretty;
     transition: color 0.15s;
   }

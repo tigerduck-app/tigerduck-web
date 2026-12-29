@@ -197,19 +197,22 @@
 /* Under the store buttons: the other builds, kept quieter than the buttons. */
 .td-hero-more {
   display: inline-block;
-  margin: 8px 0 18px;
+  margin: 12px 0 18px;
   padding: 6px 0;
   font-size: 14px;
   color: var(--td-text-secondary);
+  text-decoration: underline;
+  text-decoration-color: var(--td-border-strong);
+  text-underline-offset: 5px;
+  transition: text-decoration-color 0.15s;
 }
 .td-hero-more:focus-visible {
   color: var(--td-text);
-  text-decoration: underline;
 }
 @media (hover: hover) {
   .td-hero-more:hover {
     color: var(--td-text);
-    text-decoration: underline;
+    text-decoration-color: currentColor;
   }
 }
 
@@ -339,6 +342,7 @@
   padding: clamp(22px, 2.4vw, 32px);
   border-radius: var(--td-radius-xl);
   background: var(--td-bg-card-raised);
+  box-shadow: var(--td-edge);
 }
 .td-facts {
   gap: 32px clamp(24px, 4vw, 48px);
@@ -420,7 +424,8 @@
   align-items: center;
   padding: 20px 48px 28px 20px;
   border-radius: 28px;
-  background: var(--td-stage);
+  background: var(--td-bg-soft);
+  box-shadow: var(--td-edge);
 }
 .td-feature-names {
   grid-area: names;
@@ -482,8 +487,12 @@
 .td-feature-names button:focus-visible {
   outline-offset: -2px;
 }
+/* The blue of the outline is too close to the yellow of the dark theme's chosen one. */
+.td-features:not(.td-features--playing) button[aria-pressed='true']:focus-visible {
+  outline-color: var(--td-on-segment);
+}
 @media (hover: hover) {
-  .td-feature-names button:hover {
+  .td-feature-names button:not([aria-pressed='true']):hover {
     color: var(--td-text);
   }
 }
@@ -508,6 +517,77 @@
     transition:
       left 0.35s cubic-bezier(0.2, 0.9, 0.3, 1),
       width 0.35s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+}
+/* While they take turns the chosen name fills up, and the next one's turn comes when it is full. */
+.td-features--playing {
+  --td-segment: var(--td-segment-rest);
+  --td-on-segment: var(--td-text);
+}
+.td-feature-fill {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: inherit;
+  background: var(--td-yellow);
+  color: #1c1c1e;
+  font-weight: 600;
+  opacity: 0;
+  /* Once full it fades out where it was, as the next name takes over. */
+  transition: opacity 0.4s ease-out;
+  pointer-events: none;
+}
+.td-features--playing button[aria-pressed='true'] .td-feature-fill {
+  opacity: 1;
+  animation: tdFeatureFill 6s 0.35s linear both;
+  /* It is a clock: under reduced motion, where it runs only when asked to, it keeps its time. */
+  animation-duration: 6s !important;
+}
+.td-features--held .td-feature-fill,
+.td-feature-names:has(:focus-visible) .td-feature-fill {
+  animation-play-state: paused !important;
+}
+@media (hover: hover) {
+  .td-feature-names:hover .td-feature-fill,
+  .td-features:has(.td-feature-phone:hover) .td-feature-fill {
+    animation-play-state: paused !important;
+  }
+}
+@keyframes tdFeatureFill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.td-feature-play {
+  grid-area: copy;
+  place-self: end start;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: 0 0 8px 28px;
+  padding: 0;
+  border: 1px solid var(--td-border-soft);
+  border-radius: 50%;
+  background: none;
+  color: var(--td-text-secondary);
+  transition:
+    color 0.15s,
+    border-color 0.15s;
+}
+.td-feature-play svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+@media (hover: hover) {
+  .td-feature-play:hover {
+    color: var(--td-text);
+    border-color: var(--td-text-tertiary);
   }
 }
 /* Every feature's text lies in one cell, so the page below stays where it is as they change. */
@@ -589,6 +669,7 @@
   padding: 20px clamp(20px, 3vw, 32px);
   border-radius: 28px;
   background: var(--td-bg-card-raised);
+  box-shadow: var(--td-edge);
   color: var(--td-text);
 }
 .td-pile-text {
@@ -631,6 +712,7 @@
 }
 .td-pile-go {
   font-size: 20px;
+  color: var(--td-link);
   transition: transform 0.2s;
 }
 @media (hover: hover) {
@@ -677,7 +759,7 @@
 }
 .td-people ul {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 8px;
   margin: clamp(28px, 4vw, 48px) -10px 0;
   padding: 0;
@@ -726,30 +808,35 @@
 }
 
 /* ============ Closing call ============
-   The face of the app's icon: the band is its yellow in both themes. */
-.td-cta-band {
+   The face of the app's icon: the card is its yellow in both themes. */
+.td-cta-card {
   --td-text: #1c1c1e;
   --td-text-secondary: #3d3517;
   --td-primary: #1c1c1e;
   --td-primary-hover: #000000;
   --td-on-primary: #ffffff;
   /* The quieter buttons. */
-  --td-bg: #ffe066;
-  --td-border-soft: transparent;
-  --td-text-tertiary: transparent;
+  --td-bg: transparent;
+  --td-border-soft: rgba(28, 28, 30, 0.55);
+  --td-border-strong: rgba(28, 28, 30, 0.4);
+  --td-text-tertiary: #1c1c1e;
   overflow: hidden;
-  padding-bottom: 0;
+  padding: clamp(48px, 7vw, 88px) 20px 0;
+  border-radius: clamp(28px, 3.4vw, 44px);
   text-align: center;
   color: var(--td-text);
   background: var(--td-yellow);
 }
-.td-cta-band .td-h2 {
+.td-cta-card :focus-visible {
+  outline-color: var(--td-text);
+}
+.td-cta-card .td-h2 {
   font-size: clamp(30px, 5vw, 56px);
 }
-.td-cta-band .td-lede {
+.td-cta-card .td-lede {
   margin: 12px auto 32px;
 }
-.td-cta-band .td-cta-row {
+.td-cta-card .td-cta-row {
   justify-content: center;
 }
 .td-duck {
@@ -860,6 +947,7 @@
 }
 .td-download-others a {
   background: var(--td-bg-soft);
+  box-shadow: var(--td-edge);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -944,6 +1032,9 @@
   .td-facts {
     gap: 24px;
   }
+  .td-roadmap {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .td-roadmap,
   .td-hero-grid {
     gap: 32px;
@@ -958,6 +1049,9 @@
   }
   .td-feature-copy {
     padding-left: 16px;
+  }
+  .td-feature-play {
+    margin-left: 16px;
   }
 }
 @media (max-width: 768px) {
@@ -1015,6 +1109,13 @@
   .td-feature-copy {
     align-items: start;
     padding: 0 8px;
+  }
+  .td-feature-copy h3 {
+    padding-right: 52px;
+  }
+  .td-feature-play {
+    place-self: start end;
+    margin: 0 4px 0 0;
   }
 }
 /* The narrowest phones: the brand, both toggles and GitHub on one row. */

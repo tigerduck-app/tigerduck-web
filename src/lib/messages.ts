@@ -27,6 +27,8 @@ interface WhyMessages {
 interface FeaturesMessages {
   title: string;
   lede: string;
+  pause: string;
+  resume: string;
   items: {
     tc: string;
     tagline: string;
@@ -179,6 +181,8 @@ const zh: Messages = {
   features: {
     title: '來看看介紹巴',
     lede: '每個功能都是原生實作，不是把網頁包一包就交差',
+    pause: '暫停輪播',
+    resume: '繼續輪播',
     items: [
       {
         tc: '作業',
@@ -381,6 +385,8 @@ const en: Messages = {
   features: {
     title: 'Take a look',
     lede: 'Every feature is built natively — not a wrapped-up web view.',
+    pause: 'Pause the slideshow',
+    resume: 'Resume the slideshow',
     items: [
       {
         tc: 'Homework',

@@ -14,8 +14,9 @@ export function CTASection() {
   const messages = all.cta;
 
   return (
-    <section className="td-section td-cta-band" aria-labelledby="cta-heading">
+    <section className="td-section" aria-labelledby="cta-heading">
       <div className="td-container">
+        <div className="td-cta-card">
         <h2 id="cta-heading" className="td-h2">
           {messages.title}
         </h2>
@@ -43,8 +44,9 @@ export function CTASection() {
         >
           {all.download.others}
         </Link>
+          <DuckFace />
+        </div>
       </div>
-      <DuckFace />
     </section>
   );
 }

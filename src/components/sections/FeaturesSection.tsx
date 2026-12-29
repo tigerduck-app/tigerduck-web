@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import pauseIcon from '@phosphor-icons/core/assets/bold/pause-bold.svg?raw';
+import playIcon from '@phosphor-icons/core/assets/bold/play-bold.svg?raw';
 import { Phone } from '@/components/phone/Phone';
 import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';
@@ -28,6 +30,30 @@ export function FeaturesSection() {
   const features = messages.items;
   const total = features.length;
   const [idx, setIdx] = useState(0);
+
+  // They take turns until the visitor uses the phone or stops them; the chosen name fills up on the
+  // way to the next (site.css), and its animation is the only clock.
+  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [inView, setInView] = useState(false);
+  const phoneRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const phone = phoneRef.current!;
+    const observer = new IntersectionObserver((entries) => setInView(entries[entries.length - 1].isIntersecting), {
+      threshold: 0.4,
+    });
+    observer.observe(phone);
+    // What happens in the phone stays in its own document, which tells of its first use.
+    const stop = () => setPlaying(false);
+    phone.addEventListener('touched', stop, { capture: true });
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onReduce = () => reduce.matches && stop();
+    reduce.addEventListener('change', onReduce);
+    return () => {
+      observer.disconnect();
+      reduce.removeEventListener('change', onReduce);
+      phone.removeEventListener('touched', stop, { capture: true });
+    };
+  }, []);
 
   const go = (n: number) => setIdx((n + total) % total);
 
@@ -111,16 +137,33 @@ export function FeaturesSection() {
           <p className="td-lede">{messages.lede}</p>
         </div>
 
-        <div className="td-features">
-          <div ref={namesRef} className="td-feature-names" role="group" aria-label={messages.title}>
+        <div className={`td-features${playing ? ' td-features--playing' : ''}${inView && tug === null ? '' : ' td-features--held'}`}>
+          <button
+            type="button"
+            className="td-feature-play"
+            aria-label={playing ? messages.pause : messages.resume}
+            onClick={() => setPlaying(!playing)}
+            dangerouslySetInnerHTML={{ __html: playing ? pauseIcon : playIcon }}
+          />
+
+          <div
+            ref={namesRef}
+            className="td-feature-names"
+            role="group"
+            aria-label={messages.title}
+            onAnimationEnd={(e) => e.animationName === 'tdFeatureFill' && go(idx + 1)}
+          >
             {features.map((item, i) => (
               <button key={i} type="button" aria-pressed={i === idx} onClick={() => setIdx(i)}>
                 {item.tc}
+                <span className="td-feature-fill" aria-hidden="true">
+                  {item.tc}
+                </span>
               </button>
             ))}
           </div>
 
-          <div className="td-feature-copy" aria-live="polite">
+          <div className="td-feature-copy" aria-live={playing ? 'off' : 'polite'}>
             {features.map((item, i) => (
               <div key={i} className={i === idx ? 'td-feature--on' : undefined}>
                 <h3>{item.tc}</h3>
@@ -133,8 +176,8 @@ export function FeaturesSection() {
               </div>
             ))}
           </div>
-
           <div
+            ref={phoneRef}
             className="td-feature-phone"
             style={tug === null ? undefined : { transform: `translateX(${tug}px)`, transition: 'none' }}
             onPointerDown={onPointerDown}
@@ -142,7 +185,7 @@ export function FeaturesSection() {
             onPointerUp={onPointerEnd}
             onPointerCancel={onPointerEnd}
             // The click that ends a swipe opens nothing.
-            onClickCapture={(e) => swiped.current && e.stopPropagation()}
+            onClickCapture={(e) => (swiped.current ? e.stopPropagation() : setPlaying(false))}
           >
             <Phone screen={SCREENS[idx]} label={features[idx].alt} />
           </div>
