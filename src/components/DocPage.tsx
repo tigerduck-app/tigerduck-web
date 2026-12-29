@@ -119,8 +119,9 @@ type Props = Doc & {
 };
 
 /**
- * A page to read: its title, a line under it, and its sections in one column, with their list
- * beside them, or folded above them where there is no room. Nothing in it waits for the scroll.
+ * A page to read: its title, a line under it, and its sections, in one column in the middle of the
+ * window. Their list is in the margin to its right, or folded above them where that is too narrow.
+ * Nothing in it waits for the scroll.
  */
 export function DocPage({ documentTitle, title, lede, sections, updated, updatedLabel, appliesTo, bar, changing }: Props) {
   const { locale } = useLocale();
@@ -150,21 +151,21 @@ export function DocPage({ documentTitle, title, lede, sections, updated, updated
 
   return (
     <article className={bar ? 'td-doc td-doc--bar' : 'td-doc'}>
-      <header className="td-doc-head">
-        <h1 className="td-display">{title}</h1>
-        <p className="td-lede">{lede}</p>
-      </header>
-      {bar ? <div className="td-doc-bar">{bar}</div> : null}
-      <p className="td-doc-date">
-        {appliesTo ? <span>{appliesTo}</span> : null}
-        <span>
-          {updatedLabel ?? t.updated} <time dateTime={updated}>{updated}</time>
-        </span>
-      </p>
-      <div className="td-doc-columns">
-        <nav ref={contents} className="td-doc-contents" aria-label={t.contents}>
-          <ol>{links}</ol>
-        </nav>
+      <nav ref={contents} className="td-doc-contents" aria-label={t.contents}>
+        <ol>{links}</ol>
+      </nav>
+      <div className="td-doc-main">
+        <header className="td-doc-head">
+          <h1 className="td-display">{title}</h1>
+          <p className="td-lede">{lede}</p>
+        </header>
+        {bar ? <div className="td-doc-bar">{bar}</div> : null}
+        <p className="td-doc-date">
+          {appliesTo ? <span>{appliesTo}</span> : null}
+          <span>
+            {updatedLabel ?? t.updated} <time dateTime={updated}>{updated}</time>
+          </span>
+        </p>
         {sections.length > 8 ? (
           <details className="td-doc-fold">
             <summary>{t.contents}</summary>

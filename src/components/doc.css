@@ -3,9 +3,11 @@
 .td-doc {
   /* What the bars at the top cover, for the sections' links to land below them. */
   --td-doc-top: var(--td-nav-height);
-  max-width: 1120px;
-  margin: 0 auto;
   padding: clamp(40px, 7vw, 96px) 24px clamp(72px, 10vw, 136px);
+}
+.td-doc-main {
+  max-width: 760px;
+  margin: 0 auto;
 }
 .td-doc--bar {
   --td-doc-top: calc(var(--td-nav-height) + 62px);
@@ -15,7 +17,8 @@
 }
 .td-doc-head .td-lede {
   margin-top: 16px;
-  max-width: 36em;
+  max-width: none;
+  text-wrap: pretty;
 }
 .td-doc-date {
   display: flex;
@@ -37,15 +40,12 @@
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   backdrop-filter: saturate(180%) blur(20px);
 }
-.td-doc-columns {
-  margin-top: clamp(32px, 5vw, 56px);
-}
 .td-doc-contents {
   display: none;
 }
-/* The same list where there is no room beside the text. */
+/* The same list where the margin has no room for it. */
 .td-doc-fold {
-  margin-bottom: 40px;
+  margin-top: 32px;
   border-block: 1px solid var(--td-border-hairline);
 }
 .td-doc-fold summary {
@@ -71,7 +71,7 @@
   color: var(--td-text);
 }
 .td-doc-body {
-  max-width: 42em;
+  margin-top: clamp(32px, 5vw, 56px);
   font-size: 16px;
   line-height: 1.75;
   color: var(--td-text-secondary);
@@ -214,8 +214,8 @@
   box-sizing: border-box;
 }
 .td-doc-flow li:last-child::before {
-  background: var(--td-text);
-  border-color: var(--td-text);
+  background: var(--td-mark);
+  border-color: var(--td-mark);
 }
 .td-doc-flow li:not(:last-child)::after {
   content: '';
@@ -252,18 +252,34 @@
   }
 }
 
-@media (min-width: 1000px) {
-  .td-doc-columns {
+/* The text keeps the middle for itself; the list lives outside it. */
+@media (min-width: 1100px) {
+  .td-doc {
     display: grid;
-    grid-template-columns: 220px minmax(0, 42em);
-    gap: 80px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 760px) minmax(276px, 1fr);
+  }
+  .td-doc-main {
+    grid-column: 2;
+    grid-row: 1;
+    width: 100%;
+  }
+  .td-doc-body {
+    font-size: 17px;
+    line-height: 1.8;
+  }
+  .td-doc-body table {
+    font-size: 16px;
   }
   .td-doc-contents {
     display: block;
     position: sticky;
-    top: calc(var(--td-doc-top) + 28px);
+    top: calc(var(--td-nav-height) + 36px);
+    grid-column: 3;
+    grid-row: 1;
     align-self: start;
-    max-height: calc(100vh - var(--td-doc-top) - 56px);
+    max-width: 260px;
+    margin: 12px 0 0 56px;
+    max-height: calc(100vh - var(--td-nav-height) - 72px);
     overflow-y: auto;
     scrollbar-width: none;
     overscroll-behavior: contain;
@@ -282,6 +298,7 @@
     font-size: 14px;
     line-height: 1.45;
     color: var(--td-text-tertiary);
+    text-wrap: pretty;
     transition: color 0.15s;
   }
   .td-doc-contents a:hover,
@@ -289,6 +306,7 @@
     color: var(--td-text);
   }
   .td-doc-contents a[aria-current] {
+    color: var(--td-mark);
     font-weight: 600;
   }
 }
@@ -331,7 +349,7 @@
 }
 .td-platforms a[aria-current] {
   font-weight: 600;
-  color: var(--td-text);
+  color: var(--td-on-segment);
 }
 /* What another platform's policy says differently comes in; what they share stays as it is. */
 .td-doc-body--changing section > * {
