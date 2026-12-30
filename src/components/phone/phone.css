@@ -103,22 +103,11 @@
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
   box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.35), 0 8px 20px rgba(0, 0, 0, 0.25);
-  animation: tdPhoneBadge 2.8s ease-in-out 1.2s infinite;
 }
 .td-phone-open-badge svg {
   width: 20px;
   height: 20px;
   fill: currentColor;
-}
-@keyframes tdPhoneBadge {
-  0%,
-  70%,
-  100% {
-    transform: scale(1);
-  }
-  80% {
-    transform: scale(1.12);
-  }
 }
 
 /* Full screen: the stage owns the viewport and the phone fits under the close button. */
@@ -224,19 +213,38 @@
     transform: rotate(360deg);
   }
 }
-/* Yellow light from the frame, spilling over the page; a shadow adds no scrollable overflow. */
+/* Yellow light from the frame, spilling over the page (.td-hero cuts it off at the window's edge):
+   it says that the phone can be used, and goes out once it was. */
 .td-phone-glow {
   position: absolute;
   inset: 0;
   border-radius: calc(70px * var(--td-phone-scale, 0.78));
-  box-shadow:
-    0 0 40px 10px rgba(255, 204, 0, 0.55),
-    0 0 160px 60px rgba(255, 204, 0, 0.3),
-    0 0 480px 200px rgba(255, 204, 0, 0.16);
+  box-shadow: var(--td-phone-halo);
   opacity: 0;
   transition: opacity 0.6s ease-out;
   will-change: opacity;
   pointer-events: none;
+}
+/* A gradient: Chromium draws a shadow blurred this far with a visible step in it. */
+.td-phone-glow::before {
+  content: '';
+  position: absolute;
+  display: var(--td-sun);
+  inset: -62% -135%;
+  background: radial-gradient(
+    closest-side,
+    rgba(255, 204, 0, 0.5),
+    rgba(255, 204, 0, 0.43) 22%,
+    rgba(255, 204, 0, 0.3) 42%,
+    rgba(255, 204, 0, 0.14) 64%,
+    rgba(255, 204, 0, 0.04) 84%,
+    transparent
+  );
+}
+@media (max-width: 768px) {
+  .td-phone-glow::before {
+    inset-block: -38%;
+  }
 }
 .td-phone-glow--on {
   opacity: var(--td-hint-strength);
@@ -276,9 +284,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .td-phone-open-badge {
-    animation: none;
-  }
   .td-phone-ring {
     display: none;
   }

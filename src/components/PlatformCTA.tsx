@@ -4,11 +4,7 @@ import { APP_STORE_LINK, GOOGLE_PLAY_LINK } from '@/lib/constants';
 import { trackEvent } from '@/lib/analytics';
 import { onSweepLinkClick, prefetchLinkSweep, SUNSET, warmLinkSweep } from '@/lib/linkSweep';
 
-type Props = {
-  size?: 'md' | 'lg';
-  secondary?: boolean;
-  placement?: string;
-};
+type Props = { placement: 'hero' | 'final_cta' };
 
 function fireCtaClick(store: 'ios' | 'apk', placement: string, plat: Platform) {
   trackEvent('cta_click', {
@@ -33,34 +29,25 @@ export const GooglePlayIcon = () => (
   </svg>
 );
 
-export function PlatformCTA({ size = 'lg', secondary = false, placement = 'unknown' }: Props) {
-  const [plat, setPlat] = useState<Platform>('desktop');
+export function PlatformCTA({ placement }: Props) {
+  const [plat] = useState<Platform>(detectPlatform);
 
-  useEffect(() => {
-    setPlat(detectPlatform());
-  }, []);
-
-  // The hero's and the final call's buttons play the kit's sweep, in its Sunset colours, before
-  // the store opens (lib/linkSweep.ts); elsewhere they are plain links.
-  const sweeps = placement === 'hero' || placement === 'final_cta';
+  // The buttons play the kit's sweep, in its Sunset colours, before the store opens (lib/linkSweep.ts).
   const firstLink = useRef<HTMLAnchorElement>(null);
-  useEffect(() => {
-    if (sweeps) warmLinkSweep(firstLink.current);
-  }, [sweeps, plat]);
+  useEffect(() => warmLinkSweep(firstLink.current), []);
   const storeLink = (store: 'ios' | 'apk', first = false) => ({
     ref: first ? firstLink : undefined,
     onClick: (event: MouseEvent<HTMLAnchorElement>) => {
       fireCtaClick(store, placement, plat);
-      if (sweeps) onSweepLinkClick(event, SUNSET);
+      onSweepLinkClick(event, SUNSET);
     },
-    onPointerEnter: sweeps ? prefetchLinkSweep : undefined,
-    onPointerDown: sweeps ? prefetchLinkSweep : undefined,
-    onFocus: sweeps ? prefetchLinkSweep : undefined,
+    onPointerEnter: prefetchLinkSweep,
+    onPointerDown: prefetchLinkSweep,
+    onFocus: prefetchLinkSweep,
   });
 
-  const cls = `td-btn td-btn--${size}`;
-  const primaryCls = `${cls} ${secondary ? 'td-btn--ghost' : 'td-btn--primary'}`;
-  const ghostCls = `${cls} td-btn--ghost`;
+  const primaryCls = 'td-btn td-btn--primary';
+  const ghostCls = 'td-btn td-btn--ghost';
 
   if (plat === 'ios') {
     return (

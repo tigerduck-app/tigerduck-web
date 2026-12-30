@@ -16,11 +16,26 @@ This is a **Vite + React + TypeScript** SPA, deployed to **Cloudflare Workers St
   It is used for one effect: the links of the hero, the final call (stores and
   GitHub) and the download page play its `sweepPage` before they open (`src/lib/linkSweep.ts`,
   loaded on demand); they must stay real links. Store links on the site go through `/download/apple` and `/download/android`
-  (`public/_redirects`), never straight to a store
+  (`public/_redirects`), never straight to a store; likewise `/feedback` for the feedback form and `/discord`
+
+- The icon that falls down the home page is `src/components/FallingDuck.tsx` over the small physics of `src/lib/rigid.ts`
+  (tested in `scripts/rigid.test.mjs`): it leaves `[data-duck="home"]` in the hero and ends at `[data-duck="dock"]` in the
+  closing call. What it lands on is the list `SOLID`; a new section adds its titles and cards there
+- The app's icon is `src/components/AppIcon.tsx` everywhere: it asks `https://api.tigerduck.app/v4/app-icons` for the
+  current default and shows the small copy in `src/assets/app-icons/`, or the API's own picture for an icon without one.
+  For a new icon: `cwebp -q 86 -resize 320 320 rounded.png -o src/assets/app-icons/<Name>.webp`
+- The pictures over the reasons (`WhyArt.tsx`) follow the app: the Live Activity of the Apple app and the reminder as the
+  backend words it (`server/push/notification_copy.py`)
+- `src/data/contributors.json` and `src/data/versions.json` (the version each store has now) are written by
+  `scripts/sync-*.mjs`, which the workflows of the same names run on a schedule; do not edit them by hand
+- The privacy policies are `src/lib/privacy/`, one text per language with what differs per platform; the contact
+  address is `CONTACT_EMAIL` in `src/lib/constants.ts`
 
 ## Conventions
 
 - Path alias: `@/*` → `src/*`
+- The name TigerDuck, where it stands as a name (bar, hero, footer, download page, `og-image.png`), is set in Jua:
+  class `td-wordmark`. The font file holds those nine letters only
 - All visible class names use the `td-*` prefix (mirrors the design bundle)
 - Inline styles are acceptable for one-off layout — design tokens (`var(--td-*)`) are the source of truth for colors/spacing/typography
 - No global state; sections are pure presentational components

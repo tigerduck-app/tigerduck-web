@@ -1,37 +1,10 @@
 /* ============ Footer ============
    Rebuilt after the Framer "Liquid Glass Footer" (its glass-pill values; its 1140 / 740 / 350 px
-   layouts), without its silver card and metal rim (xinshou, 2026-12-12): the footer lies on the
-   page itself, in the card's layout and spacing. Dark mode is our own. */
+   layouts), without its silver card and metal rim (xinshou, 2026-12-12). It has a colour of its own,
+   the same in both themes and on every page (xinshou, 2026-12-30). */
 .td-footer {
   /* The Framer component's spring (bounce 0.2 over 0.35 s) for every hover. */
   --tdf-spring: cubic-bezier(0.3, 1.25, 0.5, 1);
-  --tdf-ink: rgb(10, 10, 12);
-  /* On the page itself (no card, no rim). Darker than the component's 0.55 and 0.4: small text
-     keeps AA contrast (4.5:1) on the white page. */
-  --tdf-text: rgba(20, 20, 25, 0.7);
-  --tdf-title: rgba(20, 20, 25, 0.66);
-  --tdf-divider: rgba(10, 10, 12, 0.1);
-  --tdf-glass-rest: inset 0 1px 0 rgba(255, 255, 255, 0), 0 8px 20px -6px rgba(148, 160, 181, 0),
-    -4px -4px 12px rgba(255, 255, 255, 0);
-  --tdf-glass-lit: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 8px 20px -6px rgba(148, 160, 181, 0.45),
-    -4px -4px 12px rgba(255, 255, 255, 0.5);
-  --tdf-hover: rgba(10, 10, 12, 0.05);
-  --tdf-pill: rgba(10, 10, 12, 0.04);
-  --tdf-pill-hover: rgba(10, 10, 12, 0.07);
-  --tdf-pill-edge: rgba(10, 10, 12, 0.1);
-  --tdf-pill-inset: inset 0 1px 1px rgba(255, 255, 255, 0.7), inset 0 -1px 1.5px rgba(0, 0, 0, 0.06);
-  --tdf-cta: linear-gradient(180deg, rgb(38, 38, 42) 0%, rgb(8, 8, 10) 100%);
-  --tdf-cta-ink: #fff;
-  --tdf-cta-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 1px rgba(0, 0, 0, 0.5),
-    0 7px 16px -6px rgba(0, 0, 0, 0.38);
-  --tdf-cta-hover: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -1px 1px rgba(0, 0, 0, 0.5),
-    0 12px 24px -6px rgba(0, 0, 0, 0.58);
-  --tdf-sheen: rgba(255, 255, 255, 0.7);
-
-  padding: 32px 0 40px;
-  background: var(--td-bg);
-}
-[data-theme='dark'] .td-footer {
   --tdf-ink: #f5f5f7;
   --tdf-text: rgba(235, 235, 245, 0.68);
   --tdf-title: rgba(235, 235, 245, 0.56);
@@ -50,41 +23,21 @@
   --tdf-cta-shadow: inset 0 1px 0 #fff, inset 0 -1px 1px rgba(0, 0, 0, 0.18), 0 7px 16px -6px rgba(0, 0, 0, 0.6);
   --tdf-cta-hover: inset 0 1px 0 #fff, inset 0 -1px 1px rgba(0, 0, 0, 0.18), 0 12px 24px -6px rgba(0, 0, 0, 0.8);
   --tdf-sheen: rgba(255, 255, 255, 0.95);
-}
-@media (prefers-color-scheme: dark) {
-  [data-theme='auto'] .td-footer {
-    --tdf-ink: #f5f5f7;
-    --tdf-text: rgba(235, 235, 245, 0.68);
-    --tdf-title: rgba(235, 235, 245, 0.56);
-    --tdf-divider: rgba(255, 255, 255, 0.1);
-    --tdf-glass-rest: inset 0 1px 0 rgba(255, 255, 255, 0), 0 8px 20px -6px rgba(0, 0, 0, 0),
-      -4px -4px 12px rgba(255, 255, 255, 0);
-    --tdf-glass-lit: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 20px -6px rgba(0, 0, 0, 0.7),
-      -4px -4px 12px rgba(255, 255, 255, 0.03);
-    --tdf-hover: rgba(255, 255, 255, 0.09);
-    --tdf-pill: rgba(255, 255, 255, 0.06);
-    --tdf-pill-hover: rgba(255, 255, 255, 0.12);
-    --tdf-pill-edge: rgba(255, 255, 255, 0.1);
-    --tdf-pill-inset: inset 0 1px 1px rgba(255, 255, 255, 0.12), inset 0 -1px 1.5px rgba(0, 0, 0, 0.3);
-    --tdf-cta: linear-gradient(180deg, #fbfbfd 0%, #d6d6db 100%);
-    --tdf-cta-ink: rgb(10, 10, 12);
-    --tdf-cta-shadow: inset 0 1px 0 #fff, inset 0 -1px 1px rgba(0, 0, 0, 0.18), 0 7px 16px -6px rgba(0, 0, 0, 0.6);
-    --tdf-cta-hover: inset 0 1px 0 #fff, inset 0 -1px 1px rgba(0, 0, 0, 0.18), 0 12px 24px -6px rgba(0, 0, 0, 0.8);
-    --tdf-sheen: rgba(255, 255, 255, 0.95);
-  }
+
+  padding: 32px 0 40px;
+  background: #262c3c;
 }
 
-/* The footer's width on the page (where the Framer component has its rim). */
+/* As wide as the text of the page (.td-container). */
 .td-footer-box {
-  width: min(1140px, calc(100% - 48px));
+  width: min(1072px, calc(100% - 48px));
   margin: 0 auto;
-  padding: 3px;
 }
 .td-footer-card {
   display: flex;
   flex-direction: column;
   gap: 28px;
-  padding: 40px 44px 30px;
+  padding: 28px 0 12px;
   color: var(--tdf-text);
 }
 .td-footer-top {
@@ -137,17 +90,23 @@
 /* The install page, with F-Droid and TestFlight, now that the header has no Download button. */
 .td-footer-more {
   display: inline-block;
-  margin-top: 10px;
+  margin-top: 4px;
+  padding: 6px 0;
   font-size: 13px;
-  color: var(--td-text-secondary);
+  color: var(--tdf-text);
   text-decoration: none;
 }
-.td-footer-more:hover,
+@media (hover: hover) {
+  .td-footer-more:hover {
+    color: var(--tdf-ink);
+    text-decoration: underline;
+  }
+}
 .td-footer-more:focus-visible {
-  color: var(--td-text);
+  color: var(--tdf-ink);
   text-decoration: underline;
 }
-.td-footer-col.td-footer-col--stores h4 {
+.td-footer-col.td-footer-col--stores h2 {
   padding-left: 0;
 }
 .td-footer-store {
@@ -176,9 +135,11 @@
 .td-footer-store svg {
   flex: none;
 }
-.td-footer-store:hover {
-  background-color: var(--tdf-pill-hover);
-  box-shadow: var(--tdf-pill-inset), var(--tdf-glass-lit);
+@media (hover: hover) {
+  .td-footer-store:hover {
+    background-color: var(--tdf-pill-hover);
+    box-shadow: var(--tdf-pill-inset), var(--tdf-glass-lit);
+  }
 }
 .td-footer-store:active {
   transform: scale(0.97);
@@ -189,9 +150,11 @@
   background: var(--tdf-cta);
   box-shadow: var(--tdf-cta-shadow);
 }
-.td-footer-store--dark:hover {
-  background: var(--tdf-cta);
-  box-shadow: var(--tdf-cta-hover);
+@media (hover: hover) {
+  .td-footer-store--dark:hover {
+    background: var(--tdf-cta);
+    box-shadow: var(--tdf-cta-hover);
+  }
 }
 /* A band of light sweeps across the dark button under the pointer, as on the component's CTA. */
 .td-footer-store-sheen {
@@ -206,12 +169,14 @@
   transform: rotate(20deg);
   pointer-events: none;
   transition:
-    left 0.8s cubic-bezier(0.25, 0.1, 0.25, 1),
+    translate 0.8s cubic-bezier(0.25, 0.1, 0.25, 1),
     opacity 0.8s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
-.td-footer-store--dark:hover .td-footer-store-sheen {
-  left: 100%;
-  opacity: 1;
+@media (hover: hover) {
+  .td-footer-store--dark:hover .td-footer-store-sheen {
+    translate: 280px 0;
+    opacity: 1;
+  }
 }
 
 /* ---------- Link columns ---------- */
@@ -219,6 +184,8 @@
   display: flex;
   align-items: flex-start;
   gap: 48px;
+  /* The links' own padding stands outside, so their text ends where the page's does. */
+  margin: 0 -12px;
 }
 .td-footer-col {
   display: flex;
@@ -226,7 +193,7 @@
   gap: 4px;
   min-width: 0;
 }
-.td-footer-col h4 {
+.td-footer-col h2 {
   margin: 0;
   padding: 6px 12px;
   color: var(--tdf-title);
@@ -262,15 +229,17 @@
     box-shadow 0.35s var(--tdf-spring),
     color 0.35s var(--tdf-spring);
 }
-.td-footer-col ul a:hover {
-  color: var(--tdf-ink);
-  background-color: var(--tdf-hover);
-  box-shadow: var(--tdf-glass-lit);
+@media (hover: hover) {
+  .td-footer-col ul a:hover {
+    color: var(--tdf-ink);
+    background-color: var(--tdf-hover);
+    box-shadow: var(--tdf-glass-lit);
+  }
 }
 .td-footer-col ul a:focus-visible,
 .td-footer-store:focus-visible,
 .td-footer-logo:focus-visible {
-  outline: 2px solid var(--td-blue);
+  outline: 2px solid var(--tdf-ink);
   outline-offset: 2px;
 }
 
@@ -287,7 +256,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 0 12px;
   font-size: 13px;
   line-height: 1.3;
 }
@@ -296,7 +264,7 @@
 @media (max-width: 1000px) {
   .td-footer-card {
     gap: 24px;
-    padding: 32px 30px 26px;
+    padding: 20px 0 12px;
   }
   .td-footer-top {
     flex-direction: column;
@@ -311,7 +279,7 @@
     flex-wrap: wrap;
   }
   .td-footer-cols {
-    width: 100%;
+    width: calc(100% + 24px);
     gap: 20px;
   }
   .td-footer-cols > .td-footer-col {
@@ -323,23 +291,24 @@
   }
 }
 
+/* .td-container is wider from here on. */
+@media (max-width: 768px) {
+  .td-footer-box {
+    width: calc(100% - 40px);
+  }
+}
+
 /* Phone: the 350 px layout. */
 @media (max-width: 600px) {
   .td-footer {
     padding: 16px 0 24px;
   }
-  .td-footer-box {
-    width: calc(100% - 32px);
-  }
   .td-footer-card {
     gap: 24px;
-    padding: 28px 8px 24px;
+    padding: 24px 0 16px;
   }
   .td-footer-top {
     gap: 28px;
-  }
-  .td-footer-brand {
-    padding: 0 12px;
   }
   .td-footer-cols {
     flex-direction: column;

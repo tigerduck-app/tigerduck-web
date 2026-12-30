@@ -1,50 +1,35 @@
 /* TigerDuck Design Tokens */
+
+/* Only the letters of the name: Jua-Regular.ttf of google/fonts through
+   pyftsubset --text=TigerDuck --layout-features='*' --flavor=woff2 */
+@font-face {
+  font-family: 'Jua';
+  src: url('../assets/jua-tigerduck.woff2') format('woff2');
+  font-display: swap;
+}
 :root {
   /* Brand Accents */
   --td-blue: #007aff;
+  /* Under white text: the system blue holds it at 4:1 only. */
+  --td-primary: #0071e3;
+  --td-primary-hover: #0064ca;
+  --td-on-primary: #ffffff;
+  --td-link: #0066cc;
   --td-purple: #af52de;
   --td-pink: #ff2d55;
   --td-red: #ff3b30;
   --td-orange: #ff9500;
   --td-yellow: #ffcc00;
+  /* The hero's phone: whether its light reaches over the page, and the light at its edge. */
+  --td-sun: block;
+  --td-phone-halo: 0 0 40px 10px rgba(255, 204, 0, 0.55);
+  /* The edge of a card, which only the dark needs. */
+  --td-edge: 0 0 transparent;
   --td-hint-strength: 1;
   --td-download-glow: rgba(255, 204, 0, 0.3);
   --td-green: #34c759;
   --td-cyan: #5ac8fa;
   --td-indigo: #5856d6;
-
-  /* Course Palette (Time Slider only) */
-  --td-course-01: #ff6b6b;
-  --td-course-02: #4ecdc4;
-  --td-course-03: #45b7d1;
-  --td-course-04: #f39c12;
-  --td-course-05: #dda0dd;
-  --td-course-06: #2ecc71;
-  --td-course-07: #e74c3c;
-  --td-course-08: #3498db;
-  --td-course-09: #f7dc6f;
-  --td-course-10: #9b59b6;
-  --td-course-11: #1abc9c;
-  --td-course-12: #e67e22;
-  --td-course-13: #85c1e9;
-  --td-course-14: #d35400;
-  --td-course-15: #27ae60;
-  --td-course-16: #c0392b;
-  --td-course-17: #8e44ad;
-  --td-course-18: #16a085;
-  --td-course-19: #f1c40f;
-  --td-course-20: #2980b9;
-
-  /* Spacing */
-  --td-space-xs: 4px;
-  --td-space-sm: 8px;
-  --td-space-md: 12px;
-  --td-space-lg: 16px;
-  --td-space-xl: 24px;
-  --td-space-2xl: 32px;
-  --td-space-3xl: 48px;
-  --td-space-4xl: 72px;
-  --td-space-5xl: 120px;
 
   /* Radius */
   --td-radius-sm: 8px;
@@ -56,78 +41,100 @@
   /* Typography */
   --td-font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --td-font-tc: 'Noto Sans TC', 'Inter', system-ui, sans-serif;
-  --td-font-mono: 'JetBrains Mono', ui-monospace, monospace;
-
-  /* Density default */
-  --td-section-py: 120px;
-  --td-card-pad: 32px;
+  --td-font-name: 'Jua', var(--td-font-sans);
 
   /* Surface — Light (default) */
   --td-bg: #ffffff;
   --td-bg-soft: #f2f2f7;
-  --td-bg-card: #ffffff;
-  --td-bg-tint: #f9f9fb;
   --td-border-soft: #e5e5ea;
   --td-border-hairline: rgba(60, 60, 67, 0.12);
+  --td-border-strong: rgba(60, 60, 67, 0.3);
+  --td-bg-card-raised: #ffffff;
   --td-text: #1c1c1e;
   --td-text-secondary: #5b5f68;
-  --td-text-tertiary: #8e8e93;
+  --td-text-tertiary: #6e6e73;
+  --td-segment: #ffffff;
+  /* The same while it fills up (the features of the home page). */
+  --td-segment-rest: #ffffff;
+  --td-on-segment: var(--td-text);
+  /* One of a few on the page itself, where the segment's white would not show. */
+  --td-chosen: var(--td-text);
+  --td-on-chosen: #ffffff;
+  /* Marks the place the reader is at. */
+  --td-mark: var(--td-text);
+  --td-segment-track: rgba(118, 118, 128, 0.14);
 
-  /* Shadows — restrained, iOS-style */
-  --td-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.03);
-  --td-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --td-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.08), 0 4px 12px rgba(0, 0, 0, 0.04);
+/* The small phones over the reasons. */
+  --td-wallpaper: linear-gradient(165deg, #8fa9bd, #b9c9d2 60%, #d5dcdc);
+  --td-banner: rgba(247, 249, 252, 0.94);
+
+  --td-nav-height: 61px;
 }
 
+/* Dark: ink blue in layers, never plain black, with the brand's yellow for light and for what is chosen. */
 [data-theme='dark'] {
-  --td-bg: #000000;
-  --td-bg-soft: #1c1c1e;
-  --td-bg-card: #1c1c1e;
-  --td-bg-tint: #141416;
-  --td-border-soft: #2c2c2e;
-  --td-border-hairline: rgba(235, 235, 245, 0.16);
-  --td-text: #ffffff;
-  --td-text-secondary: #aeaeb2;
-  --td-text-tertiary: #8e8e93;
-  --td-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --td-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
-  --td-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
-  --td-hint-strength: 0.6;
-  --td-download-glow: rgba(255, 204, 0, 0.16);
+  color-scheme: dark;
+  --td-wallpaper: linear-gradient(165deg, #22324a, #31465f 60%, #48617a);
+  --td-banner: rgba(38, 44, 58, 0.95);
+  --td-bg: #171b26;
+  --td-bg-soft: #1f2431;
+  --td-bg-card-raised: #2a3041;
+  --td-segment: #ffcc00;
+  --td-segment-rest: rgba(255, 204, 0, 0.22);
+  --td-on-segment: #1c1c1e;
+  --td-segment-track: rgba(200, 215, 255, 0.1);
+  --td-border-soft: #394156;
+  --td-border-hairline: rgba(215, 225, 255, 0.15);
+  --td-border-strong: rgba(215, 225, 255, 0.34);
+  --td-text: #f5f6fa;
+  --td-text-secondary: #c4cad8;
+  --td-text-tertiary: #a8b0c3;
+  --td-link: #ffd24a;
+  --td-chosen: #ffcc00;
+  --td-on-chosen: #1c1c1e;
+  --td-mark: #ffcc00;
+  --td-primary: #ffcc00;
+  --td-primary-hover: #ffda47;
+  --td-on-primary: #1c1c1e;
+  --td-hint-strength: 1;
+  --td-download-glow: transparent;
+  --td-sun: none;
+  --td-phone-halo: 0 0 30px 5px rgba(255, 204, 0, 0.6), 0 0 110px 14px rgba(255, 214, 92, 0.3);
+  --td-edge: inset 0 0 0 1px rgba(215, 225, 255, 0.1);
 }
 
 /* Auto theme follows system preference */
 @media (prefers-color-scheme: dark) {
   [data-theme='auto'] {
-    --td-bg: #000000;
-    --td-bg-soft: #1c1c1e;
-    --td-bg-card: #1c1c1e;
-    --td-bg-tint: #141416;
-    --td-border-soft: #2c2c2e;
-    --td-border-hairline: rgba(235, 235, 245, 0.16);
-    --td-text: #ffffff;
-    --td-text-secondary: #aeaeb2;
-    --td-text-tertiary: #8e8e93;
-    --td-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-    --td-shadow-md: 0 4px 16px rgba(0, 0, 0, 0.4);
-    --td-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
-    --td-hint-strength: 0.6;
-    --td-download-glow: rgba(255, 204, 0, 0.16);
+    color-scheme: dark;
+    --td-wallpaper: linear-gradient(165deg, #22324a, #31465f 60%, #48617a);
+    --td-banner: rgba(38, 44, 58, 0.95);
+    --td-bg: #171b26;
+    --td-bg-soft: #1f2431;
+    --td-bg-card-raised: #2a3041;
+    --td-segment: #ffcc00;
+    --td-segment-rest: rgba(255, 204, 0, 0.22);
+    --td-on-segment: #1c1c1e;
+    --td-segment-track: rgba(200, 215, 255, 0.1);
+    --td-border-soft: #394156;
+    --td-border-hairline: rgba(215, 225, 255, 0.15);
+    --td-border-strong: rgba(215, 225, 255, 0.34);
+    --td-text: #f5f6fa;
+    --td-text-secondary: #c4cad8;
+    --td-text-tertiary: #a8b0c3;
+    --td-link: #ffd24a;
+    --td-chosen: #ffcc00;
+    --td-on-chosen: #1c1c1e;
+    --td-mark: #ffcc00;
+    --td-primary: #ffcc00;
+    --td-primary-hover: #ffda47;
+    --td-on-primary: #1c1c1e;
+    --td-hint-strength: 1;
+    --td-download-glow: transparent;
+    --td-sun: none;
+    --td-phone-halo: 0 0 30px 5px rgba(255, 204, 0, 0.6), 0 0 110px 14px rgba(255, 214, 92, 0.3);
+    --td-edge: inset 0 0 0 1px rgba(215, 225, 255, 0.1);
   }
-}
-
-/* Density */
-[data-density='compact'] {
-  --td-section-py: 64px;
-  --td-card-pad: 20px;
-}
-[data-density='regular'] {
-  --td-section-py: 96px;
-  --td-card-pad: 28px;
-}
-[data-density='spacious'] {
-  --td-section-py: 120px;
-  --td-card-pad: 32px;
 }
 
 * {
@@ -145,11 +152,18 @@ body {
   text-rendering: optimizeLegibility;
   font-feature-settings: 'cv11', 'ss01', 'ss03';
 }
+/* The Chinese web font draws English quotes and apostrophes as wide as a Chinese character. */
+:root:lang(en):not([data-td-system-fonts]) {
+  --td-font-tc: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+}
+:root:lang(en):not([data-td-system-fonts]) body {
+  font-feature-settings: normal;
+}
 body {
   line-height: 1.6;
 }
 a {
-  color: var(--td-blue);
+  color: var(--td-link);
   text-decoration: none;
 }
 button {
@@ -159,6 +173,10 @@ button {
 img,
 svg {
   display: block;
+}
+:focus-visible {
+  outline: 2px solid var(--td-blue);
+  outline-offset: 2px;
 }
 ::selection {
   background: rgba(0, 122, 255, 0.18);

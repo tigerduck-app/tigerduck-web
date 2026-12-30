@@ -78,7 +78,7 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={cycle}
-      className="td-theme-toggle"
+      className="td-nav-button"
       aria-label={messages.switchTo(messages.labels[theme], messages.labels[next])}
       title={messages.current(messages.labels[theme])}
     >

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
+import { AppIcon } from '@/components/AppIcon';
+import { VERSIONS } from '@/components/Versions';
 import { useLocale } from '@/hooks/useLocale';
 import { detectPlatform, type Platform } from '@/lib/detectPlatform';
 import { tFor, type DownloadChannel } from '@/lib/messages';
@@ -31,11 +33,7 @@ export function DownloadPage() {
   const { locale } = useLocale();
   const all = tFor(locale);
   const messages = all.download;
-  const [platform, setPlatform] = useState<Platform>('desktop');
-
-  useEffect(() => {
-    setPlatform(detectPlatform());
-  }, []);
+  const [platform] = useState<Platform>(detectPlatform);
 
   useEffect(() => {
     document.title = messages.documentTitle;
@@ -59,9 +57,10 @@ export function DownloadPage() {
 
   return (
     <section className="td-download td-download-in" aria-labelledby="download-heading">
-      <img className="td-download-icon" src="/logo.png" width={112} height={112} alt="" style={step(0)} />
+      <AppIcon className="td-download-icon" width={112} height={112} style={step(0)} />
       <h1 id="download-heading" className="td-display" style={step(1)}>
-        {messages.title}
+        {messages.title.replace('TigerDuck', '')}
+        <span className="td-wordmark">TigerDuck</span>
       </h1>
       <p className="td-lede td-download-lede" style={step(2)}>
         {all.hero.tagline}
@@ -75,26 +74,32 @@ export function DownloadPage() {
               <a
                 ref={i === 0 ? firstStore : undefined}
                 href={`/download/${channel}`}
-                className={`td-btn td-btn--lg ${i === 0 ? 'td-btn--primary' : 'td-btn--ghost'}`}
+                className={`td-btn ${i === 0 ? 'td-btn--primary' : 'td-btn--ghost'}`}
                 {...link(channel, SUNSET)}
               >
                 {Icon ? <Icon /> : null}
                 <span>{messages.channels[channel].name}</span>
               </a>
-              <span className="td-download-note">{messages.channels[channel].note}</span>
+              <span className="td-download-note">
+                {messages.channels[channel].note}
+                <span>{VERSIONS[channel]}</span>
+              </span>
             </div>
           );
         })}
       </div>
 
       <nav className="td-download-others" aria-label={messages.others} style={step(4)}>
-        <h2 className="td-eyebrow">{messages.others}</h2>
+        <h2>{messages.others}</h2>
         <ul>
           {others.map((channel) => (
             <li key={channel}>
               <a href={`/download/${channel}`} {...link(channel, MONO)}>
                 <span className="td-download-other-name">{messages.channels[channel].name}</span>
-                <span className="td-download-note">{messages.channels[channel].note}</span>
+                <span className="td-download-note">
+                  {messages.channels[channel].note}
+                  <span>{VERSIONS[channel]}</span>
+                </span>
               </a>
             </li>
           ))}

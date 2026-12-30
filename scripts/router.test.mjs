@@ -99,9 +99,9 @@ async function load(t) {
       win.scrollY = y;
       win.dispatchEvent(new Event('scroll'));
     },
-    navigate(to) {
+    navigate(to, opts) {
       use();
-      router.navigate(to);
+      router.navigate(to, opts);
     },
     /** Back or forward: the entry changes, the scroll does not, and popstate fires. */
     go(delta) {
@@ -310,4 +310,63 @@ test('unreadable saved offsets are written over, not left to block every save', 
   d.scroll(700);
   d.hide();
   assert.equal(t.saved().get(t.keyOf(0)), 700);
+});
+
+test('a page that renames its entry in place keeps its offset, there and on the way back', async () => {
+  const t = tab('/privacy-policy');
+  const d = await load(t);
+  d.commit();
+  d.scroll(900);
+  d.navigate('/privacy-policy/android', { inPlace: true });
+  d.commit();
+  assert.equal(d.y, 900);
+  assert.equal(t.entries.length, 1);
+  assert.equal(t.entry.path, '/privacy-policy/android');
+  d.navigate('/tigersync');
+  d.commit();
+  assert.equal(d.y, 0);
+  d.go(-1);
+  d.commit();
+  assert.equal(d.y, 900);
+});
+
+test('a second click before the new page is shown keeps where the old one was left', async () => {
+  const d = await load(tab('/privacy-policy'));
+  d.commit();
+  d.scroll(900);
+  d.navigate('/delete-account');
+  d.navigate('/delete-account');
+  d.commit();
+  assert.equal(d.y, 0);
+  d.go(-1);
+  d.commit();
+  assert.equal(d.y, 900);
+});
+
+test('a view of the page that is about to go is not opened in the place of the next page', async () => {
+  const d = await load(tab('/privacy-policy'));
+  d.commit();
+  d.scroll(900);
+  d.navigate('/delete-account');
+  d.navigate('/privacy-policy/android', { inPlace: true });
+  d.commit();
+  assert.equal(d.win.location.pathname, '/delete-account');
+  d.go(-1);
+  d.commit();
+  assert.equal(d.y, 900);
+});
+
+test('a link to the page on screen goes back to its top, or to its #hash target', async () => {
+  const d = await load(tab('/', { elements: { contributors: 3200 } }));
+  d.commit();
+  d.scroll(900);
+  d.navigate('/');
+  assert.equal(d.y, 0);
+  d.navigate('/#contributors');
+  d.scroll(100);
+  d.navigate('/#contributors');
+  assert.equal(d.y, 3200);
+  d.scroll(500);
+  d.navigate('/#contributors', { inPlace: true });
+  assert.equal(d.y, 500, 'a view already on screen stays where the reader is');
 });

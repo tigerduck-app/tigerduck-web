@@ -228,10 +228,28 @@ if (typeof window !== 'undefined') {
   });
 }
 
-export function navigate(to: string, opts: { replace?: boolean } = {}): void {
+/**
+ * Goes to `to`. `inPlace` renames the entry on screen instead, its offset kept: for a page that
+ * shows another of its own views (the privacy policy of another platform) where the reader is.
+ */
+export function navigate(to: string, opts: { replace?: boolean; inPlace?: boolean } = {}): void {
   if (typeof window === 'undefined') return;
   const current = window.location.pathname + window.location.search + window.location.hash;
-  if (current === to) return;
+  // Both are about the page on screen: once the next one is on its way, the entry is no longer that page's.
+  if ((current === to || opts.inPlace) && ensureEntryKey() !== shownKey) return;
+  if (current === to) {
+    if (opts.inPlace) return;
+    // As a browser does for a link to where it is: back to the #hash target, or the top.
+    offsets.delete(shownKey);
+    place(shownKey, false);
+    return;
+  }
+  if (opts.inPlace) {
+    window.history.replaceState(window.history.state, '', to);
+    shownPath = getPath();
+    window.dispatchEvent(new Event(NAV_EVENT));
+    return;
+  }
   remember(shownKey, window.scrollY);
   const key = newKey();
   const state = { [ENTRY_KEY]: key };
@@ -245,7 +263,7 @@ export function navigate(to: string, opts: { replace?: boolean } = {}): void {
   window.dispatchEvent(new Event(NAV_EVENT));
 }
 
-export function subscribe(cb: () => void): () => void {
+export function subscribe(cb: (event: Event) => void): () => void {
   window.addEventListener('popstate', cb);
   window.addEventListener(NAV_EVENT, cb);
   return () => {

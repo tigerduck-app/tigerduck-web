@@ -70,6 +70,13 @@ function readColorParam(name: string): string | null {
   return HEX_COLOR.test(hex) ? hex.toLowerCase() : null;
 }
 
+/** Whether a surface of this colour (`#RGB` or `#RRGGBB`) is a dark one. */
+export function isDark(hex: string): boolean {
+  const digits = hex.length === 4 ? hex.replace(/[0-9a-f]/gi, '$&$&') : hex;
+  const [r, g, b] = [1, 3, 5].map((at) => parseInt(digits.slice(at, at + 2), 16));
+  return r * 0.299 + g * 0.587 + b * 0.114 < 128;
+}
+
 export interface EmbedSurface {
   bg: string | null;
   fg: string | null;

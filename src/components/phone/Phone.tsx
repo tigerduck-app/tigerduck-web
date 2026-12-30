@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import expandIcon from '@phosphor-icons/core/assets/bold/arrows-out-simple-bold.svg?raw';
 import closeIcon from '@phosphor-icons/core/assets/bold/x-bold.svg?raw';
 import { useLocale } from '@/hooks/useLocale';
+import { useMatches } from '@/hooks/useMatches';
 import { tFor } from '@/lib/messages';
 import { PhoneHint } from './PhoneHint';
 import { DEVICE, loadSimulator, pictureOf, type SimulatorElement } from './simulator';
@@ -11,18 +12,6 @@ import './phone.css';
 /** Below this width the 300px frame is over half the viewport, so most swipes would land on it. */
 const PREVIEW_QUERY = '(max-width: 600px)';
 const HISTORY_KEY = 'tdPhone';
-
-function useMatches(query: string): boolean {
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
-  useEffect(() => {
-    const media = window.matchMedia(query);
-    const update = () => setMatches(media.matches);
-    update();
-    media.addEventListener('change', update);
-    return () => media.removeEventListener('change', update);
-  }, [query]);
-  return matches;
-}
 
 /** The site's own light or dark choice, which the phone follows. */
 function useSiteIsDark(): boolean {
@@ -225,7 +214,7 @@ export function Phone({ screen = 'home', label, hint = false }: { screen?: strin
         tabIndex={full ? -1 : undefined}
       >
         <div ref={hostRef} className="td-phone-host" style={{ '--td-phone-scale': 0.78 } as CSSProperties}>
-          <span className={showHint ? 'td-phone-glow td-phone-glow--on' : 'td-phone-glow'} aria-hidden="true" />
+          {hint ? <span className={showHint ? 'td-phone-glow td-phone-glow--on' : 'td-phone-glow'} aria-hidden="true" /> : null}
           {/* Seen until the app stands over it, and by the sweep of a link (lib/linkSweep.ts), which cannot look into the app. */}
           <div className={showHint ? 'td-phone-device td-phone-device--hint' : 'td-phone-device'}>
             <span className="td-phone-glass" />
@@ -244,7 +233,7 @@ export function Phone({ screen = 'home', label, hint = false }: { screen?: strin
             loading={loading}
             label={label}
           />
-          {hint ? <PhoneHint hostRef={hostRef} preview={preview} active={showHint && (preview || ready)} /> : null}
+          {hint ? <PhoneHint hostRef={hostRef} preview={preview} active={showHint && (preview || (ready && screen === 'home'))} /> : null}
           {preview ? (
             <button
               ref={openRef}

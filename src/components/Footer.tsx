@@ -1,15 +1,16 @@
 import { useSyncExternalStore } from 'react';
+import { AppIcon } from '@/components/AppIcon';
 import { Link } from '@/components/Link';
 import { AppleIcon, GooglePlayIcon } from '@/components/PlatformCTA';
 import {
   APP_STORE_LINK,
   GOOGLE_PLAY_LINK,
-  DISCORD_URL,
+  DISCORD_LINK,
+  FEEDBACK_LINK,
   GDG_NTUST_URL,
   GITHUB_ANDROID_REPO,
   GITHUB_IOS_REPO,
   LICENSE_URL,
-  SUPPORT_FORM_URL,
   WIKI_URL,
 } from '@/lib/constants';
 import { onSweepLinkClick, prefetchLinkSweep, SUNSET, warmLinkSweep } from '@/lib/linkSweep';
@@ -28,17 +29,16 @@ import { getPath, subscribe } from '@/lib/router';
 import './footer.css';
 
 /**
- * The site footer: a card of liquid glass in a polished metal rim, after the Framer "Liquid Glass
- * Footer". The brand and the store links sit on the left, three columns of links on the right,
+ * The site footer, after the Framer "Liquid Glass Footer". The brand and the store links sit on the left, three columns of links on the right,
  * and the copyright under a hairline. Each link is a glass pill that lights up under the pointer.
  */
 export function Footer() {
   const { locale } = useLocale();
   const all = tFor(locale);
   const messages = all.footer;
-  // The home page ends with the store buttons right above, so the footer leaves them out there.
+  // The home page ends with the store buttons right above, and the download page is made of them.
   const path = useSyncExternalStore(subscribe, getPath, () => '/');
-  const onHome = path === '/';
+  const showStores = path !== '/' && path !== '/download';
 
   return (
     <footer className="td-footer">
@@ -46,14 +46,14 @@ export function Footer() {
         <div className="td-footer-card">
           <div className="td-footer-top">
             <div className="td-footer-brand">
-              <a className="td-footer-logo" href="/#top">
-                <img src="/logo.png" alt="" width={30} height={30} />
-                <span>TigerDuck</span>
-              </a>
+              <Link className="td-footer-logo" to="/">
+                <AppIcon width={30} height={30} />
+                <span className="td-wordmark">TigerDuck</span>
+              </Link>
               <p className="td-footer-tagline">{all.hero.tagline}</p>
-              {onHome ? null : (
+              {showStores ? (
                 <div className="td-footer-col td-footer-col--stores">
-                  <h4>{messages.download}</h4>
+                  <h2>{messages.download}</h2>
                   <div className="td-footer-stores">
                     <a className="td-footer-store td-footer-store--dark" href={APP_STORE_LINK} {...sweepLink}>
                       <span className="td-footer-store-sheen" aria-hidden="true" />
@@ -65,17 +65,15 @@ export function Footer() {
                       <span>{messages.links.androidApp}</span>
                     </a>
                   </div>
-                  {path === '/download' ? null : (
-                    <Link to="/download" className="td-footer-more">
-                      {all.download.others}
-                    </Link>
-                  )}
+                  <Link to="/download" className="td-footer-more">
+                    {all.download.others}
+                  </Link>
                 </div>
-              )}
+              ) : null}
             </div>
             <div className="td-footer-cols">
               <div className="td-footer-col">
-                <h4>{messages.openSource}</h4>
+                <h2>{messages.openSource}</h2>
                 <ul>
                   <li>
                     <a href={GITHUB_IOS_REPO}>{messages.links.iosRepo}</a>
@@ -92,30 +90,27 @@ export function Footer() {
                 </ul>
               </div>
               <div className="td-footer-col">
-                <h4>{messages.community}</h4>
+                <h2>{messages.community}</h2>
                 <ul>
                   <li>
-                    <a href={DISCORD_URL}>{messages.links.discord}</a>
+                    <Link to="/contributors">{messages.links.contributors}</Link>
+                  </li>
+                  <li>
+                    <a href={DISCORD_LINK}>{messages.links.discord}</a>
                   </li>
                   <li>
                     <a href={GDG_NTUST_URL}>{messages.links.gdg}</a>
                   </li>
-                  <li>
-                    <a href="/#tech">{messages.links.contributors}</a>
-                  </li>
                 </ul>
               </div>
               <div className="td-footer-col">
-                <h4>{messages.support}</h4>
+                <h2>{messages.support}</h2>
                 <ul>
-                  <li>
-                    <a href={SUPPORT_FORM_URL}>{messages.links.feedbackForm}</a>
-                  </li>
                   <li>
                     <a href={locale === 'en' ? `${WIKI_URL}/en/` : WIKI_URL}>{messages.links.help}</a>
                   </li>
                   <li>
-                    <Link to="/tigersync">{messages.links.tigersync}</Link>
+                    <a href={FEEDBACK_LINK}>{messages.links.feedbackForm}</a>
                   </li>
                   <li>
                     <Link to="/privacy-policy">{messages.links.privacy}</Link>
