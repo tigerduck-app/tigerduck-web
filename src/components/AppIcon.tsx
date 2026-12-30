@@ -9,17 +9,24 @@ let current: string | undefined;
 let asked: Promise<string> | undefined;
 
 async function askForDefault(): Promise<string> {
-  let name = 'TigerDuck';
-  let unknown = '';
+  let found = SMALL['../assets/app-icons/TigerDuck.webp'];
   try {
     const answer = await fetch(API, { signal: AbortSignal.timeout(3000) });
     const body = (await answer.json()) as { default?: unknown };
-    if (answer.ok && typeof body.default === 'string') name = body.default;
-    unknown = `${API}/default/rounded.png`;
+    if (answer.ok && typeof body.default === 'string') {
+      const small = SMALL[`../assets/app-icons/${body.default}.webp`];
+      if (small) found = small;
+      else {
+        const picture = new Image();
+        picture.src = `${API}/default/rounded.png`;
+        await picture.decode();
+        found = picture.src;
+      }
+    }
   } catch {
-    // Offline, or the server is: the icon the app has always had.
+    // Offline, or the server or its picture is: the icon the app has always had.
   }
-  current = SMALL[`../assets/app-icons/${name}.webp`] ?? unknown;
+  current = found;
   document.querySelector<HTMLLinkElement>('link[rel="icon"]')?.setAttribute('href', current);
   return current;
 }
