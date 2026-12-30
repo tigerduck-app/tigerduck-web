@@ -1,5 +1,5 @@
 import { useLayoutEffect } from 'react';
-import { getEmbedSurface } from '@/lib/embed';
+import { getEmbedSurface, isDark } from '@/lib/embed';
 
 /**
  * Paints the page with the host app's own surface colours (`?bg=` / `?fg=`),
@@ -38,7 +38,11 @@ export function useEmbedSurface(): void {
       applied.push(name);
     };
 
-    if (bg) set('--td-bg', bg);
+    if (bg) {
+      set('--td-bg', bg);
+      // The app may be dark while the system is not: light-dark() follows the colour it gave.
+      set('color-scheme', isDark(bg) ? 'dark' : 'light');
+    }
     if (fg) set('--td-text', fg);
     DERIVED.forEach(([name, value]) => set(name, value));
 
