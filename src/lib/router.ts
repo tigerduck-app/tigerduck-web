@@ -235,9 +235,10 @@ if (typeof window !== 'undefined') {
 export function navigate(to: string, opts: { replace?: boolean; inPlace?: boolean } = {}): void {
   if (typeof window === 'undefined') return;
   const current = window.location.pathname + window.location.search + window.location.hash;
+  // Both are about the page on screen: once the next one is on its way, the entry is no longer that page's.
+  if ((current === to || opts.inPlace) && ensureEntryKey() !== shownKey) return;
   if (current === to) {
-    // Asked for again before its page is shown: the one on screen still belongs to the entry before.
-    if (opts.inPlace || ensureEntryKey() !== shownKey) return;
+    if (opts.inPlace) return;
     // As a browser does for a link to where it is: back to the #hash target, or the top.
     offsets.delete(shownKey);
     place(shownKey, false);

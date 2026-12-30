@@ -343,6 +343,19 @@ test('a second click before the new page is shown keeps where the old one was le
   assert.equal(d.y, 900);
 });
 
+test('a view of the page that is about to go is not opened in the place of the next page', async () => {
+  const d = await load(tab('/privacy-policy'));
+  d.commit();
+  d.scroll(900);
+  d.navigate('/delete-account');
+  d.navigate('/privacy-policy/android', { inPlace: true });
+  d.commit();
+  assert.equal(d.win.location.pathname, '/delete-account');
+  d.go(-1);
+  d.commit();
+  assert.equal(d.y, 900);
+});
+
 test('a link to the page on screen goes back to its top, or to its #hash target', async () => {
   const d = await load(tab('/', { elements: { contributors: 3200 } }));
   d.commit();
