@@ -152,7 +152,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             { what: 'Student ID', detail: 'Signs you in to the school’s systems and identifies your account on the Server', value: 'Your device and the Server' },
             { what: 'School system password', detail: 'Signs you in to the school’s single sign-on (SSO) and Moodle', value: 'Your device only' },
             { what: 'Name', detail: `Obtained when the Server confirms your identity with Moodle; shown on your account${ios || play ? ' and in the pen pals feature' : ''}`, value: 'Your device and the Server' },
-            { what: 'Moodle user number', detail: 'Obtained when the Server confirms your identity with Moodle; used to show your Moodle picture in the pen pals feature', value: 'The Server' },
+            { what: 'Moodle user number', detail: `Obtained when the Server confirms your identity with Moodle${fdroid ? '' : '; used to show your Moodle picture in the pen pals feature'}`, value: 'The Server' },
             {
               what: 'Moodle token',
               detail: 'An access credential issued by Moodle, used to read your courses and homework',

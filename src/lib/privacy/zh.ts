@@ -152,7 +152,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             { what: '學號', detail: '登入校務系統，並作為您在伺服器上帳號的識別', value: '您的裝置與伺服器' },
             { what: '校務系統密碼', detail: '登入學校的單一登入系統（SSO）與 Moodle', value: '僅您的裝置' },
             { what: '姓名', detail: `伺服器向 Moodle 確認您的身分時取得，用於顯示帳號${ios || play ? '與筆友功能' : ''}`, value: '您的裝置與伺服器' },
-            { what: 'Moodle 使用者編號', detail: '伺服器向 Moodle 確認您的身分時取得，用於在筆友功能顯示您的 Moodle 頭像', value: '伺服器' },
+            { what: 'Moodle 使用者編號', detail: `伺服器向 Moodle 確認您的身分時取得${fdroid ? '' : '，用於在筆友功能顯示您的 Moodle 頭像'}`, value: '伺服器' },
             {
               what: 'Moodle Token',
               detail: 'Moodle 核發的存取憑證，用於讀取您的課程與作業',
