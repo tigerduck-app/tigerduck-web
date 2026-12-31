@@ -40,7 +40,7 @@ export function PrivacyPolicy({ path }: { path: string }) {
       documentTitle={t.documentTitle}
       title={t.title}
       lede={t.lede}
-      updated="2026-12-30"
+      updated="2027-01-01"
       updatedLabel={t.effective}
       appliesTo={t.products[platform]}
       sections={(locale === 'zh' ? zhPolicy : enPolicy)(platform)}

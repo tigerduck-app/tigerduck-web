@@ -137,7 +137,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
     CONTROLLER,
     notice({
       purpose: `Information and communication services (135) and information and database management (136): providing your class table, homework${push ? ', notifications' : ''}${sync ? ' and sync between devices' : ' and announcements'}, and maintaining and improving the Service`,
-      categories: `Identifying data (C001): student ID, name, device identifier${push ? ', push token' : ''} and IP address. School records (C051): courses${apple ? ', department' : ''} and homework. Other: Moodle token, device information, connection and sign-in records${sync ? ', sync records, crash diagnostics, synced settings and clubs, pen pal pairings' : ''}${push ? ', notification records and announcement rules' : ''}`,
+      categories: `Identifying data (C001): student ID, name, Moodle user number, device identifier${push ? ', push token' : ''} and IP address. School records (C051): courses${apple ? ', department' : ''} and homework. Other: Moodle token, device information, connection and sign-in records${sync ? ', sync records, crash diagnostics, synced settings and clubs, pen pal pairings' : ''}${push ? ', notification records and announcement rules' : ''}`,
       recipients: `The TigerDuck development team, [third-party services](#third-parties), and the people you choose to share with`,
       refusal: `You choose whether to provide your student ID, name and school data; none of it is sent unless you sign in${push ? `. The device identifier and push token are sent automatically after you finish first-time setup${ios ? ' or allow notifications' : ''}, your IP address with every connection, and crash diagnostics cannot be turned off separately` : sync ? '. Your IP address and crash diagnostics are sent automatically and cannot be turned off separately' : '. Your IP address is sent automatically with every connection'}. Without signing in to the school system, features such as the class table, homework and grades are not available${sync ? `; with “Sync course information” off, your devices do not sync${mac ? ' and pen pals receive no new data' : ''}` : ''}${ios ? ' and assignment due reminders, Live Activity and pen pals do not work' : play ? ' and pen pals do not work' : ''}${handheld ? '. The library, school mail and each device permission affect only their own features' : ''}`,
     }),
@@ -152,6 +152,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             { what: 'Student ID', detail: 'Signs you in to the school’s systems and identifies your account on the Server', value: 'Your device and the Server' },
             { what: 'School system password', detail: 'Signs you in to the school’s single sign-on (SSO) and Moodle', value: 'Your device only' },
             { what: 'Name', detail: `Obtained when the Server confirms your identity with Moodle; shown on your account${ios || play ? ' and in the pen pals feature' : ''}`, value: 'Your device and the Server' },
+            { what: 'Moodle user number', detail: `Obtained when the Server confirms your identity with Moodle${fdroid ? '' : '; used to show your Moodle picture in the pen pals feature'}`, value: 'The Server' },
             {
               what: 'Moodle token',
               detail: 'An access credential issued by Moodle, used to read your courses and homework',
@@ -194,7 +195,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             'the device identifier, platform, device model, operating system version, and app version and build number',
           ],
         },
-        { p: 'The Server confirms with Moodle that the token belongs to your student ID, and obtains your name. The Moodle token is stored encrypted.' },
+        { p: 'The Server confirms with Moodle that the token belongs to your student ID, and obtains your name and Moodle user number. The Moodle token is stored encrypted.' },
         ...on(
           sync,
           { h: 'Data synced by TigerSync' },
@@ -435,7 +436,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
         ...on(
           ios,
           {
-            p: 'The Server delivers notifications through Apple’s push service (APNs), so their content, such as course names, classrooms, homework titles, and the titles and summaries of announcements, passes through Apple. Notifications for school mail are created by your device and do not involve the Server.',
+            p: 'The Server delivers notifications through Apple’s push service (APNs), so their content, such as course names, classrooms, homework titles, the titles and summaries of announcements, and the names of pen pals, passes through Apple. Notifications for school mail are created by your device and do not involve the Server.',
           },
           {
             ul: [
@@ -495,7 +496,20 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
               : `Pen pals let you and a classmate see each other’s class table and other data. The feature is available from version 4.2.0${play ? ' and requires TigerSync’s “Sync course information” to be on' : ''}.`,
           },
           ...on(
-            !mac,
+            ios,
+            {
+              p: 'From version 4.3.0, each account has one lasting pen pal link and QR code. You can reset it at any time, and the old one stops working at once. **Anyone who opens your link while signed in sees your student ID, name and Moodle picture.** Once they send a request, you see theirs, and nothing is paired until you accept.',
+            },
+            {
+              p: 'You can also send a request by entering a student ID. The other person is not notified, and we do not tell you whether that student ID uses the Service; you are paired only when both of you have sent each other a request.',
+            },
+            { p: 'Your device loads Moodle pictures directly from Moodle, not through our Server.' },
+            {
+              p: 'Earlier versions use an invite code, valid for at most 10 minutes. While the code is valid and no one has asked to pair with it, anyone who has the invite link can see the student ID and name of the person inviting without signing in.',
+            }
+          ),
+          ...on(
+            play,
             {
               p: 'An invite code is valid for at most 10 minutes, and nothing is paired until you accept. **While the code is valid and no one has asked to pair with it, anyone who has the invite link can see your student ID and name without signing in.** A classmate who looks up the code or asks to pair with it also sees your student ID and name; before you accept, you see theirs.',
             }
@@ -503,14 +517,26 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
           { p: 'Once paired, each of you sees the other’s student ID and name. You decide separately for each pen pal whether to share the following:' },
           {
             ul: [
-              'class table (on by default): the course numbers for each term and the colors you set',
+              ...on(!ios, 'class table (on by default): the course numbers for each term and the colors you set'),
+              ...on(
+                ios,
+                'latest class table (on by default): the course numbers for the current term and later ones, and the colors you set',
+                'past class tables (off by default): the course numbers for earlier terms, and the colors you set. Pen pals you already shared your class table with before the update keep seeing them'
+              ),
               'clubs (off by default): the clubs you follow and their colors',
-              'homework (off by default, and only while the class table is shared): each assignment’s number, term, course number, title, plain-text description, due and cut-off times, and whether it is done. It does not include grades, grading status, your notes, Moodle links or extensions, nor homework you ignored or courses you withdrew from',
+              `homework (off by default, and only ${ios ? 'for terms whose class table you share' : 'while the class table is shared'}): each assignment’s number, term, course number, title, plain-text description, due and cut-off times, and whether it is done. It does not include grades, grading status, your notes, Moodle links or extensions, nor homework you ignored or courses you withdrew from`,
             ],
           },
           {
-            p: 'When all of either person’s devices have “Sync course information” off, the Server stops providing new data, but you both still see each other’s student ID and name. After a pairing ends, a class table that the other person’s device has already downloaded stays there until that device next updates its pen pal list, or until that person signs out. If you only stop sharing your class table, a copy already downloaded may remain.',
-          }
+            p: `When all of either person’s devices have “Sync course information” off, the Server stops providing new data, but you both still see each other’s student ID and name. After a pairing ends, a class table that the other person’s device has already downloaded stays there until that device next updates its pen pal list, or until that person signs out. ${
+              ios
+                ? 'If you only stop sharing a class table, the other person’s device removes its copy at its next update; a version earlier than 4.3.0 may keep it.'
+                : 'If you only stop sharing your class table, a copy already downloaded may remain.'
+            }`,
+          },
+          ...on(ios, {
+            p: 'You can block other users; we do not tell them. When you report someone, we keep the student IDs and names of both of you, the reason and any details you enter, for our maintainers to review. We do not tell the other person about your report. If we find misuse, we may stop that user from adding pen pals.',
+          })
         ),
       ],
     },
@@ -582,7 +608,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
           p: 'To operate the Service, provide support and debug problems, the maintainers of the project can access the data on the Server, including your account, devices, connection records and crash reports, and the data you sync. The admin portal requires authentication, and what is viewed and done in it is recorded. Maintainers can also query the database and logs directly; such queries are not part of that record.',
         },
         {
-          p: `To resolve a problem, maintainers can adjust the settings the Server uses for your device, rerun a sync, ${push ? 'resend or test a notification, ' : ''}end a sign-in session, remove a device, reset the Moodle sign-in, ${fdroid ? 'or delete synced data' : 'delete synced data, or end a pen pal pairing'}. Each action is recorded with its content, reason, operator and time.`,
+          p: `To resolve a problem, maintainers can adjust the settings the Server uses for your device, rerun a sync, ${push ? 'resend or test a notification, ' : ''}end a sign-in session, remove a device, reset the Moodle sign-in, ${fdroid ? 'or delete synced data' : ios ? 'delete synced data, end a pen pal pairing, handle reports, and stop or restore a user’s ability to add pen pals' : 'delete synced data, or end a pen pal pairing'}. Each action is recorded with its content, reason, operator and time.`,
         },
       ],
     },
@@ -603,7 +629,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
         {
           head: ['Data', 'Kept for'],
           rows: [
-            { what: 'Student ID, name and account status', value: 'Until you ask us to delete your account' },
+            { what: 'Student ID, name, Moodle user number and account status', value: 'Until you ask us to delete your account' },
             { what: 'Moodle token', value: `Until you sign out on every device; if all sign-ins expire, about one day after your devices have also gone 7 days without connecting${push ? ' or receiving a push' : ''}` },
             ...on(
               sync,
@@ -643,6 +669,14 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             ...on(
               !fdroid,
               { what: 'Pen pal pairings and sharing settings', value: 'Until either of you ends the pairing or deletes the account' },
+              ...on(
+                ios,
+                { what: 'Pen pal link', value: 'Until you reset it or delete your account; an old link for 30 days after the reset' },
+                { what: 'Pen pal requests', value: 'Up to 30 days when sent by link, up to 7 days when sent by student ID' },
+                { what: 'Blocked users', value: 'Until you unblock them or delete your account' }
+              ),
+              { what: 'Reports', value: '1 year, also after an account is deleted' },
+              { what: 'Records of a user being stopped from adding pen pals', value: '1 year after it is lifted or the account is deleted' },
               ...on(!mac, { what: 'Pen pal invite codes', value: '1 day after they expire; an unused code is deleted when you create a new one' })
             ),
             { what: 'Records of maintainers’ actions on your account', value: 'Until you ask us to delete your account' },
@@ -695,6 +729,11 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             'server logs, for 1 year',
             ...on(push, 'the device registration made without signing in, which is only unlinked from your account'),
             ...on(sync, 'crash reports not linked to an account, for 1 year from the crash'),
+            ...on(
+              !fdroid,
+              'reports that involve you, and records of you being stopped from adding pen pals, for 1 year',
+              'other users’ records of having blocked you, until they unblock you or delete their account'
+            ),
           ],
         },
       ],
@@ -754,7 +793,7 @@ const WEB: DocSection[] = [
   },
   notice({
     purpose: 'Information and communication services (135) and survey, statistics and research analysis (157): providing the Website and understanding how it is used',
-    categories: 'Identifying data (C001): IP address and the cookie identifiers of Google Analytics. When a pen pal invite link is opened: the invite code, and the student ID and name of the person inviting',
+    categories: 'Identifying data (C001): IP address and the cookie identifiers of Google Analytics. When a pen pal link is opened: the code in it, and for invite links of earlier versions the student ID and name of the person inviting',
     recipients: 'The TigerDuck development team and [third-party services](#third-parties)',
     refusal: 'You can block cookies and Google Analytics; the Website works the same without them',
   }),
@@ -822,9 +861,9 @@ const WEB: DocSection[] = [
       {
         p: 'A class table share link itself contains the student ID of the person sharing, the time of sharing, the terms and the course codes. When the link is opened, your browser decodes the content itself; the share page stores nothing and uses no analytics. The link is not encrypted, does not expire and cannot be revoked; anyone who has it can read its content.',
       },
-      { h: 'Pen pal invite links' },
+      { h: 'Pen pal links' },
       {
-        p: 'When a pen pal invite link is opened, the share page sends the invite code to our server api.tigerduck.app in order to show the student ID and name of the person inviting. The server records the IP address, time and URL of that request and keeps them for 1 year.',
+        p: 'When a pen pal link is opened, the share page sends the code in it to our server api.tigerduck.app. For the lasting links of version 4.3.0 and later, the page shows no one’s data; for invite links of earlier versions, it shows the student ID and name of the person inviting. The server records the IP address, time and URL of that request and keeps them for 1 year.',
       },
     ],
   },
@@ -873,7 +912,7 @@ const WEB: DocSection[] = [
     title: 'How long is your data kept?',
     blocks: [
       {
-        p: 'Except for pen pal invite links and requests for the app’s icon (see above), we keep no record of your visits to the Website on our own servers. The records of icon requests are kept for 1 year. Data held by Google Analytics and Cloudflare is kept according to the settings and policies of each service.',
+        p: 'Except for pen pal links and requests for the app’s icon (see above), we keep no record of your visits to the Website on our own servers. The records of icon requests are kept for 1 year. Data held by Google Analytics and Cloudflare is kept according to the settings and policies of each service.',
       },
     ],
   },
