@@ -376,8 +376,8 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
           head: ['權限', '用途'],
           rows: [
             { what: '通知', value: '作業到期提醒、公告、校園信箱與服務通知' },
-            { what: '相機', value: '掃描課表的 QR Code；影像在裝置上辨識，不會傳出' },
-            { what: '加入照片', value: '將課表圖片儲存到相簿；本應用程式無法讀取您的相簿' },
+            { what: '相機', value: '掃描課表與筆友的 QR Code；影像在裝置上辨識，不會傳出' },
+            { what: '加入照片', value: '將課表圖片與筆友 QR Code 儲存到相簿；本應用程式無法讀取您的相簿' },
           ],
         }),
         ...on(ios, {
