@@ -56,7 +56,7 @@ export const deleteAccount: Record<Locale, Doc> = {
           { p: '確認身分後，我們會刪除您的帳號，以及與帳號連結的下列資料：' },
           {
             ul: [
-              '學號、姓名與 Moodle Token',
+              '學號、姓名、Moodle 使用者編號與 Moodle Token',
               '所有裝置的紀錄、登入工作階段、連線紀錄與推播 Token',
               '同步的資料，包括課表、作業、社團與設定',
               '通知紀錄與公告訂閱條件',
@@ -79,6 +79,8 @@ export const deleteAccount: Record<Locale, Doc> = {
               { what: '伺服器日誌', value: '1 年' },
               { what: '未登入時的裝置登記', detail: '僅解除與帳號的連結', value: '目前沒有刪除期限' },
               { what: '沒有連結到帳號的閃退報告', value: '自閃退起 1 年' },
+              { what: '與您有關的檢舉，以及停止新增筆友的紀錄', value: '1 年' },
+              { what: '其他使用者封鎖您的紀錄', value: '至對方解除封鎖或刪除帳號為止' },
             ],
           },
           { p: '各項資料的完整說明，請見[隱私權政策](/privacy-policy)。' },
@@ -153,7 +155,7 @@ export const deleteAccount: Record<Locale, Doc> = {
           { p: 'Once we have verified your identity, we delete your account and the following data linked to it:' },
           {
             ul: [
-              'your student ID, name and Moodle token',
+              'your student ID, name, Moodle user number and Moodle token',
               'the records, sign-in sessions, connection records and push tokens of all your devices',
               'synced data, including your class table, homework, clubs and settings',
               'notification records and announcement subscription rules',
@@ -176,6 +178,8 @@ export const deleteAccount: Record<Locale, Doc> = {
               { what: 'Server logs', value: '1 year' },
               { what: 'Device registration without signing in', detail: 'Only unlinked from your account', value: 'Currently no deletion period' },
               { what: 'Crash reports not linked to an account', value: '1 year from the crash' },
+              { what: 'Reports that involve you, and records of you being stopped from adding pen pals', value: '1 year' },
+              { what: 'Other users’ records of having blocked you', value: 'Until they unblock you or delete their account' },
             ],
           },
           { p: 'For a full description of each kind of data, see the [privacy policy](/privacy-policy).' },
