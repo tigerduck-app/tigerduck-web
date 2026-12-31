@@ -195,7 +195,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             '裝置識別碼、平台、裝置型號、作業系統版本、App 版本與建置編號',
           ],
         },
-        { p: '伺服器會向 Moodle 確認該 Token 屬於您的學號，並取得您的姓名。Moodle Token 以加密方式存放。' },
+        { p: '伺服器會向 Moodle 確認該 Token 屬於您的學號，並取得您的姓名與 Moodle 使用者編號。Moodle Token 以加密方式存放。' },
         ...on(
           sync,
           { h: 'TigerSync 同步的資料' },
@@ -673,10 +673,10 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
                 ios,
                 { what: '筆友連結', value: '至您重設或刪除帳號為止；重設後的舊連結 30 天' },
                 { what: '筆友請求', value: '以連結送出者最長 30 天，以學號送出者最長 7 天' },
-                { what: '封鎖清單', value: '至您解除封鎖或刪除帳號為止' },
-                { what: '檢舉', value: '1 年，刪除帳號後仍保留至期滿' },
-                { what: '停止新增筆友的紀錄', value: '恢復或刪除帳號後 1 年' }
+                { what: '封鎖清單', value: '至您解除封鎖或刪除帳號為止' }
               ),
+              { what: '檢舉', value: '1 年，刪除帳號後仍保留至期滿' },
+              { what: '停止新增筆友的紀錄', value: '恢復或刪除帳號後 1 年' },
               ...on(!mac, { what: '筆友邀請代碼', value: '過期後 1 天；未使用的代碼於產生新代碼時刪除' })
             ),
             { what: '維護者對您帳號的操作紀錄', value: '至您要求刪除帳號為止' },
@@ -729,7 +729,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             '伺服器日誌，保存 1 年',
             ...on(push, '未登入時的裝置登記，僅解除與帳號的連結'),
             ...on(sync, '沒有連結到帳號的閃退報告，自閃退起保存 1 年'),
-            ...on(ios, '與您有關的檢舉，以及停止新增筆友的紀錄，保存 1 年', '其他使用者封鎖您的紀錄，至對方解除封鎖或刪除帳號為止'),
+            ...on(!fdroid, '與您有關的檢舉，以及停止新增筆友的紀錄，保存 1 年', '其他使用者封鎖您的紀錄，至對方解除封鎖或刪除帳號為止'),
           ],
         },
       ],

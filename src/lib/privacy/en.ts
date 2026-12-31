@@ -195,7 +195,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             'the device identifier, platform, device model, operating system version, and app version and build number',
           ],
         },
-        { p: 'The Server confirms with Moodle that the token belongs to your student ID, and obtains your name. The Moodle token is stored encrypted.' },
+        { p: 'The Server confirms with Moodle that the token belongs to your student ID, and obtains your name and Moodle user number. The Moodle token is stored encrypted.' },
         ...on(
           sync,
           { h: 'Data synced by TigerSync' },
@@ -673,10 +673,10 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
                 ios,
                 { what: 'Pen pal link', value: 'Until you reset it or delete your account; an old link for 30 days after the reset' },
                 { what: 'Pen pal requests', value: 'Up to 30 days when sent by link, up to 7 days when sent by student ID' },
-                { what: 'Blocked users', value: 'Until you unblock them or delete your account' },
-                { what: 'Reports', value: '1 year, also after an account is deleted' },
-                { what: 'Records of a user being stopped from adding pen pals', value: '1 year after it is lifted or the account is deleted' }
+                { what: 'Blocked users', value: 'Until you unblock them or delete your account' }
               ),
+              { what: 'Reports', value: '1 year, also after an account is deleted' },
+              { what: 'Records of a user being stopped from adding pen pals', value: '1 year after it is lifted or the account is deleted' },
               ...on(!mac, { what: 'Pen pal invite codes', value: '1 day after they expire; an unused code is deleted when you create a new one' })
             ),
             { what: 'Records of maintainers’ actions on your account', value: 'Until you ask us to delete your account' },
@@ -730,7 +730,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             ...on(push, 'the device registration made without signing in, which is only unlinked from your account'),
             ...on(sync, 'crash reports not linked to an account, for 1 year from the crash'),
             ...on(
-              ios,
+              !fdroid,
               'reports that involve you, and records of you being stopped from adding pen pals, for 1 year',
               'other users’ records of having blocked you, until they unblock you or delete their account'
             ),
