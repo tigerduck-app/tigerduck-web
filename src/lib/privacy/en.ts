@@ -377,7 +377,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
           rows: [
             { what: 'Notifications', value: 'Assignment due reminders, announcements, school mail and service notifications' },
             { what: 'Camera', value: 'Scans class table and pen pal QR codes; the picture is read on the device and never sent' },
-            { what: 'Add photos', value: 'Saves class table pictures and your pen pal QR code to Photos; the App cannot read your photos' },
+            { what: 'Add photos', value: 'Saves class table pictures and your pen pal QR code to Photos; the App cannot read your library' },
           ],
         }),
         ...on(ios, {
