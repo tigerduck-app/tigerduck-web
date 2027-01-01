@@ -6,11 +6,22 @@
  * It also owns the window's scroll position across pages: see "Scroll memory" below.
  */
 
-const NAV_EVENT = 'td:navigate';
+export const NAV_EVENT = 'td:navigate';
 
+/** The English pages have the same addresses after this one; all others are Chinese. */
+const ENGLISH = /^\/en(?=\/|$)/;
+
+export const isEnglish = (pathname: string) => ENGLISH.test(pathname);
+/** The address of a page in one of the languages: `/terms` and `/en/terms`, `/` and `/en/`. */
+export const addressIn = (locale: 'zh' | 'en', path: string) => (locale === 'en' ? `/en${path}` : path);
+
+/** A shared class table, whose address carries a student ID and courses (index.html and public/_headers know it too). */
+export const isShared = () => /^\/t\//i.test(getPath());
+
+/** The page on screen, the same in both languages. */
 export function getPath(): string {
   if (typeof window === 'undefined') return '/';
-  const raw = window.location.pathname || '/';
+  const raw = window.location.pathname.replace(ENGLISH, '') || '/';
   // Drop trailing slashes so '/tigersync/' and '/tigersync' are one route.
   // Native WebViews sometimes append one to the URL they load.
   if (raw.length <= 1) return raw;

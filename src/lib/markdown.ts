@@ -4,6 +4,7 @@
  */
 import type { Doc, DocBlock } from './doc.ts';
 import type { Locale } from './locale.ts';
+import { addressIn } from './router.ts';
 
 export const SITE = 'https://tigerduck.app';
 
@@ -16,8 +17,8 @@ const WORDS = {
 };
 
 /** With full addresses: `address` is the page a `#section` of the text is on. A name such as `_ga_*` is code, or it would be emphasis. */
-const written = (text: string, address: string) =>
-  text.replace(/(?<![\w/`])_\w+\*?/g, '`$&`').replace(/\]\(([/#][^)]*)\)/g, (_, to: string) => `](${to.startsWith('#') ? address : SITE}${to})`);
+const written = (text: string, address: string, locale: Locale) =>
+  text.replace(/(?<![\w/`])_\w+\*?/g, '`$&`').replace(/\]\(([/#][^)]*)\)/g, (_, to: string) => `](${to.startsWith('#') ? address + to : SITE + addressIn(locale, to)})`);
 
 function block(b: DocBlock, locale: Locale): string {
   const { colon, detail } = WORDS[locale];
@@ -38,7 +39,7 @@ function block(b: DocBlock, locale: Locale): string {
 /** What every page begins with: its title, what it is about, and where it is. */
 export function opening(title: string, about: string, path: string, locale: Locale, facts: string[] = []): string {
   const words = WORDS[locale];
-  const list = [`${words.page}${SITE}${path}`, ...facts, `${words.index}${SITE}/llms.txt`];
+  const list = [`${words.page}${SITE}${addressIn(locale, path)}`, ...facts, `${words.index}${SITE}/llms.txt`];
   return `# ${title}\n\n> ${about}\n\n${list.map((fact) => `- ${fact}`).join('\n')}\n`;
 }
 
@@ -51,7 +52,7 @@ export function docMarkdown(
   const words = WORDS[locale];
   const updated = (doc.updatedLabel ? doc.updatedLabel + words.colon : words.updated) + doc.updated;
   const sections = doc.sections.map((s) =>
-    [`## ${s.title} {#${s.id}}`, ...s.blocks.map((b) => written(block(b, locale), SITE + path))].join('\n\n'),
+    [`## ${s.title} {#${s.id}}`, ...s.blocks.map((b) => written(block(b, locale), SITE + addressIn(locale, path), locale))].join('\n\n'),
   );
   const facts = [...(doc.appliesTo ? [doc.appliesTo] : []), updated];
   return `${[opening(doc.title, doc.lede, path, locale, facts), ...sections].join('\n\n').replace(/\n{3,}/g, '\n\n')}\n`;

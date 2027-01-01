@@ -13,14 +13,9 @@
   ! Link
   Link: <https://tigerduck.app/>; rel="canonical"
 
-# The page has both languages at one address.
-/en/*.md
-  ! Link
-  Link: <https://tigerduck.app/:splat>; rel="canonical"
-
 /en/index.md
   ! Link
-  Link: <https://tigerduck.app/>; rel="canonical"
+  Link: <https://tigerduck.app/en/>; rel="canonical"
 
 /
   Link: </llms.txt>; rel="describedby"
@@ -30,4 +25,10 @@
   X-Robots-Tag: noindex
 
 /t/*
+  X-Robots-Tag: noindex
+
+/en/T/*
+  X-Robots-Tag: noindex
+
+/en/t/*
   X-Robots-Tag: noindex

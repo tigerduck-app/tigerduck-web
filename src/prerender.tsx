@@ -8,24 +8,28 @@ import versions from '@/data/versions.json';
 import { APP_STORE_URL, CONTACT_EMAIL, GITHUB_ORG_URL, GOOGLE_PLAY_URL, WIKI_URL } from '@/lib/constants';
 import { contributors } from '@/lib/contributors';
 import { deleteAccount } from '@/lib/deleteAccount';
-import type { Locale } from '@/lib/locale';
+import { buildIn, type Locale } from '@/lib/locale';
 import { docMarkdown, markdownPath, opening, SITE } from '@/lib/markdown';
 import { tFor, type DownloadChannel } from '@/lib/messages';
 import { enPolicy } from '@/lib/privacy/en';
 import { POLICY_PLATFORMS, POLICY_UPDATED, type PolicyPlatform } from '@/lib/privacy/platforms';
 import { zhPolicy } from '@/lib/privacy/zh';
+import { addressIn } from '@/lib/router';
 import { terms } from '@/lib/terms';
 import { tigerSync } from '@/lib/tigerSync';
 
 export interface StaticPage {
+  locale: Locale;
   /** Its file and address. */
   path: string;
+  /** The address of the same page in each language. */
+  languages: Record<Locale, string>;
   /** The address a search engine should list, when it is not this one. */
   canonical: string;
   title: string;
   description: string;
   html: string;
-  markdown: Record<Locale, string>;
+  markdown: string;
   /** Not in llms.txt and the sitemap: another name of a page that is. */
   alias: boolean;
 }
@@ -169,22 +173,24 @@ const PAGES: [path: string, text: (locale: Locale) => Text, canonical?: string][
   ['/contributors', people],
 ];
 
-export const pages: StaticPage[] = PAGES.map(([path, text, canonical]) => {
-  const { title, description, markdown } = text('zh');
-  return {
-    path,
-    canonical: canonical ?? path,
-    title,
-    description,
-    // Out of sight, a lazy picture is never fetched; React asks for the others ahead.
-    html: renderToStaticMarkup(<App path={path} />)
-      .replace(/<link rel="preload"[^>]*>/g, '')
-      .replace(/ loading="\w+"/g, '')
-      .replaceAll('<img ', '<img loading="lazy" '),
-    markdown: { zh: markdown, en: text('en').markdown },
-    alias: canonical !== undefined,
-  };
-});
+export const pages: StaticPage[] = (['zh', 'en'] as const).flatMap((locale) =>
+  PAGES.map(([path, text, canonical]) => {
+    buildIn(locale);
+    return {
+      ...text(locale),
+      locale,
+      path: addressIn(locale, path),
+      canonical: addressIn(locale, canonical ?? path),
+      languages: { zh: canonical ?? path, en: addressIn('en', canonical ?? path) },
+      // Out of sight, a lazy picture is never fetched; React asks for the others ahead.
+      html: renderToStaticMarkup(<App path={path} />)
+        .replace(/<link rel="preload"[^>]*>/g, '')
+        .replace(/ loading="\w+"/g, '')
+        .replaceAll('<img ', '<img loading="lazy" '),
+      alias: canonical !== undefined,
+    };
+  }),
+);
 
 /** The list of the pages for AI agents (https://llmstxt.org). */
 export const llms = `# TigerDuck

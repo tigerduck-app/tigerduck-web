@@ -1,6 +1,7 @@
 import type { AnchorHTMLAttributes, MouseEvent } from 'react';
 import { isEmbedded } from '@/lib/embed';
-import { getPath, navigate } from '@/lib/router';
+import { useLocale } from '@/hooks/useLocale';
+import { addressIn, getPath, navigate } from '@/lib/router';
 
 type Props = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & {
   to: string;
@@ -17,7 +18,8 @@ function inEmbed(to: string): string {
 }
 
 export function Link({ to: page, replace, inPlace, onClick, children, ...rest }: Props) {
-  const to = inEmbed(page);
+  const { locale } = useLocale();
+  const to = inEmbed(addressIn(locale, page));
   const handleClick = (e: MouseEvent<HTMLAnchorElement>) => {
     if (onClick) onClick(e);
     if (e.defaultPrevented) return;
@@ -25,7 +27,7 @@ export function Link({ to: page, replace, inPlace, onClick, children, ...rest }:
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (rest.target && rest.target !== '_self') return;
     // A place on this very page: the browser takes the focus along with the scroll.
-    if (to.includes('#') && to.split(/[?#]/)[0] === getPath()) return;
+    if (page.includes('#') && page.split(/[?#]/)[0] === getPath()) return;
     e.preventDefault();
     navigate(to, { replace, inPlace });
   };

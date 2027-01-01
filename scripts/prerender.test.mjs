@@ -7,7 +7,8 @@ import { tigerSync } from '../src/lib/tigerSync.ts';
 import { shellFor, sitemap } from './prerender.mjs';
 
 const shell = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
-const page = { path: '/terms', canonical: '/terms', title: 'A "title" & <b>', description: '$& says', html: '<h1>$1</h1>' };
+const languages = { zh: '/terms', en: '/en/terms' };
+const page = { path: '/terms', locale: 'zh', canonical: '/terms', languages, title: 'A "title" & <b>', description: '$& says', html: '<h1>$1</h1>' };
 
 test('a page has its own title, description, address and card, and its text in the root', () => {
   const html = shellFor(shell, page, {});
@@ -21,6 +22,16 @@ test('a page has its own title, description, address and card, and its text in t
   assert.equal(card[0].content, '## A "title" & <b>\n$& says');
   assert.equal(card[2].components[0].url, 'https://tigerduck.app/terms');
   assert.ok(!html.includes('application/ld+json'), 'only the home page names the site');
+});
+
+test('an English page says so, and both languages name each other', () => {
+  const html = shellFor(shell, { ...page, path: '/en/terms', locale: 'en', canonical: '/en/terms' }, {});
+  assert.match(html, /<html lang="en">/);
+  assert.match(html, /rel="canonical" href="https:\/\/tigerduck\.app\/en\/terms"/);
+  for (const text of [html, shellFor(shell, page, {})]) {
+    assert.match(text, /hreflang="zh-Hant" href="https:\/\/tigerduck\.app\/terms"/);
+    assert.match(text, /hreflang="en" href="https:\/\/tigerduck\.app\/en\/terms"/);
+  }
 });
 
 test('a shell that lost what a page replaces stops the build', () => {
@@ -45,7 +56,7 @@ test('a document keeps every section, table row and link in Markdown', () => {
     }
   }
   const cookies = { ...terms.en, sections: [{ id: 'a', title: 'A', blocks: [{ p: '_ga, _ga_* and [b](#c_d)' }] }] };
-  assert.ok(docMarkdown(cookies, '/x', 'en').endsWith('`_ga`, `_ga_*` and [b](https://tigerduck.app/x#c_d)\n'));
+  assert.ok(docMarkdown(cookies, '/x', 'en').endsWith('`_ga`, `_ga_*` and [b](https://tigerduck.app/en/x#c_d)\n'));
   assert.equal(markdownPath('/', 'en'), '/en/index.md');
   assert.equal(markdownPath('/terms', 'zh'), '/terms.md');
 });

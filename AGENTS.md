@@ -33,11 +33,14 @@ This is a **Vite + React + TypeScript** SPA, deployed to **Cloudflare Workers St
 
 - `scripts/prerender.mjs`, the last step of `npm run build`, writes for readers that run no scripts (most AI crawlers, a
   search engine's first look): `dist/<page>.html` with the page's own title, description, address, Discord card and its
-  Chinese text, which stays out of sight while scripts run; `dist/<page>.md` and `dist/en/<page>.md`; `llms.txt` and
+  text, which stays out of sight while scripts run; `dist/<page>.md`; both again in `dist/en/`; `llms.txt` and
   `sitemap.xml`. The pages are the list `PAGES` in `src/prerender.tsx`: a new route needs its line there, and its first
   render must work without a `window`
 - `public/_headers` names the page of each Markdown file as the one to index, and keeps shared class tables (`/T/...`),
   which carry a student ID, out of search engines. `/T/` addresses never go into the sitemap or `llms.txt`
+
+- The language is in the address: `/terms` is Chinese, `/en/terms` English (`src/lib/router.ts`, `locale.ts`). Code names a
+  page without `/en`; `Link` and `addressIn` add it. The browser's language decides nothing
 
 ## Conventions
 

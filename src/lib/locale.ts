@@ -1,16 +1,14 @@
 /**
- * Tiny i18n locale store.
- * Detection order: ?lang= override → localStorage → navigator.language(s) → 'zh'.
- * Subscribers re-render via a custom 'td:locale' event plus 'storage' for
- * cross-tab sync.
+ * The language of a page is in its address: `/en/terms` is English, `/terms` Chinese. Only `?lang=`, which the
+ * apps' web views add, outranks it.
  */
 
 import { getForcedLocaleTag } from '@/lib/embed';
+import { addressIn, getPath, isEnglish, isShared, NAV_EVENT, navigate } from '@/lib/router';
 
 export type Locale = 'zh' | 'en';
 
 const STORAGE_KEY = 'td-locale';
-const LOCALE_EVENT = 'td:locale';
 
 /**
  * Maps a BCP-47 tag onto a locale we actually ship ('zh-Hant', 'zh-TW', 'zh'
@@ -22,17 +20,6 @@ function fromTag(raw: string): Locale | null {
   if (tag.startsWith('zh')) return 'zh';
   if (tag.startsWith('en')) return 'en';
   return null;
-}
-
-function detectFromBrowser(): Locale {
-  // Not `navigator`, which Node has too: it would put the build machine's language into the pages.
-  if (typeof window === 'undefined') return 'zh';
-  const candidates = [...(navigator.languages ?? []), navigator.language].filter(Boolean);
-  for (const raw of candidates) {
-    const locale = fromTag(raw);
-    if (locale) return locale;
-  }
-  return 'zh';
 }
 
 function readStored(): Locale | null {
@@ -52,27 +39,51 @@ function readForced(): Locale | null {
   return tag ? fromTag(tag) : null;
 }
 
+/** The language the build is writing a page in (src/prerender.tsx). */
+let building: Locale = 'zh';
+export const buildIn = (locale: Locale) => {
+  building = locale;
+};
+
 export function getLocale(): Locale {
-  // A forced tag outranks the stored choice for as long as it is in the URL,
-  // and setLocale() never overwrites it — the toggle is hidden in embed mode.
-  return readForced() ?? readStored() ?? detectFromBrowser();
+  if (typeof window === 'undefined') return building;
+  // A shared class table has one address, in either language.
+  return readForced() ?? (isShared() ? (readStored() ?? 'zh') : isEnglish(window.location.pathname) ? 'en' : 'zh');
 }
 
+/** What the reader chose since this document was opened. */
+let chosen: Locale | null = null;
+
+/** Gives the entry on screen the address of its page in `locale`. */
+function rename(locale: Locale): void {
+  const query = new URLSearchParams(window.location.search);
+  query.delete('lang');
+  const search = query.size ? `?${query}` : '';
+  navigate(addressIn(locale, getPath()) + search + window.location.hash, { inPlace: true });
+}
+
+/** To the same page in the other language, where the reader is; the choice is kept for the next visit. */
 export function setLocale(locale: Locale): void {
-  if (typeof window === 'undefined') return;
+  chosen = locale;
   try {
     window.localStorage.setItem(STORAGE_KEY, locale);
   } catch {
     // ignore
   }
-  window.dispatchEvent(new Event(LOCALE_EVENT));
+  if (isShared()) window.dispatchEvent(new Event(NAV_EVENT));
+  else rename(locale);
 }
 
-export function subscribe(cb: () => void): () => void {
-  window.addEventListener(LOCALE_EVENT, cb);
-  window.addEventListener('storage', cb);
-  return () => {
-    window.removeEventListener(LOCALE_EVENT, cb);
-    window.removeEventListener('storage', cb);
+// Someone who chose English is taken to the English page of a Chinese address, and whoever changed the language stays
+// in it on the way back. A browser's own language decides nothing: a search engine's is English, and would never see
+// the Chinese pages.
+if (typeof window !== 'undefined') {
+  const follow = (locale: Locale | null) => {
+    if (!locale || readForced() || isShared() || getLocale() === locale) return;
+    const { search, hash } = window.location;
+    window.history.replaceState(window.history.state, '', addressIn(locale, getPath()) + search + hash);
   };
+  follow(readStored() === 'en' ? 'en' : null);
+  // Ahead of every subscriber, which are added later.
+  window.addEventListener('popstate', () => follow(chosen));
 }

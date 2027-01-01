@@ -6,7 +6,7 @@ import { ThemeToggle } from '@/components/ThemeToggle';
 import { LocaleToggle } from '@/components/LocaleToggle';
 import { useLocale } from '@/hooks/useLocale';
 import { tFor } from '@/lib/messages';
-import { getPath, navigate } from '@/lib/router';
+import { addressIn, getPath, navigate } from '@/lib/router';
 
 export function TopNav() {
   const { locale } = useLocale();
@@ -19,14 +19,14 @@ export function TopNav() {
       const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
     } else {
-      navigate('/');
+      navigate(addressIn(locale, '/'));
     }
   };
 
   return (
     <nav className="td-nav" aria-label={messages.ariaLabel}>
       <div className="td-nav-inner">
-        <a href="/" className="td-nav-brand" onClick={handleBrandClick}>
+        <a href={addressIn(locale, '/')} className="td-nav-brand" onClick={handleBrandClick}>
           <AppIcon className="td-nav-brand-icon" width={28} height={28} />
           <span className="td-wordmark">TigerDuck</span>
         </a>

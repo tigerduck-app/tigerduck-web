@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { getLocale, setLocale, subscribe, type Locale } from '@/lib/locale';
+import { getLocale, setLocale, type Locale } from '@/lib/locale';
+import { subscribe } from '@/lib/router';
 
 export function useLocale(): { locale: Locale; setLocale: (l: Locale) => void; toggle: () => void } {
   const [locale, setLocaleState] = useState<Locale>(() => getLocale());

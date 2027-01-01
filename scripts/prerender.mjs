@@ -1,6 +1,6 @@
 // Gives each page of the built site its own file, and writes what search engines and AI agents read:
 //   dist/<page>.html   the shell with the page's own title, description and address, and its text
-//   dist/<page>.md     the page as Markdown, and dist/en/<page>.md in English
+//   dist/<page>.md     the page as Markdown; both again in dist/en/ in English
 //   dist/llms.txt      the list of those, and dist/sitemap.xml
 // The text stands in #root, out of sight while scripts run, until React puts the page in its place.
 // Run by `npm run build`, after `vite build`.
@@ -14,17 +14,21 @@ const SITE = 'https://tigerduck.app';
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 /** JSON inside a <script>. */
 const json = (value) => JSON.stringify(value).replaceAll('<', '\\u003c');
-/** `/` has its files at `index`. */
-const fileOf = (path) => (path === '/' ? '/index' : path);
+/** `/` and `/en/` have their files at `index`. */
+const fileOf = (path) => (path.endsWith('/') ? `${path}index` : path);
 
 /** The built index.html as the file of one page. Throws when the shell no longer has what it replaces. */
-export function shellFor(shell, { path, canonical, title, description, html }, structuredData) {
+export function shellFor(shell, { path, locale, canonical, languages, title, description, html }, structuredData) {
   let out = shell;
   const put = (pattern, text) => {
     if (out.match(new RegExp(pattern, 'g'))?.length !== 1) throw new Error(`index.html: not one match of ${pattern}`);
     out = out.replace(pattern, () => text);
   };
   const address = SITE + canonical;
+  if (locale === 'en') {
+    put(/<html lang="zh-Hant">/, '<html lang="en">');
+    put(/<meta property="og:locale" content="zh_TW" \/>/, '<meta property="og:locale" content="en_US" />');
+  }
   put(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`);
   for (const name of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
     put(new RegExp(`<meta ${name} content="[^"]*" />`), `<meta ${name} content="${escape(description)}" />`);
@@ -37,6 +41,9 @@ export function shellFor(shell, { path, canonical, title, description, html }, s
     /<link rel="canonical" href="[^"]*" \/>/,
     [
       `<link rel="canonical" href="${address}" />`,
+      `<link rel="alternate" hreflang="zh-Hant" href="${SITE}${languages.zh}" />`,
+      `<link rel="alternate" hreflang="en" href="${SITE}${languages.en}" />`,
+      `<link rel="alternate" hreflang="x-default" href="${SITE}${languages.zh}" />`,
       `<link rel="alternate" type="text/markdown" href="${SITE}${fileOf(canonical)}.md" />`,
       `<link rel="describedby" type="text/plain" href="${SITE}/llms.txt" />`,
       ...(path === '/' ? [`<script type="application/ld+json">${json(structuredData)}</script>`] : []),
@@ -78,8 +85,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const page of pages) {
     write(`${fileOf(page.path)}.html`, shellFor(shell, page, structuredData));
     if (page.alias) continue;
-    write(`${fileOf(page.path)}.md`, page.markdown.zh);
-    write(`en${fileOf(page.path)}.md`, page.markdown.en);
+    write(`${fileOf(page.path)}.md`, page.markdown);
   }
   write('llms.txt', llms);
   write('sitemap.xml', sitemap(pages));
