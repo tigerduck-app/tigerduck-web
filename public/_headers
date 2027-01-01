@@ -5,6 +5,10 @@
   Content-Type: text/markdown; charset=utf-8
   Link: <https://tigerduck.app/:splat>; rel="canonical"
 
+# Cloudflare names no encoding for these, and a reader without one may take Chinese for Latin.
+/*.txt
+  Content-Type: text/plain; charset=utf-8
+
 /index.md
   ! Link
   Link: <https://tigerduck.app/>; rel="canonical"
