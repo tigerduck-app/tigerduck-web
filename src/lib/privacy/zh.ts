@@ -415,7 +415,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
       id: 'ai',
       title: '本服務是否使用人工智慧（AI）技術？',
       blocks: [
-        { p: android ? '是。在伺服器上，我們僅將 AI 用於下列用途：' : '是，僅在伺服器上用於下列用途：' },
+        { p: handheld ? '是。在伺服器上，我們僅將 AI 用於下列用途：' : '是，僅在伺服器上用於下列用途：' },
         {
           ul: [
             '為學校的公開公告產生標籤、標題與摘要',
@@ -433,6 +433,14 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             p: '自 4.3.0 版起，在 Android 16 以上的手機上，您可以向 Gemini 或手機允許的其他助理詢問您的課程。本應用程式會將您詢問的課程名稱、教室、日期與上課時間提供給該助理；要求開啟圖書館 QR Code 時，則在本應用程式中開啟。QR Code 本身、您的學號、成績與密碼都不會提供給助理。本應用程式僅在收到這類要求時提供。助理如何處理這些內容，包括傳送給其提供者（Gemini 為 Google），適用該提供者的隱私權政策。',
           },
           { p: '如欲停止，請在該助理的設定中關閉 TigerDuck，或在本應用程式中登出學校系統。' }
+        ),
+        ...on(
+          ios,
+          { h: 'Siri 與捷徑' },
+          {
+            p: '自 4.3.0 版起，您可以透過 Siri 或「捷徑」App 詢問您的課程，裝置鎖定時也可以。本應用程式會將您詢問的課程名稱、教室與上課時間提供給系統；要求開啟虛擬通行證時，則在本應用程式中開啟。通行證本身、您的學號、作業、成績與密碼都不會提供。本應用程式僅在收到這類要求時提供。Siri 如何處理這些內容，適用 Apple 的隱私權政策。',
+          },
+          { p: '如欲停止，請在本應用程式中登出學校系統。' }
         ),
         { p: '我們不使用 AI 分析您的個人特徵，也不會僅以自動化方式作出影響您權益的決定。' },
       ],
@@ -588,7 +596,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             },
             ...on(apple, {
               what: 'Apple',
-              detail: `${ios ? '推播通知的傳送、' : ''}App 版本查詢、網路連線檢查與閃退診斷`,
+              detail: `${ios ? '推播通知的傳送、' : ''}App 版本查詢、網路連線檢查與閃退診斷${ios ? '，以及您[詢問 Siri](#ai) 時的課程' : ''}`,
               value: '[Apple](https://www.apple.com/legal/privacy/)',
             }),
             ...on(play, {

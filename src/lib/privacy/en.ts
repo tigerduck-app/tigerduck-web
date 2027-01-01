@@ -415,7 +415,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
       id: 'ai',
       title: 'Does the Service use artificial intelligence (AI)?',
       blocks: [
-        { p: android ? 'Yes. On the Server, we use AI for the following purposes only:' : 'Yes, on the Server only, for the following purposes:' },
+        { p: handheld ? 'Yes. On the Server, we use AI for the following purposes only:' : 'Yes, on the Server only, for the following purposes:' },
         {
           ul: [
             'generating tags, titles and summaries for the school’s public announcements',
@@ -433,6 +433,14 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             p: 'From version 4.3.0, on Android 16 and later, you can ask Gemini, or another assistant that your phone allows, about your classes. The App then hands that assistant the course name, room, date and times of the classes you asked about, and a request to open your library QR code opens it in the App; the code itself, your student ID, grades and passwords are never handed over. The App gives this only in answer to such a request. What the assistant does with the answer, including sending it to its provider (Google for Gemini), is subject to that provider’s privacy policy.',
           },
           { p: 'To stop this, turn TigerDuck off in the assistant’s settings, or sign out of the school system in the App.' }
+        ),
+        ...on(
+          ios,
+          { h: 'Siri and Shortcuts' },
+          {
+            p: 'From version 4.3.0, you can ask about your classes through Siri or the Shortcuts app, also while the device is locked. The App gives the system the name, room and time of the classes you ask about; a request to open the virtual pass opens it in the App. The pass itself, your student ID, homework, grades and passwords are never given. The App does this only when such a request arrives. How Siri handles the content is covered by Apple’s privacy policy.',
+          },
+          { p: 'To stop this, sign out of the school system in the App.' }
         ),
         { p: 'We do not use AI to analyze your personal characteristics, and we make no decision affecting your rights or interests by automated means alone.' },
       ],
@@ -588,7 +596,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             },
             ...on(apple, {
               what: 'Apple',
-              detail: `${ios ? 'Delivery of push notifications, app' : 'App'} version lookup, network connection check and crash diagnostics`,
+              detail: `${ios ? 'Delivery of push notifications, app' : 'App'} version lookup, network connection check${ios ? ', crash diagnostics, and the classes you [ask Siri](#ai) about' : ' and crash diagnostics'}`,
               value: '[Apple](https://www.apple.com/legal/privacy/)',
             }),
             ...on(play, {
