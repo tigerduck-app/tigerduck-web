@@ -17,8 +17,8 @@ import { EXTERNAL_REDIRECTS } from '@/lib/constants';
 import { tFor } from '@/lib/messages';
 import { trackPageView } from '@/lib/analytics';
 
-export default function App() {
-  const path = useRoute();
+export default function App({ path: start }: { path?: string }) {
+  const path = useRoute(start);
   const { locale } = useLocale();
   const embedded = useEmbed();
   // Keeps `data-theme` applied even in embed mode, where the nav — and with it

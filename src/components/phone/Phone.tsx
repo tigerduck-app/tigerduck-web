@@ -16,6 +16,7 @@ const HISTORY_KEY = 'tdPhone';
 /** The site's own light or dark choice, which the phone follows. */
 function useSiteIsDark(): boolean {
   const read = () => {
+    if (typeof window === 'undefined') return false;
     const theme = document.documentElement.getAttribute('data-theme');
     return theme === 'dark' || (theme !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
   };

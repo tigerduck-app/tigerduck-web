@@ -1,0 +1,33 @@
+# The Markdown of a page (scripts/prerender.mjs) names the page itself as the address to index.
+# Cloudflare applies the rules in the byte order of their paths, whatever their order here.
+
+/*.md
+  Content-Type: text/markdown; charset=utf-8
+  Link: <https://tigerduck.app/:splat>; rel="canonical"
+
+# Cloudflare names no encoding for these, and a reader without one may take Chinese for Latin.
+/*.txt
+  Content-Type: text/plain; charset=utf-8
+
+/index.md
+  ! Link
+  Link: <https://tigerduck.app/>; rel="canonical"
+
+# The page has both languages at one address.
+/en/*.md
+  ! Link
+  Link: <https://tigerduck.app/:splat>; rel="canonical"
+
+/en/index.md
+  ! Link
+  Link: <https://tigerduck.app/>; rel="canonical"
+
+/
+  Link: </llms.txt>; rel="describedby"
+
+# A shared class table carries a student ID and courses in its address.
+/T/*
+  X-Robots-Tag: noindex
+
+/t/*
+  X-Robots-Tag: noindex

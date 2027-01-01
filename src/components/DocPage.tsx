@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { CopyPage } from '@/components/CopyPage';
 import { Link } from '@/components/Link';
 import { useLocale } from '@/hooks/useLocale';
 import type { Doc, DocBlock } from '@/lib/doc';
@@ -153,7 +154,8 @@ function Here({ title, count, children }: { title: string; count: string; childr
 }
 
 type Props = Doc & {
-  updated: string;
+  /** Its address, for its Markdown. */
+  path: string;
   updatedLabel?: string;
   appliesTo?: string;
   /** Stays under the site's bar while the page scrolls. */
@@ -168,7 +170,7 @@ type Props = Doc & {
  * it there, under the title of the section being read.
  * Nothing in it waits for the scroll.
  */
-export function DocPage({ documentTitle, title, lede, sections, updated, updatedLabel, appliesTo, bar, changing }: Props) {
+export function DocPage({ path, documentTitle, title, lede, sections, updated, updatedLabel, appliesTo, bar, changing }: Props) {
   const { locale } = useLocale();
   const t = tFor(locale).doc;
   useEffect(() => {
@@ -218,6 +220,7 @@ export function DocPage({ documentTitle, title, lede, sections, updated, updated
           <span>
             {updatedLabel ?? t.updated} <time dateTime={updated}>{updated}</time>
           </span>
+          <CopyPage key={locale + path} path={path} />
         </p>
         <div className={changing ? 'td-doc-body td-doc-body--changing' : 'td-doc-body'}>
           {sections.map((s) => (

@@ -112,6 +112,10 @@ interface PrivacyMessages {
 /** What every document page says around its text. */
 interface DocMessages {
   updated: string;
+  copy: string;
+  copied: string;
+  copyTitle: string;
+  markdown: string;
   contents: string;
 }
 
@@ -357,6 +361,10 @@ const zh: Messages = {
   },
   doc: {
     updated: '最後更新',
+    copy: '複製頁面',
+    copied: '已複製',
+    copyTitle: '複製這一頁的 Markdown',
+    markdown: '以 Markdown 檢視',
     contents: '目錄',
   },
   download: {
@@ -588,6 +596,10 @@ const en: Messages = {
   },
   doc: {
     updated: 'Last updated',
+    copy: 'Copy page',
+    copied: 'Copied',
+    copyTitle: 'Copy this page as Markdown',
+    markdown: 'View as Markdown',
     contents: 'Contents',
   },
   download: {

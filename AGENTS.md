@@ -31,6 +31,14 @@ This is a **Vite + React + TypeScript** SPA, deployed to **Cloudflare Workers St
 - The privacy policies are `src/lib/privacy/`, one text per language with what differs per platform; the contact
   address is `CONTACT_EMAIL` in `src/lib/constants.ts`
 
+- `scripts/prerender.mjs`, the last step of `npm run build`, writes for readers that run no scripts (most AI crawlers, a
+  search engine's first look): `dist/<page>.html` with the page's own title, description, address, Discord card and its
+  Chinese text, which stays out of sight while scripts run; `dist/<page>.md` and `dist/en/<page>.md`; `llms.txt` and
+  `sitemap.xml`. The pages are the list `PAGES` in `src/prerender.tsx`: a new route needs its line there, and its first
+  render must work without a `window`
+- `public/_headers` names the page of each Markdown file as the one to index, and keeps shared class tables (`/T/...`),
+  which carry a student ID, out of search engines. `/T/` addresses never go into the sitemap or `llms.txt`
+
 ## Conventions
 
 - Path alias: `@/*` → `src/*`
@@ -44,7 +52,7 @@ This is a **Vite + React + TypeScript** SPA, deployed to **Cloudflare Workers St
 
 - next.js, opennext, next-intl, react-three-fiber, playwright
 - Tailwind: the kit's components carry its classes, but only the kit's sweep is used, which needs none
-- All server-side rendering — this is a static SPA
+- Server-side rendering — this is a static SPA; the build only adds the text of each page to its HTML
 
 ## Things to keep working
 

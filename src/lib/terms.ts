@@ -10,6 +10,7 @@ export const terms: Record<Locale, Doc> = {
     documentTitle: '服務條款 — TigerDuck',
     title: '服務條款',
     lede: '使用 TigerDuck 前，請先閱讀本條款。',
+    updated: '2027-01-01',
     sections: [
       {
         id: 'scope',
@@ -104,6 +105,7 @@ export const terms: Record<Locale, Doc> = {
     documentTitle: 'Terms of Service — TigerDuck',
     title: 'Terms of Service',
     lede: 'Please read these terms before you use TigerDuck.',
+    updated: '2027-01-01',
     sections: [
       {
         id: 'scope',

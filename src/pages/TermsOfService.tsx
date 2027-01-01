@@ -4,5 +4,5 @@ import { terms } from '@/lib/terms';
 
 export function TermsOfService() {
   const { locale } = useLocale();
-  return <DocPage {...terms[locale]} updated="2027-01-01" />;
+  return <DocPage path="/terms" {...terms[locale]} />;
 }

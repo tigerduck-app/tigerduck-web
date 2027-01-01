@@ -7,8 +7,9 @@ export function pageOf(path: string): string {
   return path.startsWith('/privacy-policy/') ? '/privacy-policy' : path;
 }
 
-export function useRoute(): string {
-  const [path, setPath] = useState<string>(() => getPath());
+/** `start` is the page to begin with where there is no address to read, in the build (src/prerender.tsx). */
+export function useRoute(start?: string): string {
+  const [path, setPath] = useState<string>(() => start ?? getPath());
 
   useEffect(() => {
     let shown = getPath();

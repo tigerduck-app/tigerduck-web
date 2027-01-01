@@ -2,7 +2,7 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 
-export default defineConfig({
+export default defineConfig(({ isSsrBuild }) => ({
   plugins: [react()],
   resolve: {
     alias: {
@@ -15,10 +15,9 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       output: {
-        manualChunks: {
-          react: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime'],
-        },
+        // The build of src/prerender.tsx takes React from node_modules.
+        manualChunks: isSsrBuild ? undefined : { react: ['react', 'react-dom', 'react-dom/client', 'react/jsx-runtime'] },
       },
     },
   },
-});
+}));

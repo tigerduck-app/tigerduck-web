@@ -4,5 +4,5 @@ import { deleteAccount } from '@/lib/deleteAccount';
 
 export function DeleteAccount() {
   const { locale } = useLocale();
-  return <DocPage {...deleteAccount[locale]} updated="2027-01-01" />;
+  return <DocPage path="/delete-account" {...deleteAccount[locale]} />;
 }

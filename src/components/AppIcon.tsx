@@ -33,7 +33,8 @@ async function askForDefault(): Promise<string> {
 
 /** The icon the app has now. Its place is kept until the API has said which one that is. */
 export function AppIcon(props: ComponentProps<'img'>) {
-  const [src, setSrc] = useState(current);
+  // In the build (src/prerender.tsx) there is nobody to ask.
+  const [src, setSrc] = useState(typeof window === 'undefined' ? SMALL['../assets/app-icons/TigerDuck.webp'] : current);
   useEffect(() => {
     if (src) return;
     let gone = false;

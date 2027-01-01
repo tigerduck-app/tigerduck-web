@@ -9,6 +9,7 @@ export const tigerSync: Record<Locale, Doc> = {
     documentTitle: 'TigerSync — TigerDuck',
     title: 'TigerSync',
     lede: 'TigerSync 是 TigerDuck 的伺服器。它讓您的裝置共用同一份課表與作業，並在 App 未開啟時送出通知。',
+    updated: '2026-12-30',
     sections: [
       {
         id: 'what',
@@ -94,6 +95,7 @@ export const tigerSync: Record<Locale, Doc> = {
     documentTitle: 'TigerSync — TigerDuck',
     title: 'TigerSync',
     lede: 'TigerSync is TigerDuck’s server. It lets your devices share one class table and homework list, and sends notifications while the app is closed.',
+    updated: '2026-12-30',
     sections: [
       {
         id: 'what',

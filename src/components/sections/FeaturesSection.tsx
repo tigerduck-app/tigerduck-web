@@ -33,7 +33,9 @@ export function FeaturesSection() {
 
   // They take turns until the visitor uses the phone or stops them; the chosen name fills up on the
   // way to the next (site.css), and its animation is the only clock.
-  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const [playing, setPlaying] = useState(
+    () => typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
   const [inView, setInView] = useState(false);
   const phoneRef = useRef<HTMLDivElement>(null);
   useEffect(() => {

@@ -25,7 +25,8 @@ function fromTag(raw: string): Locale | null {
 }
 
 function detectFromBrowser(): Locale {
-  if (typeof navigator === 'undefined') return 'zh';
+  // Not `navigator`, which Node has too: it would put the build machine's language into the pages.
+  if (typeof window === 'undefined') return 'zh';
   const candidates = [...(navigator.languages ?? []), navigator.language].filter(Boolean);
   for (const raw of candidates) {
     const locale = fromTag(raw);

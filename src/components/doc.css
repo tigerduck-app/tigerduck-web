@@ -29,6 +29,65 @@
   color: var(--td-text-tertiary);
   font-variant-numeric: tabular-nums;
 }
+/* The page as Markdown: to copy for an AI, or to open. */
+.td-doc-copy {
+  display: flex;
+  position: relative;
+  gap: 4px;
+  margin: -6px -8px -6px auto;
+}
+.td-doc-copy > :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .td-doc-copy > :is(a, button):hover {
+    color: var(--td-text);
+  }
+}
+.td-doc-copy svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+@media (max-width: 640px) {
+  .td-doc-copy {
+    gap: 0;
+    margin: -12px -15px -12px auto;
+  }
+  .td-doc-copy > :is(a, button) {
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .td-doc-copy > button > span:last-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* Only heard. */
+.td-doc-copy > [role='status'] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .td-doc-bar {
   position: sticky;
   top: var(--td-nav-height);
