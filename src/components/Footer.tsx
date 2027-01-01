@@ -116,6 +116,9 @@ export function Footer() {
                     <Link to="/privacy-policy">{messages.links.privacy}</Link>
                   </li>
                   <li>
+                    <Link to="/terms">{messages.links.terms}</Link>
+                  </li>
+                  <li>
                     <Link to="/delete-account">{messages.links.deleteAccount}</Link>
                   </li>
                 </ul>

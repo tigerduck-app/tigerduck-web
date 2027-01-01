@@ -4,6 +4,7 @@ import { Footer } from '@/components/Footer';
 import { HomePage } from '@/pages/HomePage';
 import { PrivacyPolicy } from '@/pages/PrivacyPolicy';
 import { DeleteAccount } from '@/pages/DeleteAccount';
+import { TermsOfService } from '@/pages/TermsOfService';
 import { TigerSync } from '@/pages/TigerSync';
 import { DownloadPage } from '@/pages/DownloadPage';
 import { ContributorsPage } from '@/pages/ContributorsPage';
@@ -45,6 +46,7 @@ export default function App() {
     if (pageKey === '/privacy-policy') return <PrivacyPolicy path={path} />;
     if (path === '/contributors') return <ContributorsPage />;
     if (path === '/delete-account') return <DeleteAccount />;
+    if (path === '/terms') return <TermsOfService />;
     // Older app versions link the TigerSync page by its former address.
     if (path === '/tigersync' || path === '/learn-more-about-backend') return <TigerSync />;
     if (path === '/download' || path.startsWith('/download/')) return <DownloadPage />;

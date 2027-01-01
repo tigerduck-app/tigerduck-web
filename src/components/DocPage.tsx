@@ -56,7 +56,7 @@ function Block({ block }: { block: DocBlock }) {
             <tr key={row.what}>
               <th scope="row">
                 {row.what}
-                {row.detail ? <span>{row.detail}</span> : null}
+                {row.detail ? <span>{rich(row.detail)}</span> : null}
               </th>
               <td>{rich(row.value)}</td>
             </tr>
