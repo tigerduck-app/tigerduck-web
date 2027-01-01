@@ -55,14 +55,14 @@ export const terms: Record<Locale, Doc> = {
         title: '內容的正確性',
         blocks: [
           { p: '課表、作業、成績、公告與停課等資訊取自學校的系統，可能延遲、缺漏或有誤；公告的摘要與課程異動由電腦自動產生，也可能出錯。**重要事項，例如考試時間、作業期限與成績，請以學校的公告與系統為準。**' },
-          { p: '提醒與通知可能因網路、手機設定或系統限制而延遲或未送達，請勿將其作為唯一的依據。' },
+          { p: '提醒與通知可能因網路、裝置設定或系統限制而延遲或未送達，請勿將其作為唯一的依據。' },
         ],
       },
       {
         id: 'third-parties',
         title: '第三方服務',
         blocks: [
-          { p: '本服務會連線到學校的系統，也可能搭配第三方的服務使用，例如 App Store、Google Play，以及您手機上的 Siri 或 Gemini 等助理。這些服務適用各自的條款，其運作與內容由各該提供者負責。助理的回答由助理產生，可能與 TigerDuck 顯示的內容不同。' },
+          { p: '本服務會連線到學校的系統，也可能搭配第三方的服務使用，例如 App Store、Google Play，以及您裝置上的 Siri 或 Gemini 等助理。這些服務適用各自的條款，其運作與內容由各該提供者負責。助理的回答由助理產生，可能與 TigerDuck 顯示的內容不同。' },
         ],
       },
       {
@@ -149,14 +149,14 @@ export const terms: Record<Locale, Doc> = {
         title: 'Accuracy of the content',
         blocks: [
           { p: 'Class tables, homework, grades, announcements and canceled classes come from the university’s systems and may be late, incomplete or wrong; announcement summaries and course changes are produced automatically and may contain mistakes. **For anything important, such as exam times, homework deadlines and grades, rely on the university’s announcements and systems.**' },
-          { p: 'Reminders and notifications may be late or not arrive because of the network, your phone’s settings or system limits, so please do not rely on them alone.' },
+          { p: 'Reminders and notifications may be late or not arrive because of the network, your device’s settings or system limits, so please do not rely on them alone.' },
         ],
       },
       {
         id: 'third-parties',
         title: 'Third-party services',
         blocks: [
-          { p: 'The Service connects to the university’s systems and can be used with third-party services, such as the App Store, Google Play, and assistants on your phone such as Siri or Gemini. Their own terms apply to them, and their providers are responsible for how they work and what they say. An assistant writes its own answers, which may differ from what TigerDuck shows.' },
+          { p: 'The Service connects to the university’s systems and can be used with third-party services, such as the App Store, Google Play, and assistants on your device such as Siri or Gemini. Their own terms apply to them, and their providers are responsible for how they work and what they say. An assistant writes its own answers, which may differ from what TigerDuck shows.' },
         ],
       },
       {
