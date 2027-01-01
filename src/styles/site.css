@@ -951,6 +951,17 @@
   visibility: visible;
   animation: tdFeatureIn 0.32s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
+/* Without scripts nothing takes turns: all of them, one after another (scripts/prerender.mjs). */
+[data-static] .td-feature-copy {
+  gap: 40px;
+}
+[data-static] .td-feature-copy > div {
+  grid-area: auto;
+  visibility: visible;
+}
+[data-static] :is(.td-feature-names, .td-feature-play, .td-feature-phone) {
+  display: none;
+}
 @keyframes tdFeatureIn {
   from {
     opacity: 0;

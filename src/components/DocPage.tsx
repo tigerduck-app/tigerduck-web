@@ -220,7 +220,7 @@ export function DocPage({ path, documentTitle, title, lede, sections, updated, u
           <span>
             {updatedLabel ?? t.updated} <time dateTime={updated}>{updated}</time>
           </span>
-          <CopyPage key={path} path={path} />
+          <CopyPage key={locale + path} path={path} />
         </p>
         <div className={changing ? 'td-doc-body td-doc-body--changing' : 'td-doc-body'}>
           {sections.map((s) => (
