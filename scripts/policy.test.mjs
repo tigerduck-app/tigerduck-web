@@ -4,6 +4,7 @@ import { deleteAccount } from '../src/lib/deleteAccount.ts';
 import { enPolicy } from '../src/lib/privacy/en.ts';
 import { POLICY_PLATFORMS, policyPlatform } from '../src/lib/privacy/platforms.ts';
 import { zhPolicy } from '../src/lib/privacy/zh.ts';
+import { terms } from '../src/lib/terms.ts';
 import { tigerSync } from '../src/lib/tigerSync.ts';
 
 /** What a block is, without its words: its kind and how many items it holds. */
@@ -63,6 +64,7 @@ const pages = [
   ...POLICY_PLATFORMS.map((p) => [`privacy policy ${p}`, zhPolicy(p), enPolicy(p)]),
   ['Delete Account', deleteAccount.zh.sections, deleteAccount.en.sections],
   ['TigerSync', tigerSync.zh.sections, tigerSync.en.sections],
+  ['Terms of Service', terms.zh.sections, terms.en.sections],
 ];
 test('no section holds the same block twice (the page keys blocks by their words)', () => {
   for (const [name, ...locales] of pages) {
@@ -71,8 +73,8 @@ test('no section holds the same block twice (the page keys blocks by their words
     }
   }
 });
-test('Delete Account and TigerSync say the same things in Chinese and English', () => {
-  for (const { zh, en } of [deleteAccount, tigerSync]) {
+test('Delete Account, TigerSync and the Terms of Service say the same things in Chinese and English', () => {
+  for (const { zh, en } of [deleteAccount, tigerSync, terms]) {
     assert.deepEqual(
       zh.sections.map((s) => [s.id, ...s.blocks.map(shape)]),
       en.sections.map((s) => [s.id, ...s.blocks.map(shape)]),

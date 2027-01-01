@@ -415,7 +415,7 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
       id: 'ai',
       title: '本服務是否使用人工智慧（AI）技術？',
       blocks: [
-        { p: '是，僅在伺服器上用於下列用途：' },
+        { p: android ? '是。在伺服器上，我們僅將 AI 用於下列用途：' : '是，僅在伺服器上用於下列用途：' },
         {
           ul: [
             '為學校的公開公告產生標籤、標題與摘要',
@@ -426,6 +426,14 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
         {
           p: '這些模型在我們自行管理的主機上執行，內容不會傳送給外部的 AI 服務。送入模型的是公告的標題、發布單位與內文，以及課程代碼' + (handheld ? '與驗證碼圖片' : '') + '，不包含您的姓名、學號或帳號；公告的文字本身可能提及人名。',
         },
+        ...on(
+          android,
+          { h: '手機上的 Gemini 與其他助理' },
+          {
+            p: '自 4.3.0 版起，在 Android 16 以上的手機上，您可以向 Gemini 或手機允許的其他助理詢問您的課程。本應用程式會將您詢問的課程名稱、教室、日期與上課時間提供給該助理；要求開啟圖書館 QR Code 時，則在本應用程式中開啟。QR Code 本身、您的學號、成績與密碼都不會提供給助理。本應用程式僅在收到這類要求時提供。助理如何處理這些內容，包括傳送給其提供者（Gemini 為 Google），適用該提供者的隱私權政策。',
+          },
+          { p: '如欲停止，請在該助理的設定中關閉 TigerDuck，或在本應用程式中登出學校系統。' }
+        ),
         { p: '我們不使用 AI 分析您的個人特徵，也不會僅以自動化方式作出影響您權益的決定。' },
       ],
     },
@@ -585,12 +593,12 @@ function app(platform: Exclude<PolicyPlatform, 'web'>): DocSection[] {
             }),
             ...on(play, {
               what: 'Google',
-              detail: '推播通知的傳送、App 更新與評分，以及您開啟後的使用分析',
+              detail: '推播通知的傳送、App 更新與評分，您開啟後的使用分析，以及您[詢問 Gemini](#ai) 時的課程',
               value: '[Google](https://policies.google.com/privacy)、[Firebase](https://firebase.google.com/support/privacy)',
             }),
           ],
         },
-        ...on(fdroid, { p: '本版本不含任何 Google 服務的元件。' }),
+        ...on(fdroid, { p: '本版本不含任何 Google 服務的元件。若您向 Gemini 詢問課程，Google 會取得回答的內容，說明請見[人工智慧](#ai)。' }),
         {
           p: '您可以在「設定 → 其他設定 → API 端點」將本應用程式改為連線到其他伺服器。變更後，原應傳送到我們伺服器的資料會改傳送到您指定的伺服器，本政策不適用於該伺服器。',
         },

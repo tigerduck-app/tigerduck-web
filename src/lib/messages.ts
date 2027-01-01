@@ -92,6 +92,7 @@ interface FooterMessages {
     feedbackForm: string;
     help: string;
     privacy: string;
+    terms: string;
     deleteAccount: string;
   };
   copyright: string;
@@ -333,6 +334,7 @@ const zh: Messages = {
       feedbackForm: '回饋表單',
       help: '使用說明',
       privacy: '隱私權政策',
+      terms: '服務條款',
       deleteAccount: '刪除帳號',
     },
     copyright: '© 2026 TigerDuck · 開源技術開發研究社',
@@ -563,6 +565,7 @@ const en: Messages = {
       feedbackForm: 'Feedback form',
       help: 'Guide',
       privacy: 'Privacy policy',
+      terms: 'Terms of service',
       deleteAccount: 'Delete account',
     },
     copyright: '© 2026 TigerDuck · Open Source Technology Development Research Club',
