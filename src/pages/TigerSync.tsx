@@ -4,5 +4,5 @@ import { tigerSync } from '@/lib/tigerSync';
 
 export function TigerSync() {
   const { locale } = useLocale();
-  return <DocPage {...tigerSync[locale]} updated="2026-12-30" />;
+  return <DocPage path="/tigersync" {...tigerSync[locale]} />;
 }

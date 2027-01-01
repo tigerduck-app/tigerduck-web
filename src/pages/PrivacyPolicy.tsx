@@ -5,7 +5,7 @@ import { useLocale } from '@/hooks/useLocale';
 import { detectPlatform } from '@/lib/detectPlatform';
 import { tFor } from '@/lib/messages';
 import { enPolicy } from '@/lib/privacy/en';
-import { POLICY_PLATFORMS, policyPlatform } from '@/lib/privacy/platforms';
+import { POLICY_PLATFORMS, POLICY_UPDATED, policyPlatform } from '@/lib/privacy/platforms';
 import { zhPolicy } from '@/lib/privacy/zh';
 
 /** Where the title of the section being read is, and those of the ones before it, the nearest first. */
@@ -37,10 +37,11 @@ export function PrivacyPolicy({ path }: { path: string }) {
 
   return (
     <DocPage
+      path={`/privacy-policy/${platform}`}
       documentTitle={t.documentTitle}
       title={t.title}
       lede={t.lede}
-      updated="2027-01-01"
+      updated={POLICY_UPDATED}
       updatedLabel={t.effective}
       appliesTo={t.products[platform]}
       sections={(locale === 'zh' ? zhPolicy : enPolicy)(platform)}
