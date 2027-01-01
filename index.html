@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // A shared class table link (/T/...) carries a student ID and courses: no Referer leaves it.
-      if (/^(\/en)?\/t\//i.test(location.pathname)) {
+      if (/^\/+(en\/+)*t\//i.test(location.pathname)) {
         var referrer = document.createElement('meta');
         referrer.name = 'referrer';
         referrer.content = 'no-referrer';
@@ -79,7 +79,7 @@
         // A build on a developer's machine has the same id: only the site itself counts visits.
         if (!/(^|\.)tigerduck\.app$/.test(location.hostname)) return;
         // Nothing about a shared class table link (/T/...) may reach analytics.
-        if (/^(\/en)?\/t\//i.test(location.pathname)) return;
+        if (/^\/+(en\/+)*t\//i.test(location.pathname)) return;
         // Pages the apps show in their own web view (?embed=1) carry no analytics either.
         if (/[?&]embed=(1|true|yes)(&|$)/i.test(location.search)) return;
         var s = document.createElement('script');

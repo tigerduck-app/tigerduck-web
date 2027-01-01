@@ -45,14 +45,14 @@ export const buildIn = (locale: Locale) => {
   building = locale;
 };
 
+/** What the reader chose since this document was opened. */
+let chosen: Locale | null = null;
+
 export function getLocale(): Locale {
   if (typeof window === 'undefined') return building;
   // A shared class table has one address, in either language.
-  return readForced() ?? (isShared() ? (readStored() ?? 'zh') : isEnglish(window.location.pathname) ? 'en' : 'zh');
+  return readForced() ?? (isShared() ? (chosen ?? readStored() ?? 'zh') : isEnglish(window.location.pathname) ? 'en' : 'zh');
 }
-
-/** What the reader chose since this document was opened. */
-let chosen: Locale | null = null;
 
 /** Gives the entry on screen the address of its page in `locale`. */
 function rename(locale: Locale): void {

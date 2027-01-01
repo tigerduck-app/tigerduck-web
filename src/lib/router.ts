@@ -16,7 +16,7 @@ export const isEnglish = (pathname: string) => ENGLISH.test(pathname);
 export const addressIn = (locale: 'zh' | 'en', path: string) => (locale === 'en' ? `/en${path}` : path);
 
 /** A shared class table, whose address carries a student ID and courses (index.html and public/_headers know it too). */
-export const isShared = () => /^\/t\//i.test(getPath());
+export const isShared = () => /^\/+(en\/+)*t\//i.test(window.location.pathname);
 
 /** The page on screen, the same in both languages. */
 export function getPath(): string {
