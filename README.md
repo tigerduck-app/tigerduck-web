@@ -63,7 +63,7 @@ Google Analytics 只在 tigerduck.app 上運作，本機不需要設定 `.env`�
 | `npm run dev` | 開發伺服器 |
 | `npm run typecheck` | 型別檢查 |
 | `npm test` | 單元測試 |
-| `npm run build` | 型別檢查並建置到 `dist/` |
+| `npm run build` | 型別檢查並建置到 `dist/`，再為每一頁產生自己的 HTML 與 Markdown |
 | `npm run preview` | 預覽建置結果 |
 | `npm run cf:preview` | 建置後以 Workers 環境預覽，包含 `public/_redirects` 的轉址 |
 
@@ -97,7 +97,7 @@ Google Analytics 只在 tigerduck.app 上運作，本機不需要設定 `.env`�
 tigerduck-web/
 ├── index.html                 # 進入點：分享資訊、字型、分析與深色模式的初始化
 ├── public/                    # 轉址規則、分享圖片與第三方授權聲明
-├── scripts/                   # 版本與貢獻者的同步腳本、單元測試
+├── scripts/                   # 版本與貢獻者的同步腳本、產生各頁 HTML 與 Markdown 的 `prerender.mjs`、單元測試
 ├── src/
 │   ├── App.tsx                # 依網址決定頁面
 │   ├── pages/                 # 首頁、下載、貢獻者、隱私權政策、刪除帳號、TigerSync

@@ -34,5 +34,7 @@ export interface Doc {
   documentTitle: string;
   title: string;
   lede: string;
+  /** The day its text last changed. */
+  updated: string;
   sections: DocSection[];
 }

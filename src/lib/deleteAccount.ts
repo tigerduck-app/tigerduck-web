@@ -12,6 +12,7 @@ export const deleteAccount: Record<Locale, Doc> = {
     documentTitle: '刪除帳號 — TigerDuck',
     title: '刪除帳號',
     lede: '登出或移除 App 時，不會自動刪除伺服器上的 TigerDuck 帳號。',
+    updated: '2027-01-01',
     sections: [
       {
         id: 'request',
@@ -111,6 +112,7 @@ export const deleteAccount: Record<Locale, Doc> = {
     documentTitle: 'Delete Account — TigerDuck',
     title: 'Delete Account',
     lede: 'Signing out or removing the app does not automatically delete your TigerDuck account on the server.',
+    updated: '2027-01-01',
     sections: [
       {
         id: 'request',

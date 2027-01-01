@@ -28,7 +28,9 @@ export function ContributorsPage() {
   const { locale } = useLocale();
   const messages = tFor(locale).contributors;
   // Kept in the history entry, for the way back to the page.
-  const [role, setRole] = useState<string | undefined>(() => (history.state as Record<string, string> | null)?.[ROLE_KEY]);
+  const [role, setRole] = useState<string | undefined>(() =>
+    typeof window === 'undefined' ? undefined : (history.state as Record<string, string> | null)?.[ROLE_KEY],
+  );
   const choose = (next: string | undefined) => {
     history.replaceState({ ...(history.state as object | null), [ROLE_KEY]: next }, '');
     setRole(next);

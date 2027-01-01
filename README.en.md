@@ -63,7 +63,7 @@ Google Analytics runs only on tigerduck.app, so no `.env` is needed locally.
 | `npm run dev` | Development server |
 | `npm run typecheck` | Type check |
 | `npm test` | Unit tests |
-| `npm run build` | Type check and build into `dist/` |
+| `npm run build` | Type check, build into `dist/`, and give each page its own HTML and Markdown |
 | `npm run preview` | Preview the build |
 | `npm run cf:preview` | Build and preview in the Workers runtime, with the redirects of `public/_redirects` |
 
@@ -97,7 +97,7 @@ GitHub Actions updates these files on a schedule. Do not edit them by hand:
 tigerduck-web/
 ├── index.html                 # Entry: link previews, fonts, analytics and the first theme
 ├── public/                    # Redirects, share image and third-party notices
-├── scripts/                   # Sync scripts for versions and contributors, unit tests
+├── scripts/                   # Sync scripts for versions and contributors, `prerender.mjs` for each page's HTML and Markdown, unit tests
 ├── src/
 │   ├── App.tsx                # Picks the page for the address
 │   ├── pages/                 # Home, downloads, contributors, privacy policy, Delete Account, TigerSync
