@@ -10,11 +10,11 @@ TigerDuck is a free, open-source campus app for iPhone, iPad, Mac, Apple Watch, 
 ## Find the page
 
 1. Fetch `https://tigerduck.app/llms.txt`. It lists every page of the site, in Traditional Chinese under 網站 and in English under Website.
-2. Fetch the page you need. Those addresses end in `.md` and answer with Markdown.
+2. Fetch the page you need. Those addresses end in `.md` and answer with Markdown. The ones below are in Traditional Chinese; the English ones start with `https://tigerduck.app/en/`.
 
 | Question | Page |
 |---|---|
-| What it does | `https://tigerduck.app/index.md`, `https://tigerduck.app/en/index.md` |
+| What it does | `https://tigerduck.app/index.md` |
 | Where to get it, and the version of each store | `https://tigerduck.app/download.md` |
 | What it does with personal data | `https://tigerduck.app/privacy-policy.md`, then the page of the person's platform |
 | How to delete an account | `https://tigerduck.app/delete-account.md` |
