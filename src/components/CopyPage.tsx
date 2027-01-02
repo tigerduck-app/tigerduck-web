@@ -4,17 +4,12 @@ import copyIcon from '@tabler/icons/outline/copy.svg?raw';
 import markdownIcon from '@tabler/icons/outline/markdown.svg?raw';
 import { useLocale } from '@/hooks/useLocale';
 import { isEmbedded } from '@/lib/embed';
-import { markdownPath } from '@/lib/markdown';
+import { markdownPath, readMarkdown } from '@/lib/markdown';
 import { tFor } from '@/lib/messages';
 
 const Icon = ({ svg }: { svg: string }) => <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: svg }} />;
 
-async function read(address: string): Promise<Blob> {
-  const answer = await fetch(address);
-  // The development server answers with its own page.
-  if (!answer.ok || answer.headers.get('content-type')?.includes('html')) throw new Error(`No Markdown at ${address}`);
-  return new Blob([await answer.text()], { type: 'text/plain' });
-}
+const read = async (address: string) => new Blob([await readMarkdown(address)], { type: 'text/plain' });
 
 /** Copies a document as Markdown, in the language shown, and links to it. Not in the apps' web views. */
 export function CopyPage({ path }: { path: string }) {

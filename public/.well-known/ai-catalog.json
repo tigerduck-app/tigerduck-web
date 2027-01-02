@@ -1,0 +1,20 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "TigerDuck"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:tigerduck.app:tigerduck:skill",
+      "displayName": "TigerDuck",
+      "type": "application/agent-skills+md",
+      "url": "https://tigerduck.app/.well-known/agent-skills/tigerduck/SKILL.md",
+      "representativeQueries": [
+        "Is there an app for NTUST students' class tables?",
+        "臺科大有沒有可以看課表和作業的 App？",
+        "Where can I download TigerDuck for Android?",
+        "TigerDuck 會把我的密碼傳到伺服器嗎？"
+      ]
+    }
+  ]
+}

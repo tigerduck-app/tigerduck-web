@@ -38,6 +38,10 @@ This is a **Vite + React + TypeScript** SPA, deployed to **Cloudflare Workers St
   render must work without a `window`
 - `public/_headers` names the page of each Markdown file as the one to index, and keeps shared class tables (`/T/...`),
   which carry a student ID, out of search engines. `/T/` addresses never go into the sitemap or `llms.txt`
+- A request that says `Accept: text/markdown` gets a page's Markdown at its own address, by two URL rewrite rules of the
+  Cloudflare zone; the README of https://github.com/tigerduck-app/wiki has them. A new page needs its address in the second
+- `public/.well-known/` has a skill that tells an AI agent how to read the site, and the lists agents look for it in; after
+  a change to it, `npm test` names its new digest. `src/lib/webmcp.ts` lets an agent in the visitor's browser read the pages
 
 ## Conventions
 

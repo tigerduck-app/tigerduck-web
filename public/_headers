@@ -1,6 +1,10 @@
 # The Markdown of a page (scripts/prerender.mjs) names the page itself as the address to index.
 # Cloudflare applies the rules in the byte order of their paths, whatever their order here.
 
+# A page has its Markdown at the same address too, for a request that asks for it (AGENTS.md).
+/*
+  Vary: Accept
+
 /*.md
   Content-Type: text/markdown; charset=utf-8
   Link: <https://tigerduck.app/:splat>; rel="canonical"
@@ -8,6 +12,14 @@
 # Cloudflare names no encoding for these, and a reader without one may take Chinese for Latin.
 /*.txt
   Content-Type: text/plain; charset=utf-8
+
+# What agents look for: the skill that tells them how to read this site, and the list of it.
+/.well-known/*
+  ! Link
+  Access-Control-Allow-Origin: *
+
+/.well-known/ai-catalog.json
+  Content-Type: application/ai-catalog+json
 
 /index.md
   ! Link
@@ -23,7 +35,7 @@
   Link: <https://tigerduck.app/>; rel="canonical"
 
 /
-  Link: </llms.txt>; rel="describedby"
+  Link: </llms.txt>; rel="describedby", </.well-known/ai-catalog.json>; rel="ai-catalog"
 
 # A shared class table carries a student ID and courses in its address.
 /T/*
