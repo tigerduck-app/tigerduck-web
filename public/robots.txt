@@ -1,7 +1,7 @@
 # TigerDuck. For AI agents: https://tigerduck.app/llms.txt
 
 User-agent: *
-Content-Signal: search=yes, ai-input=yes
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: https://tigerduck.app/sitemap.xml

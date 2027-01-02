@@ -56,3 +56,12 @@ export function docMarkdown(
   const facts = [...(doc.appliesTo ? [doc.appliesTo] : []), updated];
   return `${[opening(doc.title, doc.lede, path, locale, facts), ...sections].join('\n\n').replace(/\n{3,}/g, '\n\n')}\n`;
 }
+
+/** The Markdown at an address of this site. */
+export async function readMarkdown(address: string): Promise<string> {
+  const answer = await fetch(address);
+  const text = await answer.text();
+  // Where there is no file the site answers with its home page, and public/_headers calls that Markdown too.
+  if (!answer.ok || /^<!doctype/i.test(text)) throw new Error(`No Markdown at ${address}`);
+  return text;
+}
