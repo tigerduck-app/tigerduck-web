@@ -30,7 +30,8 @@ const tools: Tool[] = [
     execute: async ({ url }) => {
       const { origin, pathname } = new URL(url, window.location.origin);
       if (origin !== window.location.origin) throw new Error(`Not a page of ${window.location.host}: ${url}`);
-      return readMarkdown(pathname.endsWith('.md') ? pathname : markdownPath(pathname, getLocale()));
+      // With the origin again: a path of two slashes would be another host.
+      return readMarkdown(origin + (/\.\w+$/.test(pathname) ? pathname : markdownPath(pathname, getLocale())));
     },
   },
 ];
@@ -44,17 +45,15 @@ export function registerTools(): void {
   // Chrome still has the draft's former shape.
   const { modelContext } = document as { modelContext?: Registry };
   const register = async ({ name, description, inputSchema, execute }: Tool) => {
-    const annotations = { readOnlyHint: true };
     const outputSchema = { type: 'string' };
     if (toolManager?.registerTool) {
       await toolManager.registerTool({
         name,
-        annotations,
         execute,
-        naturalLanguageProperties: { description, inputSchema, outputSchema },
+        naturalLanguageProperties: { description, inputSchema, outputSchema, annotations: { effectHint: 'none' } },
       });
     } else {
-      await modelContext?.registerTool?.({ name, description, inputSchema, annotations, execute });
+      await modelContext?.registerTool?.({ name, description, inputSchema, annotations: { readOnlyHint: true }, execute });
     }
   };
   for (const tool of tools) void register(tool).catch((error) => console.warn(error));

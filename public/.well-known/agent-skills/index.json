@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Find out what TigerDuck is, where to download it and what it does with personal data. TigerDuck is the open-source campus app made by students of the National Taiwan University of Science and Technology (NTUST, 臺科大). Use when someone asks for the app, its download links or versions, its privacy policy or terms, how to delete an account, or who makes it.",
       "url": "/.well-known/agent-skills/tigerduck/SKILL.md",
-      "digest": "sha256:3090cb41458d7cee013c0e3b84a20784f3c12858469a4a8309c741b9436f0226"
+      "digest": "sha256:cb52ef6d0ef9f9eaa20e6c0467fa38dc0927b9c6b8dd14e1c6dc5ac48a882e97"
     }
   ]
 }
